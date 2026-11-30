@@ -179,8 +179,8 @@ project-hospital/
 - [x] Normal FIFO waiting queue
 - [x] Dashboard and cross-page refresh coordination
 - [x] Initial Room data structure
-- [ ] Room manager and Room GUI integration
-- [ ] Doctor model, manager, and GUI integration
+- [x] Room manager and Room GUI integration
+- [x] Doctor model, manager, and GUI integration
 - [ ] Persistent database integration
 - [ ] Production authentication and role management
 - [ ] Persistent treatment history
