@@ -237,11 +237,10 @@ QPushButton#navButton {
     background-color: transparent;
     color: #C5CEDB;
     border: none;
-    border-left: 3px solid transparent;
-    border-radius: 6px;
+    border-radius: 8px;
     text-align: left;
-    padding: 12px 12px;
-    font-size: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
     font-weight: normal;
 }
 
@@ -251,11 +250,12 @@ QPushButton#navButton:hover {
     color: #FFFFFF;
 }
 
-/* Active page */
+/* Active page - light-blue rounded active pill */
 QPushButton#navButton:checked {
-    background-color: #344052;
-    color: #E6C477;
-    border-left: 3px solid #C49A45;
+    background-color: #E0F2FE;
+    color: #0F2942;
+    border-radius: 8px;
+    border-left: none;
     font-weight: bold;
 }
 

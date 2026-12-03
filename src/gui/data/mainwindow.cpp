@@ -2,7 +2,7 @@
 #include "../include/dashboard.h"
 #include "../include/patient.h"
 #include "../include/emergency.h"
-#include "../include/treatment.h"
+#include "../include/doctor.h"
 #include "../include/room.h"
 
 #include <QWidget>
@@ -13,13 +13,16 @@
 #include <QLabel>
 #include <QFrame>
 #include <QStringList>
+#include <QDir>
+#include <QFileInfo>
+#include <QCoreApplication>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
       dashboardPage(nullptr),
       patientPage(nullptr),
       emergencyQueuePage(nullptr),
-      treatmentPage(nullptr),
+      doctorPage(nullptr),
       roomPage(nullptr),
       pages(nullptr)
 {
@@ -168,9 +171,25 @@ void MainWindow::setupUI()
     emergencyQueuePage->setRoomManager(&roomManager);
     pages->addWidget(emergencyQueuePage);
 
-    // 3: Doctor Management (Treatment & Normal Queue)
-    treatmentPage = new TreatmentPage(&patientManager, &normalQueue);
-    pages->addWidget(treatmentPage);
+    // 3: Doctor Management
+    QString doctorFilePath = "config/doctors.txt";
+    if (!QFileInfo::exists(doctorFilePath) && QDir("../config").exists())
+    {
+        doctorFilePath = "../config/doctors.txt";
+    }
+    if (!QFileInfo::exists(doctorFilePath))
+    {
+        QDir().mkpath(QFileInfo(doctorFilePath).absolutePath());
+        doctorManager.seedDefaultDoctors();
+        doctorManager.saveToFile(doctorFilePath.toStdString());
+    }
+    else if (!doctorManager.loadFromFile(doctorFilePath.toStdString()) || doctorManager.count() == 0)
+    {
+        doctorManager.seedDefaultDoctors();
+        doctorManager.saveToFile(doctorFilePath.toStdString());
+    }
+    doctorPage = new DoctorPage(&doctorManager, doctorFilePath);
+    pages->addWidget(doctorPage);
 
     // 4: Room Management
     roomPage = new RoomPage(&roomManager, &patientManager);
@@ -180,7 +199,6 @@ void MainWindow::setupUI()
     connect(patientPage, &PatientPage::dataChanged, [this]() {
         dashboardPage->refreshStats();
         emergencyQueuePage->refreshQueue();
-        treatmentPage->refreshQueue();
         roomPage->refreshPatients();
     });
 
@@ -190,9 +208,8 @@ void MainWindow::setupUI()
         roomPage->refreshPatients();
     });
 
-    connect(treatmentPage, &TreatmentPage::dataChanged, [this]() {
+    connect(doctorPage, &DoctorPage::dataChanged, [this]() {
         dashboardPage->refreshStats();
-        patientPage->refreshTable();
     });
 
     connect(roomPage, &RoomPage::dataChanged, [this]() {
@@ -256,7 +273,7 @@ void MainWindow::changePage(int index)
         if (emergencyQueuePage) emergencyQueuePage->refreshQueue();
         break;
     case 3:
-        if (treatmentPage) treatmentPage->refreshQueue();
+        if (doctorPage) doctorPage->refreshAll();
         break;
     case 4:
         if (roomPage) roomPage->refreshAll();

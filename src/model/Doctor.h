@@ -14,6 +14,7 @@ public:
     std::string Doc_phone;
     std::string shift; // working time 
     bool isAvailable;
+    std::string status; // "Available", "On Duty", "Off Duty"
     int currentPatientId; // check current patient that Doctor is handling
 
     // Constructors
@@ -26,12 +27,14 @@ public:
         Doc_phone = "";
         shift = "";
         isAvailable = true;
+        status = "Available";
         currentPatientId = -1;
     }
 
     Doctor(int id, const std::string &name, const std::string &speciality,
            const std::string &gender, int age, const std::string &phone,
-           const std::string &shift, bool isAvailable = true, int currentPatientId = -1) {
+           const std::string &shift, bool isAvailable = true, int currentPatientId = -1,
+           const std::string &status = "") {
         this->Doc_id = id;
         this->Doc_name = name;
         this->speciality = speciality;
@@ -40,6 +43,7 @@ public:
         this->Doc_phone = phone;
         this->shift = shift;
         this->isAvailable = isAvailable;
+        this->status = status.empty() ? (isAvailable ? "Available" : "On Duty") : status;
         this->currentPatientId = currentPatientId;
     }
 
