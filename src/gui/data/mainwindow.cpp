@@ -1,7 +1,6 @@
 #include "../include/mainwindow.h"
 #include "../include/dashboard.h"
 #include "../include/patient.h"
-#include "../include/triage.h"
 #include "../include/emergency.h"
 #include "../include/treatment.h"
 #include "../include/room.h"
@@ -19,7 +18,6 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
       dashboardPage(nullptr),
       patientPage(nullptr),
-      triagePage(nullptr),
       emergencyQueuePage(nullptr),
       treatmentPage(nullptr),
       roomPage(nullptr),
@@ -121,16 +119,17 @@ void MainWindow::setupUI()
 
     QLabel *logoIcon = new QLabel("+");
     logoIcon->setObjectName("brandIcon");
-    logoIcon->setStyleSheet("font-size: 26px; font-weight: bold; color: #DC2626;");
+    logoIcon->setFixedSize(36, 36);
+    logoIcon->setAlignment(Qt::AlignCenter);
 
     QVBoxLayout *brandTextLayout = new QVBoxLayout();
     brandTextLayout->setSpacing(2);
 
     QLabel *brandTitle = new QLabel("HOSPITAL-EMERGENCY");
-    brandTitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 13px; font-weight: bold; color: #1E293B; letter-spacing: 0.5px;");
+    brandTitle->setObjectName("brandTitle");
 
     QLabel *brandSubtitle = new QLabel("Emergency & Queue System");
-    brandSubtitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 11px; color: #64748B;");
+    brandSubtitle->setObjectName("brandSubtitle");
 
     brandTextLayout->addWidget(brandTitle);
     brandTextLayout->addWidget(brandSubtitle);
@@ -142,7 +141,7 @@ void MainWindow::setupUI()
     sidebarLayout->addWidget(brandWidget);
 
     QLabel *menuLabel = new QLabel("MAIN MENU");
-    menuLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 11px; font-weight: bold; color: #94A3B8; margin-top: 10px;");
+    menuLabel->setObjectName("menuHeading");
     sidebarLayout->addWidget(menuLabel);
 
     // Pages stack
@@ -164,19 +163,16 @@ void MainWindow::setupUI()
     patientPage = new PatientPage(&patientManager);
     pages->addWidget(patientPage);
 
-    // 2: Emergency Triage
-    triagePage = new Emergency(&patientManager, &priorityQueue);
-    pages->addWidget(triagePage);
-
-    // 3: Emergency Queue
+    // 2: Emergency Management (Unified Triage + Emergency Queue)
     emergencyQueuePage = new EmergencyQueue(&patientManager, &priorityQueue);
+    emergencyQueuePage->setRoomManager(&roomManager);
     pages->addWidget(emergencyQueuePage);
 
-    // 4: Treatment Management
+    // 3: Doctor Management (Treatment & Normal Queue)
     treatmentPage = new TreatmentPage(&patientManager, &normalQueue);
     pages->addWidget(treatmentPage);
 
-    // 5: Room Management
+    // 4: Room Management
     roomPage = new RoomPage(&roomManager, &patientManager);
     pages->addWidget(roomPage);
 
@@ -184,14 +180,14 @@ void MainWindow::setupUI()
     connect(patientPage, &PatientPage::dataChanged, [this]() {
         dashboardPage->refreshStats();
         emergencyQueuePage->refreshQueue();
-        triagePage->refreshData();
         treatmentPage->refreshQueue();
         roomPage->refreshPatients();
     });
 
     connect(emergencyQueuePage, &EmergencyQueue::dataChanged, [this]() {
         dashboardPage->refreshStats();
-        triagePage->refreshData();
+        patientPage->refreshTable();
+        roomPage->refreshPatients();
     });
 
     connect(treatmentPage, &TreatmentPage::dataChanged, [this]() {
@@ -207,9 +203,8 @@ void MainWindow::setupUI()
     QStringList menuItems = {
         "▦    Dashboard",
         "♙    Patient Management",
-        "♥    Emergency Triage",
-        "☷    Emergency Queue",
-        "✚    Treatment Management",
+        "♥    Emergency Management",
+        "✚    Doctor Management",
         "🛏    Room Management"
     };
 
@@ -222,15 +217,6 @@ void MainWindow::setupUI()
         button->setCheckable(true);
         button->setMinimumHeight(48);
         button->setCursor(Qt::PointingHandCursor);
-        button->setStyleSheet(
-            "QPushButton {"
-            "font-family: 'Gotham', 'Montserrat', sans-serif;"
-            "text-align: left; padding-left: 18px; font-size: 14px; font-weight: 500;"
-            "color: #475569; border: none; border-radius: 8px; background: transparent;"
-            "}"
-            "QPushButton:hover { background-color: #F1F5F9; color: #1E293B; }"
-            "QPushButton:checked { background-color: #EFF6FF; color: #2563EB; font-weight: bold; }"
-        );
 
         sidebarLayout->addWidget(button);
         navButtons.append(button);
@@ -267,15 +253,12 @@ void MainWindow::changePage(int index)
         if (patientPage) patientPage->refreshTable();
         break;
     case 2:
-        if (triagePage) triagePage->refreshData();
-        break;
-    case 3:
         if (emergencyQueuePage) emergencyQueuePage->refreshQueue();
         break;
-    case 4:
+    case 3:
         if (treatmentPage) treatmentPage->refreshQueue();
         break;
-    case 5:
+    case 4:
         if (roomPage) roomPage->refreshAll();
         break;
     }

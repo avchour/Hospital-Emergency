@@ -22,6 +22,8 @@ public:
     ~PriorityQueue();
     bool enqueuePatient(TriageRecord *triage);
     TriageRecord *treatNextPatient();
+    TriageRecord *removePatient(int patientID);
+    TriageRecord *findPatientRecord(int patientID) const;
 
     bool updatePriority(int patientID, TriagePriority newPriority);
 

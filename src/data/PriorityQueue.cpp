@@ -94,6 +94,46 @@ TriageRecord *PriorityQueue::treatNextPatient()
     return triage;
 }
 
+TriageRecord *PriorityQueue::removePatient(int patientID)
+{
+    QueueNode *cur = head;
+    QueueNode *prev = nullptr;
+
+    while (cur != nullptr && (cur->triage == nullptr || cur->triage->patientID != patientID))
+    {
+        prev = cur;
+        cur = cur->next;
+    }
+
+    if (cur == nullptr)
+        return nullptr;
+
+    if (prev == nullptr)
+        head = cur->next;
+    else
+        prev->next = cur->next;
+
+    if (cur == tail)
+        tail = prev;
+
+    TriageRecord *triage = cur->triage;
+    delete cur;
+    count--;
+    return triage;
+}
+
+TriageRecord *PriorityQueue::findPatientRecord(int patientID) const
+{
+    QueueNode *cur = head;
+    while (cur != nullptr)
+    {
+        if (cur->triage != nullptr && cur->triage->patientID == patientID)
+            return cur->triage;
+        cur = cur->next;
+    }
+    return nullptr;
+}
+
 void PriorityQueue::displayQueue(const PatientManager &manager) const
 {
     if (checkEmpty())

@@ -13,7 +13,6 @@ class QStackedWidget;
 class QPushButton;
 class Dashboard;
 class PatientPage;
-class Emergency;
 class EmergencyQueue;
 class TreatmentPage;
 class RoomPage;
@@ -36,7 +35,6 @@ private:
     // GUI Pages
     Dashboard *dashboardPage;
     PatientPage *patientPage;
-    Emergency *triagePage;
     EmergencyQueue *emergencyQueuePage;
     TreatmentPage *treatmentPage;
     RoomPage *roomPage;
