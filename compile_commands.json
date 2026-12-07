@@ -1,0 +1,122 @@
+[
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\main.o src/main.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\main.cpp",
+    "output": "release\\main.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\PatientManager.o src/data/PatientManager.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\data\\PatientManager.cpp",
+    "output": "release\\PatientManager.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\PriorityQueue.o src/data/PriorityQueue.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\data\\PriorityQueue.cpp",
+    "output": "release\\PriorityQueue.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\RoomManager.o src/data/RoomManager.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\data\\RoomManager.cpp",
+    "output": "release\\RoomManager.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\utils.o src/data/utils.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\data\\utils.cpp",
+    "output": "release\\utils.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\mainwindow.o src/gui/data/mainwindow.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\gui\\data\\mainwindow.cpp",
+    "output": "release\\mainwindow.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\patient.o src/gui/data/patient.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\gui\\data\\patient.cpp",
+    "output": "release\\patient.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\dashboard.o src/gui/data/dashboard.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\gui\\data\\dashboard.cpp",
+    "output": "release\\dashboard.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\triage.o src/gui/data/triage.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\gui\\data\\triage.cpp",
+    "output": "release\\triage.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\emergency.o src/gui/data/emergency.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\gui\\data\\emergency.cpp",
+    "output": "release\\emergency.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\treatment.o src/gui/data/treatment.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\gui\\data\\treatment.cpp",
+    "output": "release\\treatment.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\room.o src/gui/data/room.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\src\\gui\\data\\room.cpp",
+    "output": "release\\room.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\qrc_resources.o release\\qrc_resources.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\qrc_resources.cpp",
+    "output": "release\\qrc_resources.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\moc_mainwindow.o release\\moc_mainwindow.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\moc_mainwindow.cpp",
+    "output": "release\\moc_mainwindow.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\moc_dashboard.o release\\moc_dashboard.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\moc_dashboard.cpp",
+    "output": "release\\moc_dashboard.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\moc_patient.o release\\moc_patient.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\moc_patient.cpp",
+    "output": "release\\moc_patient.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\moc_triage.o release\\moc_triage.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\moc_triage.cpp",
+    "output": "release\\moc_triage.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\moc_emergency.o release\\moc_emergency.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\moc_emergency.cpp",
+    "output": "release\\moc_emergency.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\moc_treatment.o release\\moc_treatment.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\moc_treatment.cpp",
+    "output": "release\\moc_treatment.o"
+  },
+  {
+    "directory": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital",
+    "command": "g++ -c -fno-keep-inline-dllexport -O2 -std=gnu++17 -Wall -Wextra -Wextra -fexceptions -mthreads -DUNICODE -D_UNICODE -DWIN32 -DMINGW_HAS_SECURE_API=1 -DQT_NO_DEBUG -DQT_WIDGETS_LIB -DQT_GUI_LIB -DQT_CORE_LIB -DQT_NEEDS_QMAIN -Iconfig -I. -Isrc/include -Isrc/model -Isrc/gui/include -IC:/Qt/6.12.0/mingw_64/include -IC:/Qt/6.12.0/mingw_64/include/QtWidgets -IC:/Qt/6.12.0/mingw_64/include/QtGui -IC:/Qt/6.12.0/mingw_64/include/QtCore -Irelease -I/include -IC:/Qt/6.12.0/mingw_64/mkspecs/win32-g++  -o release\\moc_room.o release\\moc_room.cpp",
+    "file": "C:\\Users\\User\\OneDrive - Cambodia Academy of Digital Technology\\dsa and c++ class\\project midterm\\project-hospital\\release\\moc_room.cpp",
+    "output": "release\\moc_room.o"
+  }
+]
