@@ -1,8 +1,8 @@
 {
-  "C_Cpp.default.compilerPath": "/usr/bin/g++",
+  "C_Cpp.default.compilerPath": "C:/Qt/Tools/mingw1510_64/bin/g++.exe",
   "C_Cpp.default.cppStandard": "c++17",
   "C_Cpp.default.cStandard": "c17",
-  "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
+  "C_Cpp.default.intelliSenseMode": "windows-gcc-x64",
   "C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
   "C_Cpp.intelliSenseEngine": "default",
   "C_Cpp.errorSquiggles": "enabled",
@@ -16,15 +16,7 @@
   "editor.suggestOnTriggerCharacters": true,
   "editor.acceptSuggestionOnEnter": "on",
   "editor.parameterHints.enabled": true,
-  "cmake.cmakePath": "/usr/bin/cmake",
-  "cmake.ninjaPath": "/usr/bin/ninja",
-  "[windows]": {
-    "C_Cpp.default.compilerPath": "C:/Qt/Tools/mingw1510_64/bin/g++.exe",
-    "C_Cpp.default.cppStandard": "c++17",
-    "C_Cpp.default.cStandard": "c17",
-    "C_Cpp.default.intelliSenseMode": "windows-gcc-x64",
-    "cmake.cmakePath": "",
-    "cmake.ninjaPath": ""
-  },
+  "cmake.cmakePath": "",
+  "cmake.ninjaPath": "",
   "cmake.sourceDirectory": "${workspaceFolder}/config"
 }

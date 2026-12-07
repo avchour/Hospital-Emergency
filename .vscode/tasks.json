@@ -64,7 +64,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Qt: Build Hospital System",
+      "label": "Qt: Build Hospital System (Linux)",
       "type": "process",
       "command": "/usr/bin/make",
       "args": [
@@ -73,11 +73,23 @@
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
+      "group": "build",
       "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Windows: Generate Compile Commands",
+      "type": "process",
+      "command": "python",
+      "args": [
+        ".vscode/generate_compile_commands.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PATH": "C:/Qt/Tools/mingw1510_64/bin;C:/Qt/6.12.0/mingw_64/bin;C:/Windows/System32;C:/Windows;${env:PATH}"
+        }
+      },
+      "problemMatcher": []
     },
     {
       "label": "Windows: Qt Clean + Configure + Build Hospital System",
@@ -88,7 +100,7 @@
         "-ExecutionPolicy",
         "Bypass",
         "-Command",
-        "$ErrorActionPreference = 'Stop'; Set-Location '${workspaceFolder}'; if (Test-Path 'Makefile') { Remove-Item 'Makefile' -Force }; & 'C:/Qt/6.12.0/mingw_64/bin/qmake.exe' 'config/hospital.pro'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & 'C:/Qt/Tools/mingw1510_64/bin/mingw32-make.exe' 'clean'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & 'C:/Qt/Tools/mingw1510_64/bin/mingw32-make.exe' '-j1'; exit $LASTEXITCODE"
+        "$ErrorActionPreference = 'Stop'; Set-Location '${workspaceFolder}'; if (Test-Path 'Makefile') { Remove-Item 'Makefile' -Force }; & 'C:/Qt/6.12.0/mingw_64/bin/qmake.exe' 'config/hospital.pro'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & 'C:/Qt/Tools/mingw1510_64/bin/mingw32-make.exe' 'clean'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; & 'C:/Qt/Tools/mingw1510_64/bin/mingw32-make.exe' '-j4'; exit $LASTEXITCODE"
       ],
       "options": {
         "cwd": "${workspaceFolder}",

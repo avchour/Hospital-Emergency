@@ -1,6 +1,50 @@
 {
   "configurations": [
     {
+      "name": "Win32",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/src",
+        "${workspaceFolder}/src/include",
+        "${workspaceFolder}/src/model",
+        "${workspaceFolder}/src/gui/include",
+        "${workspaceFolder}/src/gui/data",
+        "${workspaceFolder}/src/data",
+        "${workspaceFolder}/release",
+        "C:/Qt/6.12.0/mingw_64/include",
+        "C:/Qt/6.12.0/mingw_64/include/QtCore",
+        "C:/Qt/6.12.0/mingw_64/include/QtGui",
+        "C:/Qt/6.12.0/mingw_64/include/QtWidgets",
+        "C:/Qt/6.12.0/mingw_64/mkspecs/win32-g++"
+      ],
+      "defines": [
+        "UNICODE",
+        "_UNICODE",
+        "WIN32",
+        "MINGW_HAS_SECURE_API=1",
+        "QT_NO_DEBUG",
+        "QT_WIDGETS_LIB",
+        "QT_GUI_LIB",
+        "QT_CORE_LIB",
+        "QT_NEEDS_QMAIN"
+      ],
+      "compilerPath": "C:/Qt/Tools/mingw1510_64/bin/g++.exe",
+      "cStandard": "c17",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "windows-gcc-x64",
+      "compileCommands": "${workspaceFolder}/compile_commands.json",
+      "browse": {
+        "path": [
+          "${workspaceFolder}/**",
+          "C:/Qt/6.12.0/mingw_64/include",
+          "C:/Qt/6.12.0/mingw_64/include/QtCore",
+          "C:/Qt/6.12.0/mingw_64/include/QtGui",
+          "C:/Qt/6.12.0/mingw_64/include/QtWidgets"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      }
+    },
+    {
       "name": "Linux",
       "includePath": [
         "${workspaceFolder}/**",
@@ -49,45 +93,6 @@
           "/usr/lib64/qt6/mkspecs/linux-g++",
           "/usr/include",
           "/usr/local/include"
-        ],
-        "limitSymbolsToIncludedHeaders": true
-      }
-    },
-    {
-      "name": "Windows Qt 6.12.0 MinGW 15.1.0",
-      "includePath": [
-        "${workspaceFolder}/**",
-        "${workspaceFolder}/src",
-        "${workspaceFolder}/src/include",
-        "${workspaceFolder}/src/model",
-        "${workspaceFolder}/src/gui/include",
-        "${workspaceFolder}/src/gui/data",
-        "${workspaceFolder}/src/data",
-        "C:/Qt/6.12.0/mingw_64/include",
-        "C:/Qt/6.12.0/mingw_64/include/QtCore",
-        "C:/Qt/6.12.0/mingw_64/include/QtGui",
-        "C:/Qt/6.12.0/mingw_64/include/QtWidgets"
-      ],
-      "defines": [
-        "UNICODE",
-        "_UNICODE",
-        "WIN32",
-        "WIN64",
-        "QT_WIDGETS_LIB",
-        "QT_GUI_LIB",
-        "QT_CORE_LIB"
-      ],
-      "compilerPath": "C:/Qt/Tools/mingw1510_64/bin/g++.exe",
-      "cStandard": "c17",
-      "cppStandard": "c++17",
-      "intelliSenseMode": "windows-gcc-x64",
-      "browse": {
-        "path": [
-          "${workspaceFolder}/**",
-          "C:/Qt/6.12.0/mingw_64/include",
-          "C:/Qt/6.12.0/mingw_64/include/QtCore",
-          "C:/Qt/6.12.0/mingw_64/include/QtGui",
-          "C:/Qt/6.12.0/mingw_64/include/QtWidgets"
         ],
         "limitSymbolsToIncludedHeaders": true
       }
