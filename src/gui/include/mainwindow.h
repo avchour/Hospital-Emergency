@@ -4,42 +4,50 @@
 #include <QMainWindow>
 #include <QList>
 
+#include "../../include/PatientManager.h"
+#include "../../include/PriorityQueue.h"
+#include "../../include/Queue.h"
+#include "../../include/RoomManager.h"
+
 class QStackedWidget;
 class QPushButton;
-class PatientManager;
-class PriorityQueue;
+class Dashboard;
 class PatientPage;
-class EmergencyAssessment;
+class Emergency;
+class EmergencyQueue;
+class TreatmentPage;
+class RoomPage;
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    // 🏗️ CONSTRUCTOR
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
 private:
-    // 🧭 NAVIGATION
-    QStackedWidget *pages;
+    // Shared backend instances
+    PatientManager patientManager;
+    PriorityQueue priorityQueue;
+    Queue normalQueue;
+    RoomManager roomManager;
 
-    // ✏️ MANUAL CHANGE:
-    // Add or remove navigation buttons here if you change the menu.
+    // GUI Pages
+    Dashboard *dashboardPage;
+    PatientPage *patientPage;
+    Emergency *triagePage;
+    EmergencyQueue *emergencyQueuePage;
+    TreatmentPage *treatmentPage;
+    RoomPage *roomPage;
+
+    // Navigation
+    QStackedWidget *pages;
     QList<QPushButton *> navButtons;
 
-    PatientManager *patientManager;
-    PriorityQueue *priorityQueue;
-    PatientPage *patientPage;
-    EmergencyAssessment *assessmentPage;
-
-    // 🎨 GUI SETUP
     void setupUI();
-
-    // 🔄 PAGE NAVIGATION
+    void initSampleData();
     void changePage(int index);
-
-    // ⭐ SIDEBAR DESIGN
     void setActiveButton(int activeIndex);
 };
 

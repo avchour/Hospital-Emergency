@@ -29,7 +29,8 @@ public:
     explicit Emergency(
         PatientManager *mgr = nullptr,
         PriorityQueue *pq = nullptr,
-        QWidget *parent = nullptr);
+        QWidget *parent = nullptr
+    );
 
 public slots:
     void refreshData();

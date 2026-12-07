@@ -39,7 +39,6 @@ public:
     Patient *getPatientAt(int index) const;
     bool removePatient(int id);
     bool updatePatient(int id, PatientField field, const std::string &newValue);
-    std::array<int, 5> getPriorityCounts() const;
 };
 
 #endif

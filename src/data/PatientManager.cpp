@@ -40,7 +40,7 @@ PatientManager::PatientNode *PatientManager::findNode(int id) const
 
     while (current != nullptr)
     {
-        if (current->patient->getId() == id)
+        if (current->patient->id == id)
             return current;
 
         current = current->next;
@@ -56,7 +56,7 @@ int PatientManager::addPatient( Patient *patient)
     if (patient == nullptr)
         return 0;
 
-    patient->setId(nextPatientID++);
+    patient->id = nextPatientID++;
     PatientNode *patientNode = new PatientNode;
 
     patientNode->patient = patient;
@@ -73,7 +73,7 @@ int PatientManager::addPatient( Patient *patient)
         tail = patientNode;
     }
     count++;
-    return patient->getId();
+    return patient->id;
 }
 
 // void PatientManager::displayPatient() const
@@ -122,12 +122,7 @@ Patient *PatientManager::getPatientAt(int index) const
         cur = cur->next;
     }
 
-    return cur ? cur->patient : nullptr;
-}
-
-std::array<int, 5> PatientManager::getPriorityCounts() const
-{
-    return {0, 0, 0, 0, 0};
+    return cur != nullptr ? cur->patient : nullptr;
 }
 
 bool PatientManager::removePatient(int id)
@@ -137,7 +132,7 @@ bool PatientManager::removePatient(int id)
 
     while (cur != nullptr)
     {
-        if (cur->patient->getId() == id)
+        if (cur->patient->id == id)
         {
             if (cur == head)
             {
@@ -180,32 +175,32 @@ bool PatientManager::updatePatient(int id, PatientField field, const std::string
         if (newValue.empty())
             return false;
 
-        node->patient->setName(newValue);
+        node->patient->name = newValue;
         break;
 
     case AGE:
         if (!Utils::isValidNonNegativeInteger(newValue))
             return false;
 
-        node->patient->setAge(std::stoi(newValue));
+        node->patient->age = std::stoi(newValue);
         break;
 
     case GENDER:
         if (newValue.empty())
             return false;
 
-        node->patient->setGender(newValue);
+        node->patient->gender = newValue;
         break;
 
     case PHONE:
         if (!Utils::isValidPhone(newValue))
             return false;
 
-        node->patient->setPhone(newValue);
+        node->patient->phone = newValue;
         break;
 
     case ADDRESS:
-        node->patient->setAddress(newValue);
+        node->patient->address = newValue;
         break;
 
     default:

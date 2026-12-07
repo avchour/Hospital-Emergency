@@ -83,10 +83,10 @@ void Emergency::setupUI()
 
     // Page title
     QLabel *title = new QLabel("Emergency Triage Categories");
-    title->setStyleSheet("font-size: 26px; font-weight: bold; color: #172554;");
+    title->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 26px; font-weight: bold; color: #172554;");
 
     QLabel *subtitle = new QLabel("Monitor emergency triage patients by severity group");
-    subtitle->setStyleSheet("font-size: 15px; color: #64748B;");
+    subtitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 15px; color: #64748B;");
 
     mainLayout->addWidget(title);
     mainLayout->addWidget(subtitle);
@@ -107,21 +107,24 @@ void Emergency::setupUI()
         "background-color: #FDEAEA; color: #D93030; border: 1px solid #F2C5C5;"
         "border-radius: 8px; font-size: 17px; font-weight: bold;"
         "}"
-        "QPushButton:hover { background-color: #FADADA; }");
+        "QPushButton:hover { background-color: #FADADA; }"
+    );
 
     urgentButton->setStyleSheet(
         "QPushButton {"
         "background-color: #FFF3DF; color: #D98A16; border: 1px solid #F3D8A9;"
         "border-radius: 8px; font-size: 17px; font-weight: bold;"
         "}"
-        "QPushButton:hover { background-color: #FFE8C5; }");
+        "QPushButton:hover { background-color: #FFE8C5; }"
+    );
 
     normalButton->setStyleSheet(
         "QPushButton {"
         "background-color: #E7F6ED; color: #269653; border: 1px solid #BFE5CC;"
         "border-radius: 8px; font-size: 17px; font-weight: bold;"
         "}"
-        "QPushButton:hover { background-color: #D5EFDF; }");
+        "QPushButton:hover { background-color: #D5EFDF; }"
+    );
 
     categoryLayout->addWidget(criticalButton);
     categoryLayout->addWidget(urgentButton);
@@ -146,7 +149,9 @@ void Emergency::setupUI()
     // Patient table
     patientTable = new QTableWidget();
     patientTable->setColumnCount(6);
-    patientTable->setHorizontalHeaderLabels({"Patient ID", "Patient Name", "Priority Group", "Symptoms", "Queue State", "Status"});
+    patientTable->setHorizontalHeaderLabels({
+        "Patient ID", "Patient Name", "Priority Group", "Symptoms", "Queue State", "Status"
+    });
     patientTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     patientTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     patientTable->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -159,25 +164,26 @@ void Emergency::setupUI()
         "QHeaderView::section {"
         "background-color: #F8FAFC; color: #475569; font-weight: bold; padding: 8px;"
         "border: none; border-bottom: 1px solid #E2E8F0;"
-        "}");
+        "}"
+    );
 
     mainLayout->addWidget(patientTable);
 
     // Connect filters
-    connect(criticalButton, &QPushButton::clicked, this, [this]()
-            {
+    connect(criticalButton, &QPushButton::clicked, this, [this]() {
         selectedPriority = (selectedPriority == "Critical") ? "" : "Critical";
-        displayPatients(); });
+        displayPatients();
+    });
 
-    connect(urgentButton, &QPushButton::clicked, this, [this]()
-            {
+    connect(urgentButton, &QPushButton::clicked, this, [this]() {
         selectedPriority = (selectedPriority == "Urgent") ? "" : "Urgent";
-        displayPatients(); });
+        displayPatients();
+    });
 
-    connect(normalButton, &QPushButton::clicked, this, [this]()
-            {
+    connect(normalButton, &QPushButton::clicked, this, [this]() {
         selectedPriority = (selectedPriority == "Normal") ? "" : "Normal";
-        displayPatients(); });
+        displayPatients();
+    });
 }
 
 // Display and filter patients
@@ -189,24 +195,25 @@ void Emergency::displayPatients()
         for (int i = 0; i < priorityQueue->getQueueCount(); i++)
         {
             TriageRecord *tr = priorityQueue->getQueueRecordAt(i);
-            if (!tr)
-                continue;
+            if (!tr) continue;
 
-            Patient *p = patientManager->findPatientInfo(tr->getPatientID());
+            Patient *p = patientManager->findPatientInfo(tr->patientID);
             QString pr;
-            if (tr->getPriority() == RESUSCITATION || tr->getPriority() == EMERGENT)
+            if (tr->priority == RESUSCITATION || tr->priority == EMERGENT)
                 pr = "Critical";
-            else if (tr->getPriority() == URGENT)
+            else if (tr->priority == URGENT)
                 pr = "Urgent";
             else
                 pr = "Normal";
 
-            patients.append({tr->getPatientID(),
-                             p ? QString::fromStdString(p->getName()) : "Unknown",
-                             pr,
-                             QString::fromStdString(tr->getSymptoms()),
-                             "Queue #" + QString::number(i + 1),
-                             "Waiting"});
+            patients.append({
+                tr->patientID,
+                p ? QString::fromStdString(p->name) : "Unknown",
+                pr,
+                QString::fromStdString(tr->symptoms),
+                "Queue #" + QString::number(i + 1),
+                "Waiting"
+            });
         }
     }
 

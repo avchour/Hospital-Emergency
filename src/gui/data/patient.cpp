@@ -11,10 +11,13 @@
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QHeaderView>
+#include <QScrollBar>
+#include <QResizeEvent>
 #include <QDialog>
 #include <QSpinBox>
 #include <QComboBox>
 #include <QMessageBox>
+#include <QCheckBox>
 
 PatientPage::PatientPage(PatientManager *manager, QWidget *parent)
     : QWidget(parent),
@@ -24,32 +27,26 @@ PatientPage::PatientPage(PatientManager *manager, QWidget *parent)
       addButton(nullptr),
       editButton(nullptr),
       removeButton(nullptr),
-      totalLabel(nullptr)
+      totalLabel(nullptr),
+      selectedPatientId(-1),
+      isUpdatingSelection(false)
 {
     setupUI();
     refreshTable();
 }
 
-void PatientPage::setPatientManager(PatientManager *manager)
-{
-    patientManager = manager;
-    refreshTable();
-}
-
 void PatientPage::setupUI()
 {
-    setObjectName("patientPage");
-
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->setSpacing(15);
     mainLayout->setContentsMargins(20, 20, 20, 20);
 
     // Title & Subtitle
     QLabel *title = new QLabel("Patient Management");
-    title->setObjectName("pageTitle");
+    title->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 26px; font-weight: bold; color: #172554;");
 
     QLabel *subtitle = new QLabel("View, register, and update patient records");
-    subtitle->setObjectName("pageSubtitle");
+    subtitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 15px; color: #64748B;");
 
     mainLayout->addWidget(title);
     mainLayout->addWidget(subtitle);
@@ -63,44 +60,165 @@ void PatientPage::setupUI()
     connect(searchInput, &QLineEdit::textChanged, this, &PatientPage::searchPatient);
 
     addButton = new QPushButton("+ Register New Patient");
-    addButton->setObjectName("primaryGoldButton");
     addButton->setMinimumHeight(40);
-    addButton->setCursor(Qt::PointingHandCursor);
+    addButton->setStyleSheet(
+        "QPushButton {"
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "background-color: #16A34A;"
+        "color: white;"
+        "font-weight: bold;"
+        "border: none;"
+        "border-radius: 6px;"
+        "padding: 0 16px;"
+        "}"
+        "QPushButton:hover { background-color: #15803D; }"
+    );
     connect(addButton, &QPushButton::clicked, this, &PatientPage::addPatient);
 
-    controls->addWidget(searchInput, 1);
+    controls->addWidget(searchInput);
     controls->addWidget(addButton);
     mainLayout->addLayout(controls);
 
-    // Table
+    // Table with Select checkbox column
     patientTable = new QTableWidget();
-    patientTable->setObjectName("patientTable");
-    patientTable->setColumnCount(6);
-    patientTable->setHorizontalHeaderLabels({"Patient ID", "Full Name", "Age", "Gender", "Phone", "Address"});
-    patientTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    patientTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    patientTable->setSelectionMode(QAbstractItemView::SingleSelection);
+    patientTable->setColumnCount(7);
+    patientTable->setHorizontalHeaderLabels({
+        "Select", "Patient ID", "Full Name", "Age", "Gender", "Phone", "Address"
+    });
+    patientTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
+    patientTable->setColumnWidth(0, 65);
+    patientTable->horizontalHeader()->setMinimumSectionSize(65);
+    for (int col = 1; col < 7; ++col)
+    {
+        patientTable->horizontalHeader()->setSectionResizeMode(col, QHeaderView::Stretch);
+    }
+
+    patientTable->setSelectionMode(QAbstractItemView::NoSelection);
     patientTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     patientTable->verticalHeader()->setVisible(false);
-    patientTable->setAlternatingRowColors(true);
-    mainLayout->addWidget(patientTable);
+
+    // Scrollbar policies and smooth per-pixel scrolling
+    patientTable->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    patientTable->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    patientTable->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    patientTable->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    if (patientTable->verticalScrollBar())
+    {
+        patientTable->verticalScrollBar()->setSingleStep(20);
+    }
+    if (patientTable->horizontalScrollBar())
+    {
+        patientTable->horizontalScrollBar()->setSingleStep(20);
+    }
+
+    patientTable->setStyleSheet(
+        "QTableWidget {"
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "background-color: white;"
+        "border: 1px solid #E2E8F0;"
+        "border-radius: 8px;"
+        "gridline-color: #F1F5F9;"
+        "}"
+        "QHeaderView::section {"
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "background-color: #F8FAFC;"
+        "color: #475569;"
+        "font-weight: bold;"
+        "padding: 8px;"
+        "border: none;"
+        "border-bottom: 1px solid #E2E8F0;"
+        "}"
+        "QScrollBar:vertical {"
+        "background-color: #F1F5F9;"
+        "width: 12px;"
+        "margin: 0px;"
+        "border-radius: 6px;"
+        "}"
+        "QScrollBar::handle:vertical {"
+        "background-color: #94A3B8;"
+        "min-height: 36px;"
+        "border-radius: 6px;"
+        "}"
+        "QScrollBar::handle:vertical:hover {"
+        "background-color: #64748B;"
+        "}"
+        "QScrollBar::handle:vertical:pressed {"
+        "background-color: #475569;"
+        "}"
+        "QScrollBar::sub-line:vertical, QScrollBar::add-line:vertical {"
+        "height: 0px;"
+        "background: none;"
+        "border: none;"
+        "}"
+        "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {"
+        "background: none;"
+        "}"
+        "QScrollBar:horizontal {"
+        "background-color: #F1F5F9;"
+        "height: 12px;"
+        "margin: 0px;"
+        "border-radius: 6px;"
+        "}"
+        "QScrollBar::handle:horizontal {"
+        "background-color: #94A3B8;"
+        "min-width: 36px;"
+        "border-radius: 6px;"
+        "}"
+        "QScrollBar::handle:horizontal:hover {"
+        "background-color: #64748B;"
+        "}"
+        "QScrollBar::handle:horizontal:pressed {"
+        "background-color: #475569;"
+        "}"
+        "QScrollBar::sub-line:horizontal, QScrollBar::add-line:horizontal {"
+        "width: 0px;"
+        "background: none;"
+        "border: none;"
+        "}"
+        "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {"
+        "background: none;"
+        "}"
+    );
+    mainLayout->addWidget(patientTable, 1);
 
     // Bottom action bar
     QHBoxLayout *bottomLayout = new QHBoxLayout();
 
     totalLabel = new QLabel("Total Registered: 0");
-    totalLabel->setObjectName("goldBadge");
+    totalLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; font-weight: bold; color: #475569;");
 
     editButton = new QPushButton("Edit Patient Details");
-    editButton->setObjectName("secondaryNavyButton");
     editButton->setMinimumHeight(38);
-    editButton->setCursor(Qt::PointingHandCursor);
+    editButton->setEnabled(false);
+    editButton->setStyleSheet(
+        "QPushButton {"
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "background-color: #2563EB;"
+        "color: white;"
+        "border-radius: 6px;"
+        "padding: 8px 16px;"
+        "font-weight: bold;"
+        "}"
+        "QPushButton:hover { background-color: #1D4ED8; }"
+        "QPushButton:disabled { background-color: #94A3B8; color: #E2E8F0; }"
+    );
     connect(editButton, &QPushButton::clicked, this, &PatientPage::editPatient);
 
     removeButton = new QPushButton("Remove Selected Patient");
-    removeButton->setObjectName("dangerButton");
     removeButton->setMinimumHeight(38);
-    removeButton->setCursor(Qt::PointingHandCursor);
+    removeButton->setEnabled(false);
+    removeButton->setStyleSheet(
+        "QPushButton {"
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "background-color: #DC2626;"
+        "color: white;"
+        "border-radius: 6px;"
+        "padding: 8px 16px;"
+        "font-weight: bold;"
+        "}"
+        "QPushButton:hover { background-color: #B91C1C; }"
+        "QPushButton:disabled { background-color: #94A3B8; color: #E2E8F0; }"
+    );
     connect(removeButton, &QPushButton::clicked, this, &PatientPage::removeSelectedPatient);
 
     bottomLayout->addWidget(totalLabel);
@@ -109,33 +227,225 @@ void PatientPage::setupUI()
     bottomLayout->addWidget(removeButton);
 
     mainLayout->addLayout(bottomLayout);
+    adjustTableColumns();
+}
+
+void PatientPage::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    adjustTableColumns();
+}
+
+void PatientPage::adjustTableColumns()
+{
+    if (!patientTable || patientTable->columnCount() < 7)
+        return;
+
+    const int minW[7] = {65, 90, 150, 60, 80, 110, 150};
+    int totalMin = 0;
+    for (int i = 0; i < 7; ++i)
+        totalMin += minW[i]; // 705px
+
+    int availWidth = patientTable->viewport()->width();
+    if (availWidth <= 0)
+        availWidth = patientTable->width();
+
+    if (availWidth >= totalMin)
+    {
+        // Viewport is wide enough: avoid horizontal scrolling by stretching columns proportionally
+        patientTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
+        patientTable->setColumnWidth(0, minW[0]);
+
+        int remaining = availWidth - minW[0];
+        int sumMinOther = totalMin - minW[0];
+        int allocated = 0;
+        for (int i = 1; i < 6; ++i)
+        {
+            patientTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Fixed);
+            int w = (minW[i] * remaining) / sumMinOther;
+            patientTable->setColumnWidth(i, w);
+            allocated += w;
+        }
+        patientTable->horizontalHeader()->setSectionResizeMode(6, QHeaderView::Fixed);
+        patientTable->setColumnWidth(6, remaining - allocated);
+    }
+    else
+    {
+        // Window is too narrow to display columns legibly: enforce minimum sizes so horizontal scrollbar activates
+        for (int i = 0; i < 7; ++i)
+        {
+            patientTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Fixed);
+            patientTable->setColumnWidth(i, minW[i]);
+        }
+    }
+}
+
+void PatientPage::highlightRow(int row, bool selected)
+{
+    QColor bg = selected ? QColor("#EFF6FF") : QColor(row % 2 == 0 ? "#FFFFFF" : "#F8FAFC");
+    for (int c = 1; c < patientTable->columnCount(); ++c)
+    {
+        QTableWidgetItem *it = patientTable->item(row, c);
+        if (it)
+        {
+            it->setBackground(bg);
+        }
+    }
+}
+
+void PatientPage::updateActionButtons()
+{
+    bool hasSelection = (selectedPatientId >= 0);
+    if (editButton)
+        editButton->setEnabled(hasSelection);
+    if (removeButton)
+        removeButton->setEnabled(hasSelection);
+}
+
+void PatientPage::onPatientCheckboxToggled(int patientId, bool checked, QCheckBox *senderCheckBox)
+{
+    isUpdatingSelection = true;
+
+    if (checked)
+    {
+        selectedPatientId = patientId;
+
+        // Uncheck all other checkboxes in the table
+        for (int r = 0; r < patientTable->rowCount(); ++r)
+        {
+            QWidget *cellWidget = patientTable->cellWidget(r, 0);
+            if (cellWidget)
+            {
+                QCheckBox *cb = cellWidget->findChild<QCheckBox *>();
+                if (cb && cb != senderCheckBox)
+                {
+                    if (cb->isChecked())
+                    {
+                        cb->setChecked(false);
+                    }
+                    highlightRow(r, false);
+                }
+                else if (cb == senderCheckBox)
+                {
+                    highlightRow(r, true);
+                }
+            }
+        }
+    }
+    else
+    {
+        if (selectedPatientId == patientId)
+        {
+            selectedPatientId = -1;
+        }
+
+        for (int r = 0; r < patientTable->rowCount(); ++r)
+        {
+            QWidget *cellWidget = patientTable->cellWidget(r, 0);
+            if (cellWidget)
+            {
+                QCheckBox *cb = cellWidget->findChild<QCheckBox *>();
+                if (cb == senderCheckBox)
+                {
+                    highlightRow(r, false);
+                }
+            }
+        }
+    }
+
+    updateActionButtons();
+    isUpdatingSelection = false;
 }
 
 void PatientPage::refreshTable()
 {
+    int savedVScroll = patientTable->verticalScrollBar() ? patientTable->verticalScrollBar()->value() : 0;
+    int savedHScroll = patientTable->horizontalScrollBar() ? patientTable->horizontalScrollBar()->value() : 0;
+
     patientTable->setRowCount(0);
 
     if (!patientManager)
+    {
+        selectedPatientId = -1;
+        updateActionButtons();
         return;
+    }
 
     int count = patientManager->getPatientCount();
     totalLabel->setText("Total Registered: " + QString::number(count));
 
+    bool selectedStillExists = false;
+    isUpdatingSelection = true;
+
     for (int i = 0; i < count; i++)
     {
         Patient *p = patientManager->getPatientAt(i);
-        if (!p)
-            continue;
+        if (!p) continue;
 
         int row = patientTable->rowCount();
         patientTable->insertRow(row);
 
-        patientTable->setItem(row, 0, new QTableWidgetItem(QString::number(p->getId())));
-        patientTable->setItem(row, 1, new QTableWidgetItem(QString::fromStdString(p->getName())));
-        patientTable->setItem(row, 2, new QTableWidgetItem(QString::number(p->getAge())));
-        patientTable->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(p->getGender())));
-        patientTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(p->getPhone())));
-        patientTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(p->getAddress())));
+        // Column 0: Checkbox
+        QWidget *cellWidget = new QWidget();
+        QHBoxLayout *cellLayout = new QHBoxLayout(cellWidget);
+        cellLayout->setContentsMargins(0, 0, 0, 0);
+        cellLayout->setAlignment(Qt::AlignCenter);
+
+        QCheckBox *cb = new QCheckBox(cellWidget);
+        cb->setCursor(Qt::PointingHandCursor);
+        bool isChecked = (p->id == selectedPatientId);
+        if (isChecked)
+        {
+            cb->setChecked(true);
+            selectedStillExists = true;
+        }
+
+        connect(cb, &QCheckBox::toggled, this, [this, pId = p->id, cb](bool checked) {
+            if (isUpdatingSelection) return;
+            onPatientCheckboxToggled(pId, checked, cb);
+        });
+
+        cellLayout->addWidget(cb);
+        patientTable->setCellWidget(row, 0, cellWidget);
+
+        // Columns 1-6: Patient data items (non-selectable to prevent row-click selection)
+        QTableWidgetItem *item0 = new QTableWidgetItem(QString::number(p->id));
+        QTableWidgetItem *item1 = new QTableWidgetItem(QString::fromStdString(p->name));
+        QTableWidgetItem *item2 = new QTableWidgetItem(QString::number(p->age));
+        QTableWidgetItem *item3 = new QTableWidgetItem(QString::fromStdString(p->gender));
+        QTableWidgetItem *item4 = new QTableWidgetItem(QString::fromStdString(p->phone));
+        QTableWidgetItem *item5 = new QTableWidgetItem(QString::fromStdString(p->address));
+
+        item0->setTextAlignment(Qt::AlignCenter);
+        item2->setTextAlignment(Qt::AlignCenter);
+        item3->setTextAlignment(Qt::AlignCenter);
+
+        QList<QTableWidgetItem *> items = {item0, item1, item2, item3, item4, item5};
+        for (int col = 0; col < items.size(); ++col)
+        {
+            items[col]->setFlags(Qt::ItemIsEnabled);
+            patientTable->setItem(row, col + 1, items[col]);
+        }
+
+        highlightRow(row, isChecked);
+    }
+
+    isUpdatingSelection = false;
+
+    if (!selectedStillExists)
+    {
+        selectedPatientId = -1;
+    }
+    updateActionButtons();
+    adjustTableColumns();
+
+    if (patientTable->verticalScrollBar())
+    {
+        patientTable->verticalScrollBar()->setValue(savedVScroll);
+    }
+    if (patientTable->horizontalScrollBar())
+    {
+        patientTable->horizontalScrollBar()->setValue(savedHScroll);
     }
 }
 
@@ -148,21 +458,25 @@ void PatientPage::searchPatient()
         return;
     }
 
+    int savedVScroll = patientTable->verticalScrollBar() ? patientTable->verticalScrollBar()->value() : 0;
+    int savedHScroll = patientTable->horizontalScrollBar() ? patientTable->horizontalScrollBar()->value() : 0;
+
     patientTable->setRowCount(0);
     if (!patientManager)
         return;
 
     int total = patientManager->getPatientCount();
     int matchCount = 0;
+    bool foundSelectedInSearch = false;
 
+    isUpdatingSelection = true;
     for (int i = 0; i < total; i++)
     {
         Patient *p = patientManager->getPatientAt(i);
-        if (!p)
-            continue;
+        if (!p) continue;
 
-        QString idStr = QString::number(p->getId());
-        QString nameStr = QString::fromStdString(p->getName());
+        QString idStr = QString::number(p->id);
+        QString nameStr = QString::fromStdString(p->name);
 
         if (idStr.contains(query, Qt::CaseInsensitive) ||
             nameStr.contains(query, Qt::CaseInsensitive))
@@ -170,27 +484,75 @@ void PatientPage::searchPatient()
             int row = patientTable->rowCount();
             patientTable->insertRow(row);
 
-            patientTable->setItem(row, 0, new QTableWidgetItem(idStr));
-            patientTable->setItem(row, 1, new QTableWidgetItem(nameStr));
-            patientTable->setItem(row, 2, new QTableWidgetItem(QString::number(p->getAge())));
-            patientTable->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(p->getGender())));
-            patientTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(p->getPhone())));
-            patientTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(p->getAddress())));
+            // Column 0: Checkbox
+            QWidget *cellWidget = new QWidget();
+            QHBoxLayout *cellLayout = new QHBoxLayout(cellWidget);
+            cellLayout->setContentsMargins(0, 0, 0, 0);
+            cellLayout->setAlignment(Qt::AlignCenter);
+
+            QCheckBox *cb = new QCheckBox(cellWidget);
+            cb->setCursor(Qt::PointingHandCursor);
+            bool isChecked = (p->id == selectedPatientId);
+            if (isChecked)
+            {
+                cb->setChecked(true);
+                foundSelectedInSearch = true;
+            }
+
+            connect(cb, &QCheckBox::toggled, this, [this, pId = p->id, cb](bool checked) {
+                if (isUpdatingSelection) return;
+                onPatientCheckboxToggled(pId, checked, cb);
+            });
+
+            cellLayout->addWidget(cb);
+            patientTable->setCellWidget(row, 0, cellWidget);
+
+            // Columns 1-6: Patient data items
+            QTableWidgetItem *item0 = new QTableWidgetItem(idStr);
+            QTableWidgetItem *item1 = new QTableWidgetItem(nameStr);
+            QTableWidgetItem *item2 = new QTableWidgetItem(QString::number(p->age));
+            QTableWidgetItem *item3 = new QTableWidgetItem(QString::fromStdString(p->gender));
+            QTableWidgetItem *item4 = new QTableWidgetItem(QString::fromStdString(p->phone));
+            QTableWidgetItem *item5 = new QTableWidgetItem(QString::fromStdString(p->address));
+
+            item0->setTextAlignment(Qt::AlignCenter);
+            item2->setTextAlignment(Qt::AlignCenter);
+            item3->setTextAlignment(Qt::AlignCenter);
+
+            QList<QTableWidgetItem *> items = {item0, item1, item2, item3, item4, item5};
+            for (int col = 0; col < items.size(); ++col)
+            {
+                items[col]->setFlags(Qt::ItemIsEnabled);
+                patientTable->setItem(row, col + 1, items[col]);
+            }
+
+            highlightRow(row, isChecked);
             matchCount++;
         }
     }
+    isUpdatingSelection = false;
+
+    if (!foundSelectedInSearch)
+    {
+        selectedPatientId = -1;
+    }
+    updateActionButtons();
 
     totalLabel->setText("Matches found: " + QString::number(matchCount));
+    adjustTableColumns();
+
+    if (patientTable->verticalScrollBar())
+    {
+        patientTable->verticalScrollBar()->setValue(savedVScroll);
+    }
+    if (patientTable->horizontalScrollBar())
+    {
+        patientTable->horizontalScrollBar()->setValue(savedHScroll);
+    }
 }
 
 void PatientPage::addPatient()
 {
-    if (!patientManager)
-    {
-        QMessageBox::critical(this, "Error", "PatientManager is not initialized.");
-        return;
-    }
-
     QDialog dialog(this);
     dialog.setWindowTitle("Register New Patient");
     dialog.setMinimumWidth(420);
@@ -222,54 +584,50 @@ void PatientPage::addPatient()
     QHBoxLayout btnLayout;
     QPushButton saveBtn("Register Patient");
     QPushButton cancelBtn("Cancel");
-    saveBtn.setStyleSheet("background-color: #C49A45; color: white; font-weight: bold; padding: 7px 18px; border: 1px solid #B58A35; border-radius: 6px;");
-    cancelBtn.setStyleSheet("background-color: #FFFFFF; color: #667085; font-weight: bold; padding: 7px 18px; border: 1px solid #DCD5C5; border-radius: 6px;");
+    saveBtn.setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; background-color: #16A34A; color: white; font-weight: bold; padding: 6px 14px;");
+    cancelBtn.setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; padding: 6px 14px;");
     btnLayout.addStretch();
     btnLayout.addWidget(&cancelBtn);
     btnLayout.addWidget(&saveBtn);
     form.addRow(&btnLayout);
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-    connect(&saveBtn, &QPushButton::clicked, [&]()
-            {
+    connect(&saveBtn, &QPushButton::clicked, [&]() {
         if (nameEdit.text().trimmed().isEmpty())
         {
             QMessageBox::warning(&dialog, "Input Error", "Patient name cannot be empty.");
             return;
         }
 
-        Patient *newPatient = new Patient(
+        Patient *newPatient = new Patient{
             0,
             nameEdit.text().trimmed().toStdString(),
             ageSpin.value(),
             genderCombo.currentText().toStdString(),
             phoneEdit.text().trimmed().toStdString(),
             addressEdit.text().trimmed().toStdString()
-        );
+        };
 
         int newId = patientManager->addPatient(newPatient);
         QMessageBox::information(this, "Success", "Registered patient successfully with ID: " + QString::number(newId));
         dialog.accept();
         refreshTable();
-        emit dataChanged(); });
+        emit dataChanged();
+    });
 
     dialog.exec();
 }
 
 void PatientPage::editPatient()
 {
-    if (!patientManager)
-        return;
-
-    int row = patientTable->currentRow();
-    if (row < 0)
+    if (selectedPatientId < 0)
     {
-        QMessageBox::warning(this, "Select Patient", "Please select a patient from the table to edit.");
+        QMessageBox::warning(this, "Select Patient", "Please select a patient using the checkbox to edit.");
         return;
     }
 
-    int patientId = patientTable->item(row, 0)->text().toInt();
-    Patient *p = patientManager->findPatientInfo(patientId);
+    int patientId = selectedPatientId;
+    Patient *p = patientManager ? patientManager->findPatientInfo(patientId) : nullptr;
     if (!p)
     {
         QMessageBox::critical(this, "Error", "Could not find patient with ID: " + QString::number(patientId));
@@ -282,17 +640,17 @@ void PatientPage::editPatient()
 
     QFormLayout form(&dialog);
 
-    QLineEdit nameEdit(QString::fromStdString(p->getName()));
+    QLineEdit nameEdit(QString::fromStdString(p->name));
     QSpinBox ageSpin;
     ageSpin.setRange(0, 130);
-    ageSpin.setValue(p->getAge());
+    ageSpin.setValue(p->age);
 
     QComboBox genderCombo;
     genderCombo.addItems({"Male", "Female", "Other"});
-    genderCombo.setCurrentText(QString::fromStdString(p->getGender()));
+    genderCombo.setCurrentText(QString::fromStdString(p->gender));
 
-    QLineEdit phoneEdit(QString::fromStdString(p->getPhone()));
-    QLineEdit addressEdit(QString::fromStdString(p->getAddress()));
+    QLineEdit phoneEdit(QString::fromStdString(p->phone));
+    QLineEdit addressEdit(QString::fromStdString(p->address));
 
     form.addRow("Full Name *:", &nameEdit);
     form.addRow("Age *:", &ageSpin);
@@ -303,16 +661,15 @@ void PatientPage::editPatient()
     QHBoxLayout btnLayout;
     QPushButton saveBtn("Save Changes");
     QPushButton cancelBtn("Cancel");
-    saveBtn.setStyleSheet("background-color: #1E2B3E; color: #E6C477; font-weight: bold; padding: 7px 18px; border: 1px solid #34445C; border-radius: 6px;");
-    cancelBtn.setStyleSheet("background-color: #FFFFFF; color: #667085; font-weight: bold; padding: 7px 18px; border: 1px solid #DCD5C5; border-radius: 6px;");
+    saveBtn.setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; background-color: #2563EB; color: white; font-weight: bold; padding: 6px 14px;");
+    cancelBtn.setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; padding: 6px 14px;");
     btnLayout.addStretch();
     btnLayout.addWidget(&cancelBtn);
     btnLayout.addWidget(&saveBtn);
     form.addRow(&btnLayout);
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-    connect(&saveBtn, &QPushButton::clicked, [&]()
-            {
+    connect(&saveBtn, &QPushButton::clicked, [&]() {
         if (nameEdit.text().trimmed().isEmpty())
         {
             QMessageBox::warning(&dialog, "Input Error", "Patient name cannot be empty.");
@@ -328,37 +685,37 @@ void PatientPage::editPatient()
         QMessageBox::information(this, "Success", "Patient information updated.");
         dialog.accept();
         refreshTable();
-        emit dataChanged(); });
+        emit dataChanged();
+    });
 
     dialog.exec();
 }
 
 void PatientPage::removeSelectedPatient()
 {
-    if (!patientManager)
-        return;
-
-    int row = patientTable->currentRow();
-    if (row < 0)
+    if (selectedPatientId < 0)
     {
-        QMessageBox::warning(this, "Select Patient", "Please select a patient to remove.");
+        QMessageBox::warning(this, "Select Patient", "Please select a patient using the checkbox to remove.");
         return;
     }
 
-    int patientId = patientTable->item(row, 0)->text().toInt();
-    QString name = patientTable->item(row, 1)->text();
+    int patientId = selectedPatientId;
+    Patient *p = patientManager ? patientManager->findPatientInfo(patientId) : nullptr;
+    QString name = p ? QString::fromStdString(p->name) : ("#" + QString::number(patientId));
 
     auto reply = QMessageBox::question(
         this,
         "Confirm Deletion",
         "Are you sure you want to remove patient #" + QString::number(patientId) + " (" + name + ")?",
-        QMessageBox::Yes | QMessageBox::No);
+        QMessageBox::Yes | QMessageBox::No
+    );
 
     if (reply == QMessageBox::Yes)
     {
         if (patientManager->removePatient(patientId))
         {
             QMessageBox::information(this, "Removed", "Patient record successfully removed.");
+            selectedPatientId = -1;
             refreshTable();
             emit dataChanged();
         }
