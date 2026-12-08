@@ -18,4 +18,6 @@ release/moc_dashboard.o
 release/moc_patient.o
 release/moc_triage.o
 release/moc_emergency.o
+release/moc_doctor.o
 release/moc_treatment.o
+release/moc_room.o

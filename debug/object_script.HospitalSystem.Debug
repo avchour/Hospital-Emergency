@@ -18,4 +18,6 @@ debug/moc_dashboard.o
 debug/moc_patient.o
 debug/moc_triage.o
 debug/moc_emergency.o
+debug/moc_doctor.o
 debug/moc_treatment.o
+debug/moc_room.o
