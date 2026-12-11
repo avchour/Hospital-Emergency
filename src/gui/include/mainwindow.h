@@ -8,14 +8,14 @@
 #include "../../include/PriorityQueue.h"
 #include "../../include/Queue.h"
 #include "../../include/RoomManager.h"
+#include "../../include/DoctorManager.h"
 
 class QStackedWidget;
 class QPushButton;
 class Dashboard;
 class PatientPage;
-class Emergency;
 class EmergencyQueue;
-class TreatmentPage;
+class DoctorPage;
 class RoomPage;
 
 class MainWindow : public QMainWindow
@@ -32,13 +32,13 @@ private:
     PriorityQueue priorityQueue;
     Queue normalQueue;
     RoomManager roomManager;
+    DoctorManager doctorManager;
 
     // GUI Pages
     Dashboard *dashboardPage;
     PatientPage *patientPage;
-    Emergency *triagePage;
     EmergencyQueue *emergencyQueuePage;
-    TreatmentPage *treatmentPage;
+    DoctorPage *doctorPage;
     RoomPage *roomPage;
 
     // Navigation

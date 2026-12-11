@@ -32,7 +32,10 @@ class DoctorManager{
 
         Doctor *getAt(int index); // for looping in the GUI table
         int count() const { return doctorCount; }
+        int getNextId() const;
 
- 
+        bool loadFromFile(const std::string &filePath);
+        bool saveToFile(const std::string &filePath) const;
+        void seedDefaultDoctors();
 };
 #endif
