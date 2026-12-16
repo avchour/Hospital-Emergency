@@ -19,11 +19,6 @@ PriorityQueue::~PriorityQueue()
     count = 0;
 };
 
-bool PriorityQueue::checkEmpty()const 
-{
-    return head == nullptr;
-};
-
 int PriorityQueue::getQueueCount() const
 {
     return count;
@@ -36,9 +31,9 @@ bool PriorityQueue::enqueuePatient(TriageRecord *triage)
  
     QueueNode *queueNode = new QueueNode(triage); 
     QueueNode *cur = head; 
-    QueueNode *prev = nullptr; 
- 
-    if (checkEmpty()) 
+    QueueNode *prev = nullptr;
+
+    if (head == nullptr)
     { 
         head = queueNode; 
         tail = queueNode; 
@@ -73,7 +68,7 @@ bool PriorityQueue::enqueuePatient(TriageRecord *triage)
 
 TriageRecord *PriorityQueue::treatNextPatient()
 {
-    if (checkEmpty())
+    if (head == nullptr)
     {
         return nullptr;
     }

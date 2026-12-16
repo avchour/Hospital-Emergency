@@ -34,7 +34,6 @@ public:
     TriageRecord *findPatientRecord(int patientID) const;
 
     bool updatePriority(int patientID, TriagePriority newPriority);
-    bool checkEmpty() const;
     int getQueueCount() const;
     TriageRecord *getQueueRecordAt(int index) const;
     std::array<int, 5> getPriorityCounts() const;
