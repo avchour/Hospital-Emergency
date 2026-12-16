@@ -223,8 +223,7 @@ std::array<int, 5> PriorityQueue::getPriorityCounts() const
     {
         if (current->triage != nullptr)
         {
-            int priorityIndex =
-                static_cast<int>(current->triage->priority) - 1;
+            int priorityIndex = static_cast<int>(current->triage->priority) - 1;
 
             if (priorityIndex >= 0 && priorityIndex < 5)
             {

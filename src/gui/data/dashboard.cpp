@@ -1,29 +1,39 @@
 #include "../include/dashboard.h"
+#include "../include/UiHelpers.h"
 #include "../../include/PatientManager.h"
 #include "../../include/PriorityQueue.h"
-#include "../../include/Queue.h"
+#include "../../include/RoomManager.h"
+#include "../../include/DoctorManager.h"
+#include "../../include/PaymentManager.h"
+#include "../../model/triage.h"
+#include "../include/treatment.h"
 
-#include <QPainter>
-#include <QPaintEvent>
-#include <QVector>
-#include <QLabel>
-#include <QFrame>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QGridLayout>
-#include <QPushButton>
-#include <QTableWidget>
-#include <QTableWidgetItem>
-#include <QHeaderView>
 #include <QAbstractItemView>
+#include <QColor>
+#include <QDialog>
+#include <QFont>
+#include <QFrame>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLocale>
+#include <QMessageBox>
+#include <QPaintEvent>
+#include <QPainter>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSizePolicy>
-#include <QStringList>
-#include <QColor>
-#include <QFont>
-#include <QMessageBox>
-#include <QLocale>
+#include <QTableWidget>
+#include <QTableWidgetItem>
+#include <QVBoxLayout>
+#include <QVector>
+
+namespace
+{
+    constexpr int EMERGENCY_PRICE_PER_CASE = 1000;
+}
 
 // ==========================================================
 // 📊 CUSTOM DONUT CHART - FIVE TRIAGE PRIORITIES
@@ -38,7 +48,8 @@ public:
         : QWidget(parent), priorityCounts(counts)
     {
         setMinimumSize(190, 190);
-        setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+        setMaximumSize(240, 240);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     }
 
     void setCounts(const QVector<int> &counts)
@@ -55,19 +66,25 @@ protected:
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
 
-        const QVector<QColor> colors = {
-            QColor("#EF4444"), // Resuscitation
-            QColor("#F97316"), // Emergent
-            QColor("#EAB308"), // Urgent
-            QColor("#22C55E"), // Less Urgent
-            QColor("#3B82F6")  // Non-Urgent
-        };
+        const TriagePriority priorities[5] = {
+            RESUSCITATION, EMERGENT, URGENT, LESS_URGENT, NON_URGENT};
 
         int total = 0;
-        for (int count : priorityCounts)
-            total += count;
+        int lastNonZero = -1;
+        for (int i = 0; i < priorityCounts.size(); i++)
+        {
+            total += priorityCounts[i];
+            if (priorityCounts[i] > 0)
+                lastNonZero = i;
+        }
 
-        QRectF chartRect(15, 15, width() - 30, height() - 30);
+        // Use almost the full widget canvas; keep only a small anti-clipping inset.
+        const qreal diameter = qMax(0.0, qMin(width(), height()) - 8.0);
+        QRectF chartRect(
+            (width() - diameter) / 2.0,
+            (height() - diameter) / 2.0,
+            diameter,
+            diameter);
 
         if (total == 0)
         {
@@ -75,55 +92,68 @@ protected:
             painter.setBrush(QColor("#E2E8F0"));
             painter.drawEllipse(chartRect);
 
+            const qreal holeDiameter = chartRect.width() * 0.50;
             QRectF holeRect(
-                chartRect.center().x() - 48,
-                chartRect.center().y() - 48,
-                96, 96);
+                chartRect.center().x() - holeDiameter / 2.0,
+                chartRect.center().y() - holeDiameter / 2.0,
+                holeDiameter,
+                holeDiameter);
             painter.setBrush(Qt::white);
             painter.drawEllipse(holeRect);
 
             painter.setPen(QColor("#64748B"));
-            QFont emptyFont("Gotham", 10, QFont::Bold);
-            emptyFont.setFamilies({"Gotham", "Montserrat", "Segoe UI", "sans-serif"});
+            QFont emptyFont = painter.font();
+            emptyFont.setPointSize(10);
+            emptyFont.setBold(true);
             painter.setFont(emptyFont);
             painter.drawText(holeRect, Qt::AlignCenter, "0 Patients");
             return;
         }
 
+        const int fullCircle = 360 * 16;
         int startAngle = 90 * 16;
+        int accumulatedSpan = 0;
         for (int i = 0; i < priorityCounts.size(); i++)
         {
             if (priorityCounts[i] == 0)
                 continue;
-            int spanAngle = (priorityCounts[i] * 360 * 16) / total;
+
+            const int spanAngle = (i == lastNonZero)
+                                      ? (fullCircle - accumulatedSpan)
+                                      : (priorityCounts[i] * fullCircle) / total;
 
             painter.setPen(Qt::NoPen);
-            painter.setBrush(colors[i % colors.size()]);
+            painter.setBrush(QColor(UiHelpers::triagePriorityColor(priorities[i % 5])));
             painter.drawPie(chartRect, startAngle, spanAngle);
 
             startAngle += spanAngle;
+            accumulatedSpan += spanAngle;
         }
 
+        const qreal holeDiameter = chartRect.width() * 0.50;
         QRectF holeRect(
-            chartRect.center().x() - 48,
-            chartRect.center().y() - 48,
-            96, 96);
+            chartRect.center().x() - holeDiameter / 2.0,
+            chartRect.center().y() - holeDiameter / 2.0,
+            holeDiameter,
+            holeDiameter);
 
         painter.setBrush(Qt::white);
         painter.setPen(Qt::NoPen);
         painter.drawEllipse(holeRect);
 
         painter.setPen(QColor("#0F172A"));
-        QFont centerValFont("Gotham", 16, QFont::Bold);
-        centerValFont.setFamilies({"Gotham", "Montserrat", "Segoe UI", "sans-serif"});
+        QFont centerValFont = painter.font();
+        centerValFont.setPointSize(16);
+        centerValFont.setBold(true);
         painter.setFont(centerValFont);
 
         QRectF textRect(holeRect.left(), holeRect.top() - 8, holeRect.width(), holeRect.height() / 2);
         painter.drawText(textRect, Qt::AlignBottom | Qt::AlignHCenter, QString::number(total));
 
         painter.setPen(QColor("#64748B"));
-        QFont centerSubFont("Gotham", 9, QFont::Normal);
-        centerSubFont.setFamilies({"Gotham", "Montserrat", "Segoe UI", "sans-serif"});
+        QFont centerSubFont = painter.font();
+        centerSubFont.setPointSize(9);
+        centerSubFont.setBold(false);
         painter.setFont(centerSubFont);
         QRectF subRect(holeRect.left(), holeRect.center().y(), holeRect.width(), holeRect.height() / 2);
         painter.drawText(subRect, Qt::AlignTop | Qt::AlignHCenter, "In Queue");
@@ -150,11 +180,15 @@ static QFrame *createPanel(const QString &title, QVBoxLayout *&contentLayout)
     return panel;
 }
 
-static QFrame *createStatCard(const QString &title, const QString &description, QLabel *&valRef)
+static QFrame *createStatCard(
+    const QString &title,
+    const QString &description,
+    QLabel *&valRef,
+    QLabel **descRef = nullptr)
 {
     QFrame *card = new QFrame();
     card->setObjectName("dashboardCard");
-    card->setMinimumHeight(125);
+    card->setMinimumHeight(136);
     card->setStyleSheet(
         "QFrame {"
         "background-color: white;"
@@ -168,13 +202,29 @@ static QFrame *createStatCard(const QString &title, const QString &description, 
     layout->setSpacing(7);
 
     QLabel *titleLabel = new QLabel(title);
-    titleLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; color: #64748B; font-weight: bold;");
+    titleLabel->setObjectName("dashboardStatTitle");
+    titleLabel->setWordWrap(true);
+    titleLabel->setStyleSheet(
+        "QLabel { background: transparent; border: none; padding: 0px;"
+        "font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px;"
+        "color: #64748B; font-weight: bold; }");
 
     valRef = new QLabel("0");
-    valRef->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 28px; font-weight: bold; color: #172554;");
+    valRef->setObjectName("dashboardStatValue");
+    valRef->setStyleSheet(
+        "QLabel { background: transparent; border: none; padding: 0px;"
+        "font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 28px;"
+        "font-weight: bold; color: #172554; }");
 
     QLabel *descriptionLabel = new QLabel(description);
-    descriptionLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 12px; color: #94A3B8;");
+    descriptionLabel->setObjectName("dashboardStatDescription");
+    descriptionLabel->setWordWrap(true);
+    descriptionLabel->setStyleSheet(
+        "QLabel { background: transparent; border: none; padding: 0px;"
+        "font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 12px;"
+        "color: #64748B; }");
+    if (descRef)
+        *descRef = descriptionLabel;
 
     layout->addWidget(titleLabel);
     layout->addWidget(valRef);
@@ -187,20 +237,26 @@ static QFrame *createStatCard(const QString &title, const QString &description, 
 Dashboard::Dashboard(
     PatientManager *mgr,
     PriorityQueue *pq,
-    Queue *normQueue,
-    std::function<void(int)> navigate,
+    RoomManager *roomMgr,
+    DoctorManager *doctorMgr,
+    PaymentManager *paymentMgr,
     QWidget *parent)
     : QWidget(parent),
       patientManager(mgr),
       priorityQueue(pq),
-      normalQueue(normQueue),
-      navigateFn(navigate),
+      roomManager(roomMgr),
+      doctorManager(doctorMgr),
+      paymentManager(paymentMgr),
+      treatmentPage(nullptr),
       totalPatientsVal(nullptr),
-      emergencyWaitingVal(nullptr),
-      normalWaitingVal(nullptr),
-      treatedCountVal(nullptr),
+      availableDoctorsVal(nullptr),
+      availableRoomsVal(nullptr),
+      completedEmergencyVal(nullptr),
+      availableRoomsDesc(nullptr),
+      completedEmergencyDesc(nullptr),
       donutChart(nullptr),
       queueTable(nullptr),
+      treatmentHistoryTable(nullptr),
       revenuePriceVal(nullptr),
       revenueTotalVal(nullptr),
       revenueCaseCountVal(nullptr),
@@ -231,36 +287,9 @@ void Dashboard::setupUI()
     scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scrollArea->viewport()->setAutoFillBackground(false);
 
-    // Style the vertical scrollbar docked on the right side
     if (scrollArea->verticalScrollBar())
     {
         scrollArea->verticalScrollBar()->setSingleStep(20);
-        scrollArea->verticalScrollBar()->setStyleSheet(
-            "QScrollBar:vertical {"
-            "background-color: #F1F5F9;"
-            "width: 12px;"
-            "margin: 0px;"
-            "border-radius: 6px;"
-            "}"
-            "QScrollBar::handle:vertical {"
-            "background-color: #94A3B8;"
-            "min-height: 36px;"
-            "border-radius: 6px;"
-            "}"
-            "QScrollBar::handle:vertical:hover {"
-            "background-color: #64748B;"
-            "}"
-            "QScrollBar::handle:vertical:pressed {"
-            "background-color: #475569;"
-            "}"
-            "QScrollBar::sub-line:vertical, QScrollBar::add-line:vertical {"
-            "height: 0px;"
-            "background: none;"
-            "border: none;"
-            "}"
-            "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {"
-            "background: none;"
-            "}");
     }
 
     QWidget *container = new QWidget();
@@ -291,10 +320,19 @@ void Dashboard::setupUI()
     QGridLayout *cardLayout = new QGridLayout();
     cardLayout->setSpacing(14);
 
-    cardLayout->addWidget(createStatCard("Registered Patients", "Total registered in system", totalPatientsVal), 0, 0);
-    cardLayout->addWidget(createStatCard("Emergency Queue", "Waiting for emergency triage", emergencyWaitingVal), 0, 1);
-    cardLayout->addWidget(createStatCard("Normal Queue", "Outpatient FIFO queue", normalWaitingVal), 0, 2);
-    cardLayout->addWidget(createStatCard("System Status", "All backend queues active", treatedCountVal), 0, 3);
+    cardLayout->addWidget(createStatCard(
+                              "Registered Patients", "Total patient records", totalPatientsVal),
+                          0, 0);
+    cardLayout->addWidget(createStatCard(
+                              "Available Doctors", "Doctors ready to receive a patient", availableDoctorsVal),
+                          0, 1);
+    cardLayout->addWidget(createStatCard(
+                              "Available Rooms", "Available / total rooms", availableRoomsVal, &availableRoomsDesc),
+                          0, 2);
+    cardLayout->addWidget(createStatCard(
+                              "Emergency Cases Processed", "Cases moved to clinical history",
+                              completedEmergencyVal, &completedEmergencyDesc),
+                          0, 3);
 
     for (int col = 0; col < 4; col++)
         cardLayout->setColumnStretch(col, 1);
@@ -307,9 +345,12 @@ void Dashboard::setupUI()
 
     QVBoxLayout *emergencyLayout = nullptr;
     QFrame *emergencyPanel = createPanel("Emergency Priority Distribution", emergencyLayout);
+    emergencyLayout->setContentsMargins(16, 6, 16, 12);
+    emergencyLayout->setSpacing(6);
 
     QHBoxLayout *chartLayout = new QHBoxLayout();
-    chartLayout->setSpacing(16);
+    chartLayout->setContentsMargins(0, 0, 0, 0);
+    chartLayout->setSpacing(10);
 
     donutChart = new PriorityDonutChart({0, 0, 0, 0, 0});
     chartLayout->addWidget(donutChart, 0, Qt::AlignCenter);
@@ -317,32 +358,23 @@ void Dashboard::setupUI()
     QVBoxLayout *legendLayout = new QVBoxLayout();
     legendLayout->setSpacing(10);
 
-    QStringList priorityNames = {
-        "Resuscitation (Level 1)",
-        "Emergent (Level 2)",
-        "Urgent (Level 3)",
-        "Less Urgent (Level 4)",
-        "Non-Urgent (Level 5)"};
-
-    QVector<QColor> priorityColors = {
-        QColor("#EF4444"),
-        QColor("#F97316"),
-        QColor("#EAB308"),
-        QColor("#22C55E"),
-        QColor("#3B82F6")};
+    const TriagePriority priorities[5] = {
+        RESUSCITATION, EMERGENT, URGENT, LESS_URGENT, NON_URGENT};
 
     for (int i = 0; i < 5; i++)
     {
         QHBoxLayout *row = new QHBoxLayout();
         QLabel *dot = new QLabel();
         dot->setFixedSize(12, 12);
-        dot->setStyleSheet(QString("background-color: %1; border-radius: 6px;").arg(priorityColors[i].name()));
+        dot->setStyleSheet(QString("background-color: %1; border-radius: 6px;").arg(UiHelpers::triagePriorityColor(priorities[i])));
 
-        QLabel *lbl = new QLabel(priorityNames[i]);
-        lbl->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 13px; color: #334155; font-weight: 500;");
+        QLabel *lbl = new QLabel(QString("%1 (Level %2)")
+                                     .arg(UiHelpers::triagePriorityName(priorities[i]))
+                                     .arg(i + 1));
+        lbl->setStyleSheet("font-size: 13px; color: #334155; font-weight: 500;");
 
         priorityCountLabels[i] = new QLabel("0");
-        priorityCountLabels[i]->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; font-weight: bold; color: #0F172A;");
+        priorityCountLabels[i]->setStyleSheet("font-size: 14px; font-weight: bold; color: #0F172A;");
 
         row->addWidget(dot);
         row->addWidget(lbl, 1);
@@ -404,7 +436,7 @@ void Dashboard::setupUI()
     totalTitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 11px; font-weight: bold; color: #15803D; border: none;");
 
     revenueTotalVal = new QLabel("$0");
-    revenueTotalVal->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 18px; font-weight: bold; color: #16A34A; border: none;");
+    revenueTotalVal->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 18px; font-weight: bold; color: #166534; border: none;");
 
     revenueCaseCountVal = new QLabel("0 cases at $1,000");
     revenueCaseCountVal->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 10px; color: #15803D; border: none;");
@@ -420,7 +452,7 @@ void Dashboard::setupUI()
     // Emergency Cases & Revenue Table
     revenueTable = new QTableWidget();
     revenueTable->setColumnCount(3);
-    revenueTable->setHorizontalHeaderLabels({"Case ID", "Patient Name", "Price"});
+    revenueTable->setHorizontalHeaderLabels({"ID", "Patient Name", "Price"});
     revenueTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     revenueTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     revenueTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -444,50 +476,130 @@ void Dashboard::setupUI()
     revenueLayout->addWidget(revenueTable);
 
     // View Revenue Report Button
-    viewRevenueReportBtn = new QPushButton("📊  View Revenue Report");
+    viewRevenueReportBtn = new QPushButton("View Revenue Report");
     viewRevenueReportBtn->setMinimumHeight(38);
     viewRevenueReportBtn->setCursor(Qt::PointingHandCursor);
-    viewRevenueReportBtn->setStyleSheet(
-        "QPushButton {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #2563EB;"
-        "color: white;"
-        "border: none;"
-        "border-radius: 6px;"
-        "font-weight: bold;"
-        "font-size: 13px;"
-        "padding: 6px 14px;"
-        "}"
-        "QPushButton:hover { background-color: #1D4ED8; }"
-        "QPushButton:pressed { background-color: #1E40AF; }");
+    viewRevenueReportBtn->setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", "#1E40AF", 6, "6px 14px"));
 
     connect(viewRevenueReportBtn, &QPushButton::clicked, this, [this]()
             {
-        const int EMERGENCY_PRICE = 1000;
-        int cases = priorityQueue ? priorityQueue->getQueueCount() : 0;
-        long long total = static_cast<long long>(cases) * EMERGENCY_PRICE;
         QLocale loc(QLocale::English);
 
-        QString detail = QString(
-            "<h3>Emergency Revenue Report</h3>"
-            "<hr>"
-            "<p><b>Emergency Service Price:</b> $%1 per case (Fixed standard rate)</p>"
-            "<p><b>Active Emergency Cases:</b> %2</p>"
-            "<p><b>Total Emergency Revenue:</b> <span style='color: #16A34A; font-weight: bold;'>$%3</span></p>"
-            "<br>"
-            "<p><i>Data Source: PriorityQueue & PatientManager records.<br>"
-            "Note: Case IDs are not stored in TriageRecord; each active emergency case is billed at the standard rate of $1,000.</i></p>"
-        ).arg(loc.toString(EMERGENCY_PRICE))
-         .arg(cases)
-         .arg(loc.toString(total));
+        QDialog dialog(this);
+        dialog.setWindowTitle("Revenue & Payment History Report");
+        dialog.resize(820, 480);
 
-        QMessageBox msgBox(this);
-        msgBox.setWindowTitle("Emergency Revenue Report");
-        msgBox.setTextFormat(Qt::RichText);
-        msgBox.setText(detail);
-        msgBox.setIcon(QMessageBox::Information);
-        msgBox.setStandardButtons(QMessageBox::Ok);
-        msgBox.exec(); });
+        QVBoxLayout *dlgLayout = new QVBoxLayout(&dialog);
+        dlgLayout->setContentsMargins(18, 18, 18, 18);
+        dlgLayout->setSpacing(12);
+
+        QLabel *titleLbl = new QLabel("Completed Payment History Report");
+        QFont titleFont = titleLbl->font();
+        titleFont.setPointSize(14);
+        titleFont.setBold(true);
+        titleLbl->setFont(titleFont);
+        titleLbl->setStyleSheet("color: #0F172A;");
+        dlgLayout->addWidget(titleLbl);
+
+        QTableWidget *reportTable = new QTableWidget();
+        reportTable->setColumnCount(8);
+        reportTable->setHorizontalHeaderLabels({
+            "No.", "ID", "Name", "Service", "Method", "Date", "Amount", "Status"
+        });
+        UiHelpers::configureSmoothTable(reportTable, true);
+        reportTable->setStyleSheet(UiHelpers::tableStyle(8, true));
+        reportTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+        reportTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+        reportTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+        reportTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
+        reportTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+        reportTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::ResizeToContents);
+        reportTable->horizontalHeader()->setSectionResizeMode(6, QHeaderView::ResizeToContents);
+        reportTable->horizontalHeader()->setSectionResizeMode(7, QHeaderView::ResizeToContents);
+
+        int paidCount = 0;
+        double totalPaidRevenue = 0.0;
+
+        if (paymentManager)
+        {
+            paymentManager->loadFromFile();
+            const int totalRecords = paymentManager->count();
+            for (int i = 0; i < totalRecords; ++i)
+            {
+                Payment *p = paymentManager->getAt(i);
+                if (!p || !p->isPaid)
+                    continue;
+
+                ++paidCount;
+                totalPaidRevenue += p->amount;
+
+                QString patientName;
+                if (!p->patientName.empty() && p->patientName != "Unknown")
+                {
+                    patientName = QString::fromStdString(p->patientName);
+                }
+                else
+                {
+                    Patient *activePatient = patientManager ? patientManager->findPatientInfo(p->patientId) : nullptr;
+                    patientName = activePatient
+                        ? QString::fromStdString(activePatient->name)
+                        : QString("Patient #%1 (Discharged/Removed)").arg(p->patientId);
+                }
+
+                const int row = reportTable->rowCount();
+                reportTable->insertRow(row);
+
+                QTableWidgetItem *payIdItem = new QTableWidgetItem(QString("#%1").arg(p->pay_id));
+                payIdItem->setTextAlignment(Qt::AlignCenter);
+                reportTable->setItem(row, 0, payIdItem);
+
+                QTableWidgetItem *patIdItem = new QTableWidgetItem(QString::number(p->patientId));
+                patIdItem->setTextAlignment(Qt::AlignCenter);
+                reportTable->setItem(row, 1, patIdItem);
+
+                reportTable->setItem(row, 2, new QTableWidgetItem(patientName));
+                reportTable->setItem(row, 3, new QTableWidgetItem(QString::fromStdString(p->service)));
+                reportTable->setItem(row, 4, new QTableWidgetItem(QString::fromStdString(p->method)));
+                reportTable->setItem(row, 5, new QTableWidgetItem(QString::fromStdString(p->date)));
+
+                QTableWidgetItem *amtItem = new QTableWidgetItem(QString("$%1").arg(loc.toString(p->amount, 'f', 2)));
+                amtItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+                amtItem->setForeground(QColor("#166534"));
+                QFont amtFont = amtItem->font();
+                amtFont.setBold(true);
+                amtItem->setFont(amtFont);
+                reportTable->setItem(row, 6, amtItem);
+
+                QTableWidgetItem *statusItem = new QTableWidgetItem("Paid");
+                statusItem->setTextAlignment(Qt::AlignCenter);
+                statusItem->setForeground(QColor("#15803D"));
+                reportTable->setItem(row, 7, statusItem);
+            }
+        }
+
+        QLabel *summaryLbl = new QLabel(
+            QString("<b>Completed Transactions:</b> %1 &nbsp;&nbsp;|&nbsp;&nbsp; "
+                    "<b>Total Paid Revenue:</b> <span style='color: #166534;'>$%2</span>"
+                    "<br><span style='color: #64748B; font-size: 11px;'>"
+                    "Source: PaymentManager completed payment records (persists even when 0 active patients exist).</span>")
+                .arg(paidCount)
+                .arg(loc.toString(totalPaidRevenue, 'f', 2))
+        );
+        summaryLbl->setTextFormat(Qt::RichText);
+        dlgLayout->addWidget(summaryLbl);
+        dlgLayout->addWidget(reportTable, 1);
+
+        QHBoxLayout *btnLayout = new QHBoxLayout();
+        btnLayout->addStretch();
+        QPushButton *closeBtn = new QPushButton("Close");
+        closeBtn->setMinimumHeight(34);
+        closeBtn->setCursor(Qt::PointingHandCursor);
+        closeBtn->setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", "#1E40AF", 6, "6px 18px"));
+        connect(closeBtn, &QPushButton::clicked, &dialog, &QDialog::accept);
+        btnLayout->addWidget(closeBtn);
+        dlgLayout->addLayout(btnLayout);
+
+        dialog.exec(); });
 
     revenueLayout->addWidget(viewRevenueReportBtn);
     revenueLayout->addStretch();
@@ -501,7 +613,7 @@ void Dashboard::setupUI()
 
     queueTable = new QTableWidget();
     queueTable->setColumnCount(5);
-    queueTable->setHorizontalHeaderLabels({"Priority", "Patient ID", "Name", "Age", "Symptoms"});
+    queueTable->setHorizontalHeaderLabels({"Priority", "ID", "Name", "Age", "Symptoms"});
     queueTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     queueTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     queueTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -523,35 +635,115 @@ void Dashboard::setupUI()
 
     queueLayout->addWidget(queueTable);
     mainLayout->addWidget(queuePanel);
+
+    // Completed emergency cases, shared with the Treatment Management history.
+    QVBoxLayout *historyLayout = nullptr;
+    QFrame *historyPanel = createPanel("Emergency Treatment History", historyLayout);
+
+    treatmentHistoryTable = new QTableWidget();
+    treatmentHistoryTable->setColumnCount(5);
+    treatmentHistoryTable->setHorizontalHeaderLabels({"Time", "Patient ID", "Patient Name", "Priority / Type", "Clinical Outcome"});
+    treatmentHistoryTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    treatmentHistoryTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    treatmentHistoryTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    treatmentHistoryTable->verticalHeader()->setVisible(false);
+    treatmentHistoryTable->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    treatmentHistoryTable->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    treatmentHistoryTable->setMinimumHeight(150);
+    treatmentHistoryTable->setMaximumHeight(220);
+    treatmentHistoryTable->setStyleSheet(UiHelpers::tableStyle(8, true));
+    historyLayout->addWidget(treatmentHistoryTable);
+    mainLayout->addWidget(historyPanel);
     mainLayout->addStretch();
 
     scrollArea->setWidget(container);
     rootLayout->addWidget(scrollArea);
 }
 
+void Dashboard::setTreatmentPage(TreatmentPage *page)
+{
+    treatmentPage = page;
+    refreshStats();
+}
+
+void Dashboard::setPaymentManager(PaymentManager *mgr)
+{
+    paymentManager = mgr;
+    refreshStats();
+}
+
 void Dashboard::refreshStats()
 {
-    int totalRegistered = patientManager ? patientManager->getPatientCount() : 0;
-    int emergencyWaiting = priorityQueue ? priorityQueue->getQueueCount() : 0;
+    const int totalRegistered = patientManager ? patientManager->getPatientCount() : 0;
 
-    int normalWaiting = 0;
-    if (normalQueue)
+    int availableDoctors = 0;
+    if (doctorManager)
     {
-        for (Node *cur = normalQueue->head; cur != nullptr; cur = cur->next)
-            normalWaiting++;
+        for (int i = 0; i < doctorManager->count(); ++i)
+        {
+            Doctor *doctor = doctorManager->getAt(i);
+            if (doctor && doctorManager->isAvailableNow(*doctor))
+                ++availableDoctors;
+        }
+    }
+
+    const int totalRooms = roomManager ? roomManager->getRoomCount() : 0;
+    const int availableRooms = roomManager ? roomManager->getAvailableCount() : 0;
+
+    int completedEmergencyCount = 0;
+    if (treatmentPage)
+    {
+        const QVector<TreatmentLog> &history = treatmentPage->getTreatmentHistory();
+        for (const TreatmentLog &log : history)
+        {
+            if (log.serviceType.startsWith("Emergency", Qt::CaseInsensitive))
+                ++completedEmergencyCount;
+        }
     }
 
     if (totalPatientsVal)
         totalPatientsVal->setText(QString::number(totalRegistered));
 
-    if (emergencyWaitingVal)
-        emergencyWaitingVal->setText(QString::number(emergencyWaiting));
+    if (availableDoctorsVal)
+        availableDoctorsVal->setText(QString::number(availableDoctors));
 
-    if (normalWaitingVal)
-        normalWaitingVal->setText(QString::number(normalWaiting));
+    if (availableRoomsVal)
+        availableRoomsVal->setText(QString("%1 / %2").arg(availableRooms).arg(totalRooms));
 
-    if (treatedCountVal)
-        treatedCountVal->setText("Online");
+    if (availableRoomsDesc)
+        availableRoomsDesc->setText(QString("%1 rooms currently occupied")
+                                        .arg(roomManager ? roomManager->getOccupiedCount() : 0));
+
+    if (completedEmergencyVal)
+        completedEmergencyVal->setText(QString::number(completedEmergencyCount));
+
+    if (completedEmergencyDesc)
+        completedEmergencyDesc->setText("Emergency cases moved to clinical history");
+
+    if (treatmentHistoryTable)
+    {
+        treatmentHistoryTable->setRowCount(0);
+        if (treatmentPage)
+        {
+            const QVector<TreatmentLog> &history = treatmentPage->getTreatmentHistory();
+            int shown = 0;
+            for (int i = history.size() - 1; i >= 0 && shown < 8; --i)
+            {
+                const TreatmentLog &log = history[i];
+                if (!log.serviceType.startsWith("Emergency", Qt::CaseInsensitive))
+                    continue;
+
+                const int row = treatmentHistoryTable->rowCount();
+                treatmentHistoryTable->insertRow(row);
+                treatmentHistoryTable->setItem(row, 0, new QTableWidgetItem(log.timestamp));
+                treatmentHistoryTable->setItem(row, 1, new QTableWidgetItem(QString::number(log.patientId)));
+                treatmentHistoryTable->setItem(row, 2, new QTableWidgetItem(log.patientName));
+                treatmentHistoryTable->setItem(row, 3, new QTableWidgetItem(log.serviceType));
+                treatmentHistoryTable->setItem(row, 4, new QTableWidgetItem(log.outcome));
+                ++shown;
+            }
+        }
+    }
 
     // Donut chart & legend
     std::array<int, 5> pCounts = {0, 0, 0, 0, 0};
@@ -585,41 +777,15 @@ void Dashboard::refreshStats()
             int row = queueTable->rowCount();
             queueTable->insertRow(row);
 
-            QString pName;
-            switch (tr->priority)
-            {
-            case RESUSCITATION:
-                pName = "Resuscitation (1)";
-                break;
-            case EMERGENT:
-                pName = "Emergent (2)";
-                break;
-            case URGENT:
-                pName = "Urgent (3)";
-                break;
-            case LESS_URGENT:
-                pName = "Less Urgent (4)";
-                break;
-            case NON_URGENT:
-                pName = "Non Urgent (5)";
-                break;
-            }
+            const QString pName = QString("%1 (%2)")
+                                      .arg(UiHelpers::triagePriorityName(tr->priority))
+                                      .arg(static_cast<int>(tr->priority));
 
             QTableWidgetItem *pItem = new QTableWidgetItem(pName);
             QFont f = pItem->font();
             f.setBold(true);
             pItem->setFont(f);
-
-            if (tr->priority == RESUSCITATION)
-                pItem->setForeground(QColor("#EF4444"));
-            else if (tr->priority == EMERGENT)
-                pItem->setForeground(QColor("#F97316"));
-            else if (tr->priority == URGENT)
-                pItem->setForeground(QColor("#EAB308"));
-            else if (tr->priority == LESS_URGENT)
-                pItem->setForeground(QColor("#22C55E"));
-            else
-                pItem->setForeground(QColor("#0300cf"));
+            pItem->setForeground(QColor(UiHelpers::triagePriorityColor(tr->priority)));
 
             queueTable->setItem(row, 0, pItem);
             queueTable->setItem(row, 1, new QTableWidgetItem(QString::number(tr->patientID)));
@@ -629,10 +795,22 @@ void Dashboard::refreshStats()
         }
     }
 
-    // Emergency Revenue updates
-    const int EMERGENCY_PRICE_PER_CASE = 1000;
-    int emergencyCases = priorityQueue ? priorityQueue->getQueueCount() : 0;
-    long long totalRevenue = static_cast<long long>(emergencyCases) * EMERGENCY_PRICE_PER_CASE;
+    // Total Emergency Revenue strictly from treated/paid emergency patients in PaymentManager
+    int completedCases = 0;
+    double totalRevenue = 0.0;
+    if (paymentManager)
+    {
+        paymentManager->loadFromFile();
+        for (int i = 0; i < paymentManager->count(); ++i)
+        {
+            Payment *p = paymentManager->getAt(i);
+            if (p && p->isPaid && (p->service == "Emergency" || p->service.rfind("Emergency", 0) == 0))
+            {
+                ++completedCases;
+                totalRevenue += p->amount;
+            }
+        }
+    }
 
     QLocale locale(QLocale::English);
     if (revenuePriceVal)
@@ -641,42 +819,43 @@ void Dashboard::refreshStats()
     }
     if (revenueTotalVal)
     {
-        revenueTotalVal->setText(QString("$%1").arg(locale.toString(totalRevenue)));
+        revenueTotalVal->setText(QString("$%1").arg(locale.toString(static_cast<long long>(qRound64(totalRevenue)))));
     }
     if (revenueCaseCountVal)
     {
         revenueCaseCountVal->setText(QString("%1 %2 at $%3 fixed")
-                                         .arg(emergencyCases)
-                                         .arg(emergencyCases == 1 ? "case" : "cases")
+                                         .arg(completedCases)
+                                         .arg(completedCases == 1 ? "case" : "cases")
                                          .arg(locale.toString(EMERGENCY_PRICE_PER_CASE)));
     }
 
+    // Mini table below Total Emergency Revenue: currently waiting emergency patients (not treated yet)
     if (revenueTable)
     {
         revenueTable->setRowCount(0);
-        for (int i = 0; i < emergencyCases; ++i)
+        const int waitingEmergency = priorityQueue ? priorityQueue->getQueueCount() : 0;
+        for (int i = 0; i < waitingEmergency; ++i)
         {
             TriageRecord *tr = priorityQueue ? priorityQueue->getQueueRecordAt(i) : nullptr;
             if (!tr)
                 continue;
 
             Patient *p = patientManager ? patientManager->findPatientInfo(tr->patientID) : nullptr;
-            int row = revenueTable->rowCount();
+            const int row = revenueTable->rowCount();
             revenueTable->insertRow(row);
 
-            // Case ID: Not stored in TriageRecord, clearly indicate missing info
-            QTableWidgetItem *caseItem = new QTableWidgetItem(QString("N/A (PID: %1)").arg(tr->patientID));
-            caseItem->setToolTip(QString("Case ID is not tracked in TriageRecord. Patient ID: %1").arg(tr->patientID));
+            // Case ID (waiting patient's ID)
+            QTableWidgetItem *caseItem = new QTableWidgetItem(QString::number(tr->patientID));
             caseItem->setTextAlignment(Qt::AlignCenter);
 
             // Patient Name
-            QString patName = p ? QString::fromStdString(p->name) : QString("Patient #%1").arg(tr->patientID);
+            const QString patName = p ? QString::fromStdString(p->name) : QString("Patient #%1").arg(tr->patientID);
             QTableWidgetItem *nameItem = new QTableWidgetItem(patName);
 
             // Price: Fixed $1,000 per case
             QTableWidgetItem *priceItem = new QTableWidgetItem(QString("$%1").arg(locale.toString(EMERGENCY_PRICE_PER_CASE)));
             priceItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-            priceItem->setForeground(QColor("#16A34A"));
+            priceItem->setForeground(QColor("#166534"));
             QFont priceFont = priceItem->font();
             priceFont.setBold(true);
             priceItem->setFont(priceFont);
