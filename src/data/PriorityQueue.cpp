@@ -34,7 +34,7 @@ bool PriorityQueue::enqueuePatient(TriageRecord *triage)
     if (triage == nullptr) 
         return false; 
  
-    QueueNode *queueNode = new QueueNode{triage, nullptr}; 
+    QueueNode *queueNode = new QueueNode(triage); 
     QueueNode *cur = head; 
     QueueNode *prev = nullptr; 
  
@@ -134,59 +134,8 @@ TriageRecord *PriorityQueue::findPatientRecord(int patientID) const
     return nullptr;
 }
 
-void PriorityQueue::displayQueue(const PatientManager &manager) const
-{
-    if (checkEmpty())
-    {
-        std::cout << "Emergency queue is empty.\n";
-        return;
-    }
-
-    QueueNode *cur = head;
-
-    while (cur != nullptr)
-    {
-        Patient *patient = manager.findPatientInfo(cur->triage->patientID);
-
-        if (patient != nullptr)
-        {
-            // Patient information
-            std::cout << "\n===== PATIENT INFORMATION =====\n";
-            std::cout << "ID: " << patient->id << '\n';
-            std::cout << "Name: " << patient->name << '\n';
-            std::cout << "Age: " << patient->age << '\n';
-            std::cout << "Gender: " << patient->gender << '\n';
-            std::cout << "Phone: " << patient->phone << '\n';
-
-            // Triage information
-            std::cout << "\n===== TRIAGE ASSESSMENT =====\n";
-            std::cout << "Priority: " << cur->triage->priority << '\n';
-            std::cout << "Symptoms: " << cur->triage->symptoms << '\n';
-            std::cout << "Temperature: " << cur->triage->temperature << '\n';
-            std::cout << "Heart Rate: " << cur->triage->heartRate << '\n';
-
-            std::cout << "Blood Pressure: "
-                      << cur->triage->bloodPressureSystolic << "/"
-                      << cur->triage->bloodPressureDiastolic << '\n';
-
-            std::cout << "Oxygen Saturation: "
-                      << cur->triage->oxygenSaturation << "%\n";
-        }
-        else
-        {
-            std::cout << "Patient record not found. ID: "
-                      << cur->triage->patientID << '\n';
-        }
-
-        std::cout << "================================\n";
-
-        cur = cur->next;
-    }
-}
-
 bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
 {
-    // Validate priority
     if (newPriority < RESUSCITATION ||
         newPriority > NON_URGENT)
         return false;
@@ -194,7 +143,6 @@ bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
     QueueNode *cur = head;
     QueueNode *prev = nullptr;
 
-    // Find patient
     while (cur != nullptr &&
            cur->triage->patientID != patientID)
     {
@@ -205,11 +153,9 @@ bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
     if (cur == nullptr)
         return false;
 
-    // No repositioning needed
     if (cur->triage->priority == newPriority)
         return true;
 
-    // Remove node from current position
     if (prev == nullptr)
         head = cur->next;
     else
@@ -218,11 +164,9 @@ bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
     if (cur == tail)
         tail = prev;
 
-    // Update priority
     cur->triage->priority = newPriority;
     cur->next = nullptr;
 
-    // Find new position
     prev = nullptr;
     QueueNode *position = head;
 
@@ -233,7 +177,6 @@ bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
         position = position->next;
     }
 
-    // Insert node into new position
     if (prev == nullptr)
     {
         cur->next = head;
@@ -275,10 +218,6 @@ bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
 
 }
 
-// ==========================================================
-// 📊 COUNT PATIENTS BY TRIAGE PRIORITY
-// ==========================================================
-
 std::array<int, 5> PriorityQueue::getPriorityCounts() const
 {
     std::array<int, 5> priorityCounts = {0, 0, 0, 0, 0};
@@ -292,7 +231,6 @@ std::array<int, 5> PriorityQueue::getPriorityCounts() const
             int priorityIndex =
                 static_cast<int>(current->triage->priority) - 1;
 
-            // Validate priority before accessing the array.
             if (priorityIndex >= 0 && priorityIndex < 5)
             {
                 priorityCounts[priorityIndex]++;

@@ -1,22 +1,12 @@
 #include "../include/PatientManager.h"
 #include "../include/utils.h"
-#include <iostream>
 #include <string>
+using namespace std;
 PatientManager::PatientManager() = default;
 
 PatientManager::~PatientManager()
 {
-    // clar list = destructor
-    clearList();
-}
 
-bool PatientManager::checkEmpty() const
-{
-    return head == nullptr;
-}
-
-void PatientManager::clearList()
-{
     PatientNode *current = head;
 
     while (current != nullptr)
@@ -26,7 +16,6 @@ void PatientManager::clearList()
 
         delete temp->patient;
         delete temp;
-        //delete temp;
     }
 
     head = nullptr;
@@ -34,35 +23,15 @@ void PatientManager::clearList()
     count = 0;
 }
 
-PatientManager::PatientNode *PatientManager::findNode(int id) const
-{
-    PatientNode *current = head;
-
-    while (current != nullptr)
-    {
-        if (current->patient->id == id)
-            return current;
-
-        current = current->next;
-    }
-
-    return nullptr;
-}
-
 int PatientManager::addPatient( Patient *patient)
-{
-
-  
+{ 
     if (patient == nullptr)
         return 0;
 
     patient->id = nextPatientID++;
-    PatientNode *patientNode = new PatientNode;
+    PatientNode *patientNode = new PatientNode(patient);
 
-    patientNode->patient = patient;
-    patientNode->next = nullptr;
-
-    if (checkEmpty())
+    if (head == nullptr)
     {
         head = patientNode;
         tail = patientNode;
@@ -76,26 +45,6 @@ int PatientManager::addPatient( Patient *patient)
     return patient->id;
 }
 
-// void PatientManager::displayPatient() const
-// {
-//     if (checkEmpty())
-//     {
-//         std::cout << "No patients found.\n";
-//         return;
-//     }
-//     PatientNode *curPatient = head;
-//     while (curPatient != nullptr)
-//     {
-//         std::cout << "ID: " << curPatient->patient->id << '\n';
-//         std::cout << "Name: " << curPatient->patient->name << '\n';
-//         std::cout << "Age: " << curPatient->patient->age << '\n';
-//         std::cout << "Gender: " << curPatient->patient->gender << '\n';
-//         std::cout << "----------------------\n";
-
-//         curPatient = curPatient->next;
-//     }
-// }
-
 int PatientManager::getPatientCount() const
 {
     return count;
@@ -103,18 +52,22 @@ int PatientManager::getPatientCount() const
 
 Patient *PatientManager::findPatientInfo(int id)const
 {
-    PatientNode *node = findNode(id);
+    PatientNode *current = head;
 
-    if (node == nullptr){
-        return nullptr;
+    while (current != nullptr)
+    {
+        if (current->patient->id == id)
+            return current->patient;
+
+        current = current->next;
     }
-    return node->patient;
+
+    return nullptr;
 }
 
 Patient *PatientManager::getPatientAt(int index) const
 {
-    if (index < 0 || index >= count)
-        return nullptr;
+
 
     PatientNode *cur = head;
     for (int i = 0; i < index && cur != nullptr; i++)
@@ -151,7 +104,6 @@ bool PatientManager::removePatient(int id)
 
             delete cur->patient;
             delete cur;
-            //delete cur;
             count--;
             return true;
         }
@@ -162,11 +114,11 @@ bool PatientManager::removePatient(int id)
     return false;
 }
 
-bool PatientManager::updatePatient(int id, PatientField field, const std::string &newValue)
+bool PatientManager::updatePatient(int id, PatientField field, const string &newValue)
 {
-    PatientNode *node = findNode(id);
+    Patient *patient  = findPatientInfo(id);
 
-    if (node == nullptr)
+    if (patient == nullptr)
         return false;
 
     switch (field)
@@ -175,32 +127,32 @@ bool PatientManager::updatePatient(int id, PatientField field, const std::string
         if (newValue.empty())
             return false;
 
-        node->patient->name = newValue;
+        patient->name = newValue;
         break;
 
     case AGE:
         if (!Utils::isValidNonNegativeInteger(newValue))
             return false;
 
-        node->patient->age = std::stoi(newValue);
+        patient->age = stoi(newValue);
         break;
 
     case GENDER:
         if (newValue.empty())
             return false;
 
-        node->patient->gender = newValue;
+        patient->gender = newValue;
         break;
 
     case PHONE:
         if (!Utils::isValidPhone(newValue))
             return false;
 
-        node->patient->phone = newValue;
+        patient->phone = newValue;
         break;
 
     case ADDRESS:
-        node->patient->address = newValue;
+        patient->address = newValue;
         break;
 
     default:

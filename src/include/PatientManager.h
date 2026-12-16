@@ -2,7 +2,6 @@
 #define PATIENTMANAGER_H
 #include <string>
 #include "../model/Patient.h"
-#include <array>
 
 enum PatientField
 {
@@ -15,26 +14,31 @@ enum PatientField
 class PatientManager
 {
 private:
-    struct PatientNode
+    class PatientNode
     {
+    public:
         Patient *patient;
         PatientNode *next;
+
+        PatientNode(Patient *patientData)
+        {
+            patient = patientData;
+            next = nullptr;
+        }
     };
 
     PatientNode *head = nullptr;
     PatientNode *tail = nullptr;
+
     int count = 0;
     int nextPatientID = 1;
-    void clearList();
-    PatientNode *findNode(int id) const;
 
 public:
+    
     PatientManager();
     ~PatientManager();
-    bool checkEmpty() const;
     int addPatient(Patient *patient);
     int getPatientCount() const;
-    // void displayPatient() const; // temporary
     Patient *findPatientInfo(int id) const;
     Patient *getPatientAt(int index) const;
     bool removePatient(int id);

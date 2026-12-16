@@ -8,11 +8,19 @@
 class PriorityQueue
 {
 private:
-    struct QueueNode
+    class QueueNode
     {
+    public:
         TriageRecord *triage;
         QueueNode *next;
+
+        QueueNode(TriageRecord *record)
+        {
+            triage = record;
+            next = nullptr;
+        }
     };
+
     QueueNode *head = nullptr;
     QueueNode *tail = nullptr;
     int count = 0;
@@ -26,8 +34,6 @@ public:
     TriageRecord *findPatientRecord(int patientID) const;
 
     bool updatePriority(int patientID, TriagePriority newPriority);
-
-    void displayQueue(const PatientManager &manager) const;
     bool checkEmpty() const;
     int getQueueCount() const;
     TriageRecord *getQueueRecordAt(int index) const;

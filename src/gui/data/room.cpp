@@ -450,7 +450,7 @@ void RoomPage::refreshRoomTable()
             Patient *p = patientManager->findPatientInfo(room->patientID);
             if (p)
             {
-                patientNameText = QString::fromStdString(p->getName());
+                patientNameText = QString::fromStdString(p->name);
             }
         }
         QTableWidgetItem *nameItem = new QTableWidgetItem(patientNameText);
@@ -530,12 +530,12 @@ void RoomPage::refreshPatients()
                 continue;
 
             QString label = QString("ID: %1 — %2")
-                                .arg(p->getId())
-                                .arg(QString::fromStdString(p->getName()));
+                                .arg(p->id)
+                                .arg(QString::fromStdString(p->name));
 
-            patientSelector->addItem(label, p->getId());
+            patientSelector->addItem(label, p->id);
 
-            if (p->getId() == currentSelectedPatientId)
+            if (p->id == currentSelectedPatientId)
             {
                 matchIndex = patientSelector->count() - 1;
             }
@@ -653,7 +653,7 @@ void RoomPage::assignPatient()
         QMessageBox::information(
             this, "Patient Assigned",
             QString("Patient %1 (ID: %2) was successfully assigned to %3.")
-                .arg(QString::fromStdString(p->getName()))
+                .arg(QString::fromStdString(p->name))
                 .arg(patientId)
                 .arg(QString::fromStdString(room->roomNumber)));
     }

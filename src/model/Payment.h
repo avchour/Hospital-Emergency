@@ -2,6 +2,7 @@
 #define PAYMENT_H
 
 #include <string>
+using namespace std;
 
 class Payment
 {
@@ -10,9 +11,9 @@ public:
     int patientId;
     int doctorId; // add this for revenue per doctor
     double amount;
-    std::string method; // Cash, Card, Insurance
-    std::string service;
-    std::string date; // "YYYY-MM-DD"
+    string method; // Cash, Card, Insurance
+    string service;
+    string date; // "YYYY-MM-DD"
     bool isPaid;
 
     // Constructors
@@ -28,8 +29,8 @@ public:
     }
 
     Payment(int pay_id, int patientId, int doctorId, double amount,
-            const std::string &method, const std::string &service,
-            const std::string &date, bool isPaid) {
+            const string &method, const string &service,
+            const string &date, bool isPaid) {
         this->pay_id = pay_id;
         this->patientId = patientId;
         this->doctorId = doctorId;
@@ -42,7 +43,7 @@ public:
 
     // Overload for 7 arguments (backward compatible with original constructor)
     Payment(int pay_id, int patientId, int doctorId, double amount,
-            const std::string &method, const std::string &date, bool isPaid) {
+            const string &method, const string &date, bool isPaid) {
         this->pay_id = pay_id;
         this->patientId = patientId;
         this->doctorId = doctorId;
@@ -58,9 +59,9 @@ public:
     int getPatientId() const { return patientId; }
     int getDoctorId() const { return doctorId; }
     double getAmount() const { return amount; }
-    std::string getMethod() const { return method; }
-    std::string getService() const { return service; }
-    std::string getDate() const { return date; }
+    string getMethod() const { return method; }
+    string getService() const { return service; }
+    string getDate() const { return date; }
     bool getIsPaid() const { return isPaid; }
 
     // Setters
@@ -68,9 +69,9 @@ public:
     void setPatientId(int id) { this->patientId = id; }
     void setDoctorId(int id) { this->doctorId = id; }
     void setAmount(double amt) { this->amount = amt; }
-    void setMethod(const std::string &m) { this->method = m; }
-    void setService(const std::string &s) { this->service = s; }
-    void setDate(const std::string &d) { this->date = d; }
+    void setMethod(const string &m) { this->method = m; }
+    void setService(const string &s) { this->service = s; }
+    void setDate(const string &d) { this->date = d; }
     void setIsPaid(bool paid) { this->isPaid = paid; }
 };
 
