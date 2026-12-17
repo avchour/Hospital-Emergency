@@ -9,6 +9,7 @@
 #include <QStandardPaths>
 
 #include "mainwindow.h"
+#include "DatabaseManager.h"
 
 static void configureApplicationTypography(QApplication &app)
 {
@@ -129,6 +130,7 @@ int main(int argc, char *argv[])
         qWarning() << "Unable to load stylesheet:"
                    << styleFile.errorString();
     }
+    DatabaseManager::connect();
 
     MainWindow window;
     window.show();

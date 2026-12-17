@@ -18,14 +18,16 @@ public:
     RoomStatus status;
 
     // Constructors
-    Room() {
+    Room()
+    {
         roomID = 0;
         patientID = -1;
         roomNumber = "";
         status = AVAILABLE;
     }
 
-    Room(int roomID, const std::string &roomNumber, RoomStatus status = AVAILABLE, int patientID = -1) {
+    Room(int roomID, const std::string &roomNumber, RoomStatus status = AVAILABLE, int patientID = -1)
+    {
         this->roomID = roomID;
         this->patientID = patientID;
         this->roomNumber = roomNumber;

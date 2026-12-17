@@ -3,13 +3,11 @@
 
 #include <QMainWindow>
 #include <QList>
-
 #include "../../include/PatientManager.h"
 #include "../../include/PriorityQueue.h"
-#include "../../include/Queue.h"
 #include "../../include/RoomManager.h"
 #include "../../include/DoctorManager.h"
-
+#include "../../include/PaymentManager.h"
 class QStackedWidget;
 class QPushButton;
 class Dashboard;
@@ -30,12 +28,12 @@ private:
     // Shared backend instances
     PatientManager patientManager;
     PriorityQueue priorityQueue;
-    Queue normalQueue;
     RoomManager roomManager;
     DoctorManager doctorManager;
+    PaymentManager paymentManager;
 
-    // GUI Pages
-    Dashboard *dashboardPage;
+        // GUI Pages
+        Dashboard *dashboardPage;
     PatientPage *patientPage;
     EmergencyQueue *emergencyQueuePage;
     DoctorPage *doctorPage;

@@ -638,7 +638,7 @@ void Dashboard::setupUI()
 
     // Completed emergency cases, shared with the Treatment Management history.
     QVBoxLayout *historyLayout = nullptr;
-    QFrame *historyPanel = createPanel("Emergency Treatment History", historyLayout);
+    QFrame *historyPanel = createPanel("Treatment History", historyLayout);
 
     treatmentHistoryTable = new QTableWidget();
     treatmentHistoryTable->setColumnCount(5);

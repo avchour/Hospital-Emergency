@@ -339,6 +339,25 @@ bool RoomManager::releaseRoom(int roomID)
     return true;
 }
 
+bool RoomManager::releasePatient(int patientID)
+{
+    if (patientID <= 0)
+        return false;
+
+    RoomNode *current = head;
+    while (current != nullptr)
+    {
+        if (current->data.status == OCCUPIED && current->data.patientID == patientID)
+        {
+            current->data.patientID = -1;
+            current->data.status = AVAILABLE;
+            return true;
+        }
+        current = current->next;
+    }
+    return false;
+}
+
 int RoomManager::getAvailableCount() const
 {
     int avail = 0;
@@ -364,4 +383,3 @@ int RoomManager::getOccupiedCount() const
     }
     return occ;
 }
-

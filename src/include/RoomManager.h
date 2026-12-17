@@ -31,10 +31,14 @@ public:
     RoomManager(int limit = 10);
     ~RoomManager();
 
+    RoomManager(const RoomManager &) = delete;
+    RoomManager &operator=(const RoomManager &) = delete;
+
     bool addRoom();
     bool assignRoom(int roomID, int patientID);
     bool assignRoom(int roomID, int patientID, const PatientManager &patientManager);
     bool releaseRoom(int roomID);
+    bool releasePatient(int patientID);
     bool removeRoom(int roomID);
     void displayRooms() const;
 

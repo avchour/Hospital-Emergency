@@ -4,7 +4,6 @@
 #include "../include/emergency.h"
 #include "../include/doctor.h"
 #include "../include/room.h"
-
 #include <QWidget>
 #include <QPushButton>
 #include <QStackedWidget>
@@ -35,7 +34,6 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
-    clearQueue(normalQueue);
 }
 
 void MainWindow::initSampleData()
@@ -70,19 +68,6 @@ void MainWindow::initSampleData()
     priorityQueue.enqueuePatient(new TriageRecord{
         id5, "Minor ankle sprain and superficial abrasion", 36.9, 72, 120, 80, 16, 99, NON_URGENT
     });
-
-    // Outpatient Normal Queue
-    Patient *p6 = new Patient{0, "Chan Thou", 34, "Female", "015667788", "Phnom Penh"};
-    int id6 = patientManager.addPatient(p6);
-    enqueue(normalQueue, id6);
-
-    Patient *p7 = new Patient{0, "Sokha Chea", 51, "Male", "088776655", "Takeo"};
-    int id7 = patientManager.addPatient(p7);
-    enqueue(normalQueue, id7);
-
-    Patient *p8 = new Patient{0, "Kosal Voeun", 40, "Male", "012334455", "Kampong Cham"};
-    int id8 = patientManager.addPatient(p8);
-    enqueue(normalQueue, id8);
 
     // Initialize Emergency Rooms using RoomManager
     for (int i = 0; i < 10; ++i)
@@ -154,12 +139,11 @@ void MainWindow::setupUI()
     dashboardPage = new Dashboard(
         &patientManager,
         &priorityQueue,
-        &normalQueue,
-        [this](int index) {
-            changePage(index);
-            setActiveButton(index);
-        }
-    );
+        &roomManager,
+        &doctorManager,
+        &paymentManager,
+        this);
+
     pages->addWidget(dashboardPage);
 
     // 1: Patient Management
