@@ -1,13 +1,15 @@
-#ifndef mainwindow_H
-#define mainwindow_H
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
 
 #include <QMainWindow>
 #include <QList>
+
+#include "../../include/DoctorManager.h"
 #include "../../include/PatientManager.h"
+#include "../../include/PaymentManager.h"
 #include "../../include/PriorityQueue.h"
 #include "../../include/RoomManager.h"
-#include "../../include/DoctorManager.h"
-#include "../../include/PaymentManager.h"
+
 class QStackedWidget;
 class QPushButton;
 class Dashboard;
@@ -15,6 +17,7 @@ class PatientPage;
 class EmergencyQueue;
 class DoctorPage;
 class RoomPage;
+class TreatmentPage;
 
 class MainWindow : public QMainWindow
 {
@@ -22,22 +25,23 @@ class MainWindow : public QMainWindow
 
 public:
     explicit MainWindow(QWidget *parent = nullptr);
-    ~MainWindow() override;
+    ~MainWindow() override = default;
 
 private:
     // Shared backend instances
+    DoctorManager doctorManager;
     PatientManager patientManager;
+    PaymentManager paymentManager;
     PriorityQueue priorityQueue;
     RoomManager roomManager;
-    DoctorManager doctorManager;
-    PaymentManager paymentManager;
 
-        // GUI Pages
-        Dashboard *dashboardPage;
+    // GUI Pages
+    Dashboard *dashboardPage;
     PatientPage *patientPage;
     EmergencyQueue *emergencyQueuePage;
     DoctorPage *doctorPage;
     RoomPage *roomPage;
+    TreatmentPage *treatmentPage;
 
     // Navigation
     QStackedWidget *pages;
@@ -45,6 +49,7 @@ private:
 
     void setupUI();
     void initSampleData();
+    void refreshAllPages(QWidget *source = nullptr);
     void changePage(int index);
     void setActiveButton(int activeIndex);
 };

@@ -1,84 +1,88 @@
 #include "../include/doctor.h"
+#include "../include/UiHelpers.h"
 #include "../../include/DoctorManager.h"
+#include "../../include/PatientManager.h"
+#include "../../include/utils.h"
 #include "../../model/Doctor.h"
+#include "../../model/Patient.h"
 
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QFormLayout>
-#include <QGridLayout>
-#include <QFrame>
-#include <QLabel>
-#include <QPushButton>
-#include <QLineEdit>
-#include <QComboBox>
-#include <QTableWidget>
-#include <QTableWidgetItem>
-#include <QHeaderView>
 #include <QCheckBox>
-#include <QSpinBox>
-#include <QDialog>
-#include <QMessageBox>
-#include <QScrollBar>
-#include <QResizeEvent>
-#include <QTimer>
+#include <QColor>
+#include <QComboBox>
 #include <QDateTime>
+#include <QDialog>
+#include <QFont>
+#include <QFormLayout>
+#include <QFrame>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPoint>
+#include <QPushButton>
+#include <QResizeEvent>
+#include <QScrollBar>
 #include <QSet>
-#include <QAbstractItemView>
+#include <QSpinBox>
+#include <QStringList>
+#include <QTableWidget>
+#include <QTableWidgetItem>
+#include <QTimer>
+#include <QVBoxLayout>
+
+#include <algorithm>
 
 namespace
 {
-class EcgKpiCard : public QFrame
+
+class PulseSparklineWidget : public QWidget
 {
 public:
-    EcgKpiCard(const QColor &waveColor, QWidget *parent = nullptr)
-        : QFrame(parent), m_waveColor(waveColor)
+    explicit PulseSparklineWidget(const QColor &lineColor, QWidget *parent = nullptr)
+        : QWidget(parent), color(lineColor)
     {
+        setFixedSize(92, 42);
+        setAttribute(Qt::WA_TransparentForMouseEvents);
     }
 
 protected:
-    void paintEvent(QPaintEvent *event) override
+    void paintEvent(QPaintEvent *) override
     {
-        QFrame::paintEvent(event);
-
         QPainter painter(this);
         painter.setRenderHint(QPainter::Antialiasing);
 
-        QColor lineColor = m_waveColor;
-        lineColor.setAlpha(45);
-        QPen pen(lineColor, 2.2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
-        painter.setPen(pen);
+        QColor stroke = color;
+        stroke.setAlpha(95);
+        painter.setPen(QPen(stroke, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
 
-        const int w = width();
-        const int h = height();
-        const int baseY = static_cast<int>(h * 0.68);
-        const int startX = static_cast<int>(w * 0.48);
-
+        const qreal midY = height() * 0.58;
         QPainterPath path;
-        path.moveTo(startX, baseY);
-        path.lineTo(startX + 18, baseY);
-        path.lineTo(startX + 26, baseY - 10);
-        path.lineTo(startX + 34, baseY + 14);
-        path.lineTo(startX + 44, baseY - 26);
-        path.lineTo(startX + 54, baseY + 18);
-        path.lineTo(startX + 64, baseY - 8);
-        path.lineTo(startX + 74, baseY);
-        path.lineTo(w - 14, baseY);
-
+        path.moveTo(2, midY);
+        path.lineTo(width() * 0.24, midY);
+        path.lineTo(width() * 0.34, midY - 7);
+        path.lineTo(width() * 0.44, midY + 4);
+        path.lineTo(width() * 0.56, 6);
+        path.lineTo(width() * 0.68, height() - 5);
+        path.lineTo(width() * 0.78, midY);
+        path.lineTo(width() - 2, midY);
         painter.drawPath(path);
     }
 
 private:
-    QColor m_waveColor;
+    QColor color;
 };
 
 class DoctorIllustrationWidget : public QWidget
 {
 public:
-    explicit DoctorIllustrationWidget(QWidget *parent = nullptr) : QWidget(parent)
+    explicit DoctorIllustrationWidget(QWidget *parent = nullptr)
+        : QWidget(parent)
     {
-        setMinimumHeight(135);
+        setMinimumHeight(130);
     }
 
 protected:
@@ -87,136 +91,144 @@ protected:
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
 
-        int cx = width() / 2;
-        int cy = height() / 2 + 6;
-
+        QRectF bgRect(0, 0, width(), height());
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor("#EFF6FF"));
-        p.drawEllipse(QPoint(cx, cy), 56, 56);
+        p.setBrush(QColor("#F1F5FD"));
+        p.drawRoundedRect(bgRect, 10, 10);
 
-        p.setBrush(QColor("#DBEAFE"));
-        p.drawEllipse(QPoint(cx, cy), 42, 42);
+        const qreal cx = width() / 2.0;
+        const qreal cy = height() / 2.0 + 10.0;
 
+        // Coat / shoulders
+        p.setPen(QPen(QColor("#1E293B"), 2));
         p.setBrush(QColor("#FFFFFF"));
-        p.setPen(QPen(QColor("#1E3A8A"), 2));
-        QPainterPath coat;
-        coat.moveTo(cx - 28, cy + 44);
-        coat.quadTo(cx - 26, cy + 14, cx, cy + 14);
-        coat.quadTo(cx + 26, cy + 14, cx + 28, cy + 44);
-        coat.closeSubpath();
-        p.drawPath(coat);
+        p.drawRoundedRect(QRectF(cx - 28, cy + 8, 56, 36), 14, 14);
 
+        // Teal medical shirt V-neck
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor("#2563EB"));
-        QPolygon tie;
-        tie << QPoint(cx - 4, cy + 16) << QPoint(cx + 4, cy + 16)
-            << QPoint(cx + 5, cy + 36) << QPoint(cx, cy + 42) << QPoint(cx - 5, cy + 36);
-        p.drawPolygon(tie);
+        p.setBrush(QColor("#93C5FD"));
+        QPolygonF shirt;
+        shirt << QPointF(cx - 10, cy + 9)
+              << QPointF(cx + 10, cy + 9)
+              << QPointF(cx, cy + 28);
+        p.drawPolygon(shirt);
 
-        p.setBrush(QColor("#FDE68A"));
-        p.setPen(QPen(QColor("#1E3A8A"), 2));
-        p.drawEllipse(QPoint(cx, cy - 8), 16, 17);
-
-        p.setBrush(QColor("#0F2942"));
-        p.setPen(Qt::NoPen);
-        p.drawChord(cx - 16, cy - 26, 32, 22, 0, 180 * 16);
-
+        // Stethoscope loop
+        p.setPen(QPen(QColor("#334155"), 2));
         p.setBrush(Qt::NoBrush);
-        p.setPen(QPen(QColor("#0D9488"), 2.5, Qt::SolidLine, Qt::RoundCap));
-        p.drawArc(cx - 16, cy + 8, 32, 24, 180 * 16, 180 * 16);
+        p.drawArc(QRectF(cx - 15, cy + 5, 30, 26), 190 * 16, 160 * 16);
 
-        p.setBrush(QColor("#2563EB"));
+        // Head
+        p.setPen(QPen(QColor("#1E293B"), 2));
+        p.setBrush(QColor("#FDE68A"));
+        p.drawEllipse(QPointF(cx, cy - 12), 16, 16);
+
+        // Hair cap
         p.setPen(Qt::NoPen);
-        p.drawEllipse(QPoint(cx + 36, cy - 26), 13, 13);
-        p.setBrush(QColor("#FFFFFF"));
-        p.drawRect(cx + 34, cy - 33, 4, 14);
-        p.drawRect(cx + 29, cy - 28, 14, 4);
+        p.setBrush(QColor("#1E293B"));
+        p.drawChord(QRectF(cx - 16, cy - 28, 32, 22), 0, 180 * 16);
+
+        // Floating plus badge
+        const QPointF badgeCenter(cx + 30, cy - 24);
+        p.setBrush(QColor("#2563EB"));
+        p.drawEllipse(badgeCenter, 13, 13);
+        p.setPen(QPen(Qt::white, 2.4, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(QPointF(badgeCenter.x() - 5, badgeCenter.y()),
+                   QPointF(badgeCenter.x() + 5, badgeCenter.y()));
+        p.drawLine(QPointF(badgeCenter.x(), badgeCenter.y() - 5),
+                   QPointF(badgeCenter.x(), badgeCenter.y() + 5));
     }
 };
 
-QString doctorDialogStyle()
+QString statusBadgeBg(const QString &status)
 {
-    return "QDialog { background-color: #FFFFFF; }"
-           "QLabel { color: #000000; background: transparent; }"
-           "QLineEdit, QSpinBox, QComboBox {"
-           "color: #000000; background-color: #F8FAFC; border: 1px solid #CBD5E1;"
-           "border-radius: 6px; padding: 5px 8px;"
-           "}"
-           "QComboBox QAbstractItemView { background-color: #FFFFFF; color: #000000; selection-background-color: #DBEAFE; selection-color: #000000; }";
+    if (status == "Available")
+        return "#DCFCE7";
+    if (status == "On Duty")
+        return "#DBEAFE";
+    if (status == "Off Duty")
+        return "#475569";
+    return "#F1F5F9";
 }
+
+QString statusBadgeFg(const QString &status)
+{
+    if (status == "Available")
+        return "#166534";
+    if (status == "On Duty")
+        return "#1D4ED8";
+    if (status == "Off Duty")
+        return "#FFFFFF";
+    return "#334155";
+}
+
 } // namespace
 
-DoctorPage::DoctorPage(DoctorManager *manager, const QString &storageFilePath, QWidget *parent)
+DoctorPage::DoctorPage(DoctorManager *dMgr, PatientManager *pMgr, QWidget *parent)
     : QWidget(parent),
-      doctorManager(manager),
-      storagePath(storageFilePath),
-      clockLabel(nullptr),
+      doctorManager(dMgr),
+      patientManager(pMgr),
+      dateTimeLabel(nullptr),
       clockTimer(nullptr),
-      totalDoctorsVal(nullptr),
-      availableVal(nullptr),
-      onDutyVal(nullptr),
-      specializationsVal(nullptr),
-      specFilterCombo(nullptr),
-      statusFilterCombo(nullptr),
-      filterSearchBtn(nullptr),
-      filterResetBtn(nullptr),
+      totalDoctorsValue(nullptr),
+      availableValue(nullptr),
+      onDutyValue(nullptr),
+      specializationsValue(nullptr),
+      specializationFilter(nullptr),
+      statusFilter(nullptr),
       searchInput(nullptr),
       doctorTable(nullptr),
-      selectAllCheckbox(nullptr),
-      isUpdatingChecks(false),
-      addDoctorBtn(nullptr),
-      manageScheduleBtn(nullptr),
-      updateStatusBtn(nullptr),
-      removeSelectedBtn(nullptr)
+      addButton(nullptr),
+      scheduleButton(nullptr),
+      removeButton(nullptr),
+      selectionHintLabel(nullptr),
+      selectedDoctorId(-1),
+      isUpdatingSelection(false)
 {
     setupUI();
-    refreshAll();
+    refreshDoctors();
 }
 
-QString DoctorPage::formatDoctorId(int docId)
+QString DoctorPage::formatDoctorId(int id)
 {
-    return QString("D%1").arg(docId, 3, 10, QChar('0'));
-}
-
-QString DoctorPage::effectiveStatus(const Doctor *d)
-{
-    if (!d) return "Available";
-    if (!d->status.empty())
-        return QString::fromStdString(d->status);
-    return d->isAvailable ? "Available" : "On Duty";
+    return QString("D%1").arg(id, 3, 10, QChar('0'));
 }
 
 void DoctorPage::setupUI()
 {
-    setStyleSheet("background-color: #F4F7FB;");
+    setStyleSheet("background-color: #F7F8FA;");
 
-    QVBoxLayout *mainLayout = new QVBoxLayout(this);
-    mainLayout->setSpacing(14);
-    mainLayout->setContentsMargins(20, 18, 20, 18);
+    QVBoxLayout *rootLayout = new QVBoxLayout(this);
+    rootLayout->setContentsMargins(20, 18, 20, 18);
+    rootLayout->setSpacing(14);
 
-    setupHeader(mainLayout);
-    setupKpiCards(mainLayout);
+    setupHeader(rootLayout);
+    setupSummaryCards(rootLayout);
 
-    QHBoxLayout *middleLayout = new QHBoxLayout();
-    middleLayout->setSpacing(14);
+    QHBoxLayout *contentLayout = new QHBoxLayout();
+    contentLayout->setSpacing(14);
+    setupFilterPanel(contentLayout);
+    setupTablePanel(contentLayout);
+    rootLayout->addLayout(contentLayout, 1);
 
-    setupFilterCard(middleLayout);
-    setupDoctorsListCard(middleLayout);
+    setupQuickActions(rootLayout);
 
-    mainLayout->addLayout(middleLayout, 1);
-    setupQuickActions(mainLayout);
+    clockTimer = new QTimer(this);
+    connect(clockTimer, &QTimer::timeout, this, &DoctorPage::updateDateTime);
+    clockTimer->start(1000);
+    updateDateTime();
 
     adjustTableColumns();
 }
 
-void DoctorPage::setupHeader(QVBoxLayout *mainLayout)
+void DoctorPage::setupHeader(QVBoxLayout *rootLayout)
 {
     QFrame *headerCard = new QFrame();
     headerCard->setStyleSheet(
         "QFrame {"
-        "background-color: #0F2942;"
+        "background-color: #151D2B;"
         "border-radius: 12px;"
-        "border: 1px solid #1E3A5F;"
+        "border: 1px solid #243247;"
         "}"
     );
 
@@ -225,146 +237,139 @@ void DoctorPage::setupHeader(QVBoxLayout *mainLayout)
     headerLayout->setSpacing(14);
 
     QLabel *iconBadge = new QLabel("🩺");
-    iconBadge->setFixedSize(46, 46);
+    iconBadge->setFixedSize(44, 44);
     iconBadge->setAlignment(Qt::AlignCenter);
     iconBadge->setStyleSheet(
-        "background-color: #1E40AF;"
+        "background-color: #1D4ED8;"
         "color: #FFFFFF;"
-        "font-size: 22px;"
+        "font-size: 20px;"
+        "font-weight: bold;"
         "border-radius: 10px;"
         "border: none;"
     );
 
-    QVBoxLayout *titleCol = new QVBoxLayout();
-    titleCol->setSpacing(3);
+    QVBoxLayout *titleBlock = new QVBoxLayout();
+    titleBlock->setSpacing(2);
 
     QLabel *title = new QLabel("Doctor Management");
-    title->setStyleSheet(
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 23px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;"
-    );
+    title->setStyleSheet("font-size: 22px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;");
 
     QLabel *subtitle = new QLabel("Manage Hospital Doctors and Their Information");
-    subtitle->setStyleSheet(
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 13px; color: #CBD5E1; background: transparent; border: none;"
-    );
+    subtitle->setStyleSheet("font-size: 13px; color: #CBD5E1; background: transparent; border: none;");
 
-    titleCol->addWidget(title);
-    titleCol->addWidget(subtitle);
+    titleBlock->addWidget(title);
+    titleBlock->addWidget(subtitle);
 
-    clockLabel = new QLabel();
-    clockLabel->setStyleSheet(
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 12px; font-weight: bold; color: #E2E8F0;"
-        "background-color: #1A365D; padding: 7px 14px; border-radius: 8px; border: 1px solid #2B4C7E;"
+    dateTimeLabel = new QLabel();
+    dateTimeLabel->setStyleSheet(
+        "background-color: #202C3D;"
+        "color: #E2E8F0;"
+        "font-size: 12px;"
+        "font-weight: 600;"
+        "padding: 8px 14px;"
+        "border-radius: 8px;"
+        "border: 1px solid #334155;"
     );
 
     QLabel *onlineBadge = new QLabel("● Online");
     onlineBadge->setStyleSheet(
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 12px; font-weight: bold; color: #4ADE80;"
-        "background-color: #14332A; padding: 7px 14px; border-radius: 8px; border: 1px solid #1E4D3B;"
+        "background-color: #064E3B;"
+        "color: #4ADE80;"
+        "font-size: 12px;"
+        "font-weight: bold;"
+        "padding: 8px 14px;"
+        "border-radius: 8px;"
+        "border: 1px solid #15803D;"
     );
 
     headerLayout->addWidget(iconBadge);
-    headerLayout->addLayout(titleCol);
+    headerLayout->addLayout(titleBlock);
     headerLayout->addStretch();
-    headerLayout->addWidget(clockLabel);
+    headerLayout->addWidget(dateTimeLabel);
     headerLayout->addWidget(onlineBadge);
 
-    mainLayout->addWidget(headerCard);
-
-    clockTimer = new QTimer(this);
-    connect(clockTimer, &QTimer::timeout, this, &DoctorPage::updateClock);
-    clockTimer->start(1000);
-    updateClock();
+    rootLayout->addWidget(headerCard);
 }
 
-void DoctorPage::updateClock()
+void DoctorPage::setupSummaryCards(QVBoxLayout *rootLayout)
 {
-    if (clockLabel)
-    {
-        clockLabel->setText(QDateTime::currentDateTime().toString("ddd, dd MMM yyyy  |  hh:mm:ss AP"));
-    }
-}
+    QHBoxLayout *cardLayout = new QHBoxLayout();
+    cardLayout->setSpacing(12);
 
-void DoctorPage::setupKpiCards(QVBoxLayout *mainLayout)
-{
-    QHBoxLayout *kpiLayout = new QHBoxLayout();
-    kpiLayout->setSpacing(12);
-
-    auto createKpi = [](const QString &labelText, const QString &iconText,
-                        const QString &gradStart, const QString &gradEnd,
-                        const QString &borderCol, const QString &accentCol,
-                        const QString &iconBg, QLabel *&valOut) -> QFrame *
+    auto makeStatCard = [](const QString &titleStr,
+                           const QString &iconStr,
+                           const QString &cardBg,
+                           const QString &borderCol,
+                           const QString &iconBg,
+                           const QString &accentCol,
+                           QLabel *&valueRef) -> QFrame *
     {
-        EcgKpiCard *card = new EcgKpiCard(QColor(accentCol));
-        card->setMinimumHeight(96);
+        QFrame *card = new QFrame();
+        card->setMinimumHeight(88);
         card->setStyleSheet(
             QString(
                 "QFrame {"
-                "background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 %1, stop:1 %2);"
-                "border: 1px solid %3;"
-                "border-radius: 12px;"
+                "background-color: %1;"
+                "border: 1px solid %2;"
+                "border-radius: 10px;"
                 "}"
-            ).arg(gradStart, gradEnd, borderCol)
+            ).arg(cardBg, borderCol)
         );
 
-        QHBoxLayout *row = new QHBoxLayout(card);
-        row->setContentsMargins(16, 14, 16, 14);
-        row->setSpacing(12);
+        QHBoxLayout *layout = new QHBoxLayout(card);
+        layout->setContentsMargins(14, 12, 14, 12);
+        layout->setSpacing(12);
 
-        QLabel *iconLbl = new QLabel(iconText);
-        iconLbl->setFixedSize(44, 44);
-        iconLbl->setAlignment(Qt::AlignCenter);
-        iconLbl->setStyleSheet(
+        QLabel *iconLabel = new QLabel(iconStr);
+        iconLabel->setFixedSize(40, 40);
+        iconLabel->setAlignment(Qt::AlignCenter);
+        iconLabel->setStyleSheet(
             QString(
-                "background-color: %1; color: %2; font-size: 20px; font-weight: bold;"
-                "border-radius: 10px; border: none;"
+                "background-color: %1;"
+                "color: %2;"
+                "font-size: 17px;"
+                "font-weight: bold;"
+                "border-radius: 10px;"
+                "border: none;"
             ).arg(iconBg, accentCol)
         );
 
         QVBoxLayout *textCol = new QVBoxLayout();
         textCol->setSpacing(2);
 
-        QLabel *titleLbl = new QLabel(labelText);
-        titleLbl->setStyleSheet(
-            "font-family: 'Gotham', 'Montserrat', sans-serif;"
-            "font-size: 12px; font-weight: bold; color: #334155; background: transparent; border: none;"
-        );
+        QLabel *titleLbl = new QLabel(titleStr);
+        titleLbl->setStyleSheet("font-size: 12px; font-weight: 600; color: #334155; background: transparent; border: none;");
 
-        valOut = new QLabel("0");
-        valOut->setStyleSheet(
-            QString(
-                "font-family: 'Gotham', 'Montserrat', sans-serif;"
-                "font-size: 26px; font-weight: bold; color: %1; background: transparent; border: none;"
-            ).arg(accentCol)
+        valueRef = new QLabel("0");
+        valueRef->setStyleSheet(
+            QString("font-size: 24px; font-weight: bold; color: %1; background: transparent; border: none;")
+                .arg(accentCol)
         );
 
         textCol->addWidget(titleLbl);
-        textCol->addWidget(valOut);
+        textCol->addWidget(valueRef);
 
-        row->addWidget(iconLbl);
-        row->addLayout(textCol);
-        row->addStretch();
+        layout->addWidget(iconLabel);
+        layout->addLayout(textCol);
+        layout->addStretch();
+        layout->addWidget(new PulseSparklineWidget(QColor(accentCol)));
 
         return card;
     };
 
-    kpiLayout->addWidget(createKpi("Total Doctors", "👤", "#EFF6FF", "#DBEAFE", "#BFDBFE", "#1D4ED8", "#FFFFFF", totalDoctorsVal));
-    kpiLayout->addWidget(createKpi("Available", "✓", "#ECFDF5", "#D1FAE5", "#A7F3D0", "#059669", "#FFFFFF", availableVal));
-    kpiLayout->addWidget(createKpi("On Duty", "⏱", "#FFFBEB", "#FEF3C7", "#FDE68A", "#D97706", "#FFFFFF", onDutyVal));
-    kpiLayout->addWidget(createKpi("Specializations", "💼", "#F5F3FF", "#EDE9FE", "#DDD6FE", "#7C3AED", "#FFFFFF", specializationsVal));
+    cardLayout->addWidget(makeStatCard("Total Doctors", "👤", "#EFF6FF", "#BFDBFE", "#FFFFFF", "#1D4ED8", totalDoctorsValue));
+    cardLayout->addWidget(makeStatCard("Available", "✔", "#ECFDF5", "#A7F3D0", "#FFFFFF", "#166534", availableValue));
+    cardLayout->addWidget(makeStatCard("On Duty", "⏱", "#FEFCE8", "#FDE68A", "#FFFFFF", "#92400E", onDutyValue));
+    cardLayout->addWidget(makeStatCard("Specializations", "💼", "#F5F3FF", "#DDD6FE", "#FFFFFF", "#7C3AED", specializationsValue));
 
-    mainLayout->addLayout(kpiLayout);
+    rootLayout->addLayout(cardLayout);
 }
 
-void DoctorPage::setupFilterCard(QHBoxLayout *middleLayout)
+void DoctorPage::setupFilterPanel(QHBoxLayout *contentLayout)
 {
-    QFrame *filterCard = new QFrame();
-    filterCard->setFixedWidth(255);
-    filterCard->setStyleSheet(
+    QFrame *filterPanel = new QFrame();
+    filterPanel->setFixedWidth(250);
+    filterPanel->setStyleSheet(
         "QFrame {"
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
@@ -372,93 +377,87 @@ void DoctorPage::setupFilterCard(QHBoxLayout *middleLayout)
         "}"
     );
 
-    QVBoxLayout *layout = new QVBoxLayout(filterCard);
-    layout->setContentsMargins(16, 16, 16, 14);
-    layout->setSpacing(10);
+    QVBoxLayout *panelLayout = new QVBoxLayout(filterPanel);
+    panelLayout->setContentsMargins(16, 16, 16, 16);
+    panelLayout->setSpacing(10);
 
-    QLabel *title = new QLabel("⏷  Filter Doctors");
-    title->setStyleSheet(
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 15px; font-weight: bold; color: #0F2942; background: transparent; border: none;"
-    );
-    layout->addWidget(title);
+    QLabel *filterTitle = new QLabel("▾  Filter Doctors");
+    filterTitle->setStyleSheet("font-size: 15px; font-weight: bold; color: #151D2B; background: transparent; border: none;");
+    panelLayout->addWidget(filterTitle);
 
-    QFrame *sep = new QFrame();
-    sep->setFrameShape(QFrame::HLine);
-    sep->setStyleSheet("background-color: #E2E8F0; max-height: 1px; border: none;");
-    layout->addWidget(sep);
+    const QString comboStyle =
+        "QComboBox {"
+        "background-color: #F8FAFC; color: #0F172A;"
+        "border: 1px solid #CBD5E1; border-radius: 8px; padding: 6px 10px;"
+        "font-size: 13px;"
+        "}"
+        "QComboBox:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }"
+        "QComboBox QAbstractItemView { background-color: #FFFFFF; color: #0F172A; selection-background-color: #DBEAFE; selection-color: #1E3A8A; }";
 
     QLabel *specLbl = new QLabel("Specialization");
-    specLbl->setStyleSheet("font-size: 12px; font-weight: bold; color: #475569; background: transparent; border: none;");
-    layout->addWidget(specLbl);
-
-    specFilterCombo = new QComboBox();
-    specFilterCombo->setMinimumHeight(36);
-    specFilterCombo->setStyleSheet(
-        "QComboBox {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #F8FAFC; color: #0F172A;"
-        "border: 1px solid #CBD5E1; border-radius: 8px; padding: 4px 10px;"
-        "}"
-        "QComboBox QAbstractItemView { background-color: #FFFFFF; color: #0F172A; }"
-    );
-    specFilterCombo->addItem("All Specializations");
-    layout->addWidget(specFilterCombo);
+    specLbl->setStyleSheet("font-size: 12px; font-weight: 600; color: #475569; background: transparent; border: none;");
+    specializationFilter = new QComboBox();
+    specializationFilter->setMinimumHeight(38);
+    specializationFilter->setStyleSheet(comboStyle);
+    specializationFilter->addItem("All Specializations", "");
 
     QLabel *statusLbl = new QLabel("Status");
-    statusLbl->setStyleSheet("font-size: 12px; font-weight: bold; color: #475569; background: transparent; border: none;");
-    layout->addWidget(statusLbl);
+    statusLbl->setStyleSheet("font-size: 12px; font-weight: 600; color: #475569; background: transparent; border: none; margin-top: 4px;");
+    statusFilter = new QComboBox();
+    statusFilter->setMinimumHeight(38);
+    statusFilter->setStyleSheet(comboStyle);
+    statusFilter->addItem("All Status", "");
+    statusFilter->addItem("Available", "Available");
+    statusFilter->addItem("On Duty", "On Duty");
+    statusFilter->addItem("Off Duty", "Off Duty");
 
-    statusFilterCombo = new QComboBox();
-    statusFilterCombo->setMinimumHeight(36);
-    statusFilterCombo->setStyleSheet(specFilterCombo->styleSheet());
-    statusFilterCombo->addItems({"All Status", "Available", "On Duty", "Off Duty"});
-    layout->addWidget(statusFilterCombo);
+    QHBoxLayout *filterBtns = new QHBoxLayout();
+    filterBtns->setSpacing(8);
 
-    QHBoxLayout *btnRow = new QHBoxLayout();
-    btnRow->setSpacing(8);
+    QPushButton *applyBtn = new QPushButton("Search");
+    applyBtn->setMinimumHeight(36);
+    applyBtn->setCursor(Qt::PointingHandCursor);
+    applyBtn->setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", "#1E40AF", 8, "0 12px"));
 
-    filterSearchBtn = new QPushButton("Search");
-    filterSearchBtn->setMinimumHeight(36);
-    filterSearchBtn->setCursor(Qt::PointingHandCursor);
-    filterSearchBtn->setStyleSheet(
+    QPushButton *resetBtn = new QPushButton("Reset");
+    resetBtn->setMinimumHeight(36);
+    resetBtn->setCursor(Qt::PointingHandCursor);
+    resetBtn->setStyleSheet(
         "QPushButton {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #2563EB; color: #FFFFFF; font-weight: bold;"
-        "border: none; border-radius: 8px; padding: 0 14px;"
-        "}"
-        "QPushButton:hover { background-color: #1D4ED8; }"
-    );
-
-    filterResetBtn = new QPushButton("Reset");
-    filterResetBtn->setMinimumHeight(36);
-    filterResetBtn->setCursor(Qt::PointingHandCursor);
-    filterResetBtn->setStyleSheet(
-        "QPushButton {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #FFFFFF; color: #334155; font-weight: bold;"
-        "border: 1px solid #CBD5E1; border-radius: 8px; padding: 0 14px;"
+        "background-color: #FFFFFF; color: #334155;"
+        "border: 1px solid #CBD5E1; border-radius: 8px; padding: 0 12px; font-weight: 600;"
         "}"
         "QPushButton:hover { background-color: #F1F5F9; }"
     );
 
-    btnRow->addWidget(filterSearchBtn, 1);
-    btnRow->addWidget(filterResetBtn, 1);
-    layout->addLayout(btnRow);
+    filterBtns->addWidget(applyBtn, 1);
+    filterBtns->addWidget(resetBtn, 1);
 
-    connect(filterSearchBtn, &QPushButton::clicked, this, &DoctorPage::refreshTable);
-    connect(filterResetBtn, &QPushButton::clicked, this, &DoctorPage::resetFilters);
+    connect(applyBtn, &QPushButton::clicked, this, &DoctorPage::displayDoctors);
+    connect(resetBtn, &QPushButton::clicked, this, &DoctorPage::resetFilters);
+    connect(specializationFilter, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
+        displayDoctors();
+    });
+    connect(statusFilter, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
+        displayDoctors();
+    });
 
-    layout->addStretch();
-    layout->addWidget(new DoctorIllustrationWidget());
+    panelLayout->addWidget(specLbl);
+    panelLayout->addWidget(specializationFilter);
+    panelLayout->addWidget(statusLbl);
+    panelLayout->addWidget(statusFilter);
+    panelLayout->addSpacing(4);
+    panelLayout->addLayout(filterBtns);
+    panelLayout->addStretch();
+    panelLayout->addWidget(new DoctorIllustrationWidget());
 
-    middleLayout->addWidget(filterCard);
+    contentLayout->addWidget(filterPanel);
 }
 
-void DoctorPage::setupDoctorsListCard(QHBoxLayout *middleLayout)
+void DoctorPage::setupTablePanel(QHBoxLayout *contentLayout)
 {
-    QFrame *listCard = new QFrame();
-    listCard->setStyleSheet(
+    QFrame *tableCard = new QFrame();
+    tableCard->setStyleSheet(
         "QFrame {"
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
@@ -466,18 +465,15 @@ void DoctorPage::setupDoctorsListCard(QHBoxLayout *middleLayout)
         "}"
     );
 
-    QVBoxLayout *cardLayout = new QVBoxLayout(listCard);
+    QVBoxLayout *cardLayout = new QVBoxLayout(tableCard);
     cardLayout->setContentsMargins(16, 16, 16, 16);
     cardLayout->setSpacing(12);
 
-    QHBoxLayout *topRow = new QHBoxLayout();
-    topRow->setSpacing(10);
+    QHBoxLayout *topBar = new QHBoxLayout();
+    topBar->setSpacing(12);
 
-    QLabel *listTitle = new QLabel("👥  Doctors List");
-    listTitle->setStyleSheet(
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 16px; font-weight: bold; color: #0F2942; background: transparent; border: none;"
-    );
+    QLabel *tableTitle = new QLabel("👥  Doctors List");
+    tableTitle->setStyleSheet("font-size: 16px; font-weight: bold; color: #151D2B; background: transparent; border: none;");
 
     searchInput = new QLineEdit();
     searchInput->setPlaceholderText("Search doctor...");
@@ -485,51 +481,37 @@ void DoctorPage::setupDoctorsListCard(QHBoxLayout *middleLayout)
     searchInput->setMaximumWidth(280);
     searchInput->setStyleSheet(
         "QLineEdit {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #F8FAFC; color: #0F172A;"
-        "border: 1px solid #CBD5E1; border-radius: 18px; padding: 0 14px;"
+        "background-color: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 18px;"
+        "padding: 0 14px; color: #0F172A;"
         "}"
         "QLineEdit:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }"
     );
-    connect(searchInput, &QLineEdit::textChanged, this, &DoctorPage::refreshTable);
+    connect(searchInput, &QLineEdit::textChanged, this, &DoctorPage::displayDoctors);
 
-    topRow->addWidget(listTitle);
-    topRow->addStretch();
-    topRow->addWidget(searchInput);
-    cardLayout->addLayout(topRow);
+    topBar->addWidget(tableTitle);
+    topBar->addStretch();
+    topBar->addWidget(searchInput);
+    cardLayout->addLayout(topBar);
 
     doctorTable = new QTableWidget();
     doctorTable->setColumnCount(7);
     doctorTable->setHorizontalHeaderLabels({
-        "", "Doctor ID", "Full Name", "Specialization", "Phone", "Status", "Action"
+        "☐", "Doctor ID", "Full Name", "Specialization", "Phone", "Status", "Action"
     });
-
-    doctorTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
-    doctorTable->setColumnWidth(0, 48);
-    doctorTable->horizontalHeader()->setMinimumSectionSize(44);
-    doctorTable->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    doctorTable->setSelectionMode(QAbstractItemView::NoSelection);
-    doctorTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    doctorTable->verticalHeader()->setVisible(false);
+    doctorTable->horizontalHeader()->setMinimumSectionSize(50);
+    UiHelpers::configureSmoothTable(doctorTable, false);
+    connect(doctorTable, &QTableWidget::cellClicked, this, &DoctorPage::selectDoctorFromRow);
     doctorTable->verticalHeader()->setDefaultSectionSize(48);
-
-    doctorTable->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    doctorTable->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    doctorTable->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-    doctorTable->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-
     doctorTable->setStyleSheet(
         "QTableWidget {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
         "border-radius: 8px;"
         "gridline-color: #F1F5F9;"
-        "color: #0F172A;"
+        "color: #1E293B;"
         "}"
         "QHeaderView::section {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #0F2942;"
+        "background-color: #151D2B;"
         "color: #FFFFFF;"
         "font-weight: bold;"
         "padding: 10px 8px;"
@@ -537,20 +519,14 @@ void DoctorPage::setupDoctorsListCard(QHBoxLayout *middleLayout)
         "}"
     );
 
-    selectAllCheckbox = new QCheckBox(doctorTable->horizontalHeader()->viewport());
-    selectAllCheckbox->setCursor(Qt::PointingHandCursor);
-    selectAllCheckbox->setToolTip("Select / Deselect All");
-    selectAllCheckbox->setStyleSheet("background: transparent;");
-    connect(selectAllCheckbox, &QCheckBox::toggled, this, &DoctorPage::onSelectAllToggled);
-
     cardLayout->addWidget(doctorTable, 1);
-    middleLayout->addWidget(listCard, 1);
+    contentLayout->addWidget(tableCard, 1);
 }
 
-void DoctorPage::setupQuickActions(QVBoxLayout *mainLayout)
+void DoctorPage::setupQuickActions(QVBoxLayout *rootLayout)
 {
-    QFrame *actionCard = new QFrame();
-    actionCard->setStyleSheet(
+    QFrame *actionBar = new QFrame();
+    actionBar->setStyleSheet(
         "QFrame {"
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
@@ -558,180 +534,89 @@ void DoctorPage::setupQuickActions(QVBoxLayout *mainLayout)
         "}"
     );
 
-    QHBoxLayout *barLayout = new QHBoxLayout(actionCard);
+    QHBoxLayout *barLayout = new QHBoxLayout(actionBar);
     barLayout->setContentsMargins(16, 12, 16, 12);
     barLayout->setSpacing(10);
 
-    QLabel *qaLbl = new QLabel("Quick Actions:");
-    qaLbl->setStyleSheet(
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 13px; font-weight: bold; color: #334155; background: transparent; border: none;"
-    );
+    QLabel *actionTitle = new QLabel("Quick Actions:");
+    actionTitle->setStyleSheet("font-size: 13px; font-weight: bold; color: #334155; background: transparent; border: none;");
 
-    auto makeBtn = [](const QString &text, const QString &bg, const QString &hover) {
-        QPushButton *b = new QPushButton(text);
-        b->setMinimumHeight(38);
-        b->setCursor(Qt::PointingHandCursor);
-        b->setStyleSheet(
-            QString(
-                "QPushButton {"
-                "font-family: 'Gotham', 'Montserrat', sans-serif;"
-                "background-color: %1; color: #FFFFFF; font-weight: bold;"
-                "border: none; border-radius: 8px; padding: 0 15px; font-size: 12px;"
-                "}"
-                "QPushButton:hover { background-color: %2; }"
-            ).arg(bg, hover)
-        );
-        return b;
-    };
+    addButton = new QPushButton("+ Add New Doctor");
+    addButton->setMinimumHeight(38);
+    addButton->setCursor(Qt::PointingHandCursor);
+    addButton->setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", "#1E40AF", 8, "0 16px"));
+    connect(addButton, &QPushButton::clicked, this, &DoctorPage::addDoctor);
 
-    addDoctorBtn = makeBtn("+ Add New Doctor", "#2563EB", "#1D4ED8");
-    manageScheduleBtn = makeBtn("Manage Schedule", "#7C3AED", "#6D28D9");
-    updateStatusBtn = makeBtn("Update Status", "#0D9488", "#0F766E");
-    removeSelectedBtn = makeBtn("Remove Selected", "#DC2626", "#B91C1C");
+    scheduleButton = new QPushButton("Manage Schedule");
+    scheduleButton->setMinimumHeight(38);
+    scheduleButton->setEnabled(false);
+    scheduleButton->setCursor(Qt::PointingHandCursor);
+    scheduleButton->setStyleSheet(UiHelpers::buttonStyle("#7C3AED", "#6D28D9", "#5B21B6", 8, "0 16px"));
+    connect(scheduleButton, &QPushButton::clicked, this, &DoctorPage::manageSchedule);
 
-    connect(addDoctorBtn, &QPushButton::clicked, this, &DoctorPage::addDoctor);
-    connect(manageScheduleBtn, &QPushButton::clicked, this, &DoctorPage::manageSchedule);
-    connect(updateStatusBtn, &QPushButton::clicked, this, &DoctorPage::updateStatus);
-    connect(removeSelectedBtn, &QPushButton::clicked, this, &DoctorPage::removeSelectedDoctors);
+    removeButton = new QPushButton("Remove Selected");
+    removeButton->setMinimumHeight(38);
+    removeButton->setEnabled(false);
+    removeButton->setCursor(Qt::PointingHandCursor);
+    removeButton->setStyleSheet(UiHelpers::buttonStyle("#DC2626", "#B91C1C", "#991B1B", 8, "0 16px"));
+    connect(removeButton, &QPushButton::clicked, this, &DoctorPage::removeSelectedDoctor);
 
-    QLabel *infoIcon = new QLabel("i");
-    infoIcon->setFixedSize(20, 20);
-    infoIcon->setAlignment(Qt::AlignCenter);
-    infoIcon->setStyleSheet(
-        "background-color: #DBEAFE; color: #1D4ED8; font-weight: bold; font-size: 11px;"
-        "border-radius: 10px; border: none;"
-    );
+    selectionHintLabel = new QLabel("ℹ  Select a doctor to view or edit details.");
+    selectionHintLabel->setStyleSheet("font-size: 12px; color: #64748B; background: transparent; border: none;");
 
-    QLabel *hintLbl = new QLabel("Select a doctor to view or edit details.");
-    hintLbl->setStyleSheet("font-size: 12px; color: #64748B; background: transparent; border: none;");
-
-    barLayout->addWidget(qaLbl);
-    barLayout->addWidget(addDoctorBtn);
-    barLayout->addWidget(manageScheduleBtn);
-    barLayout->addWidget(updateStatusBtn);
-    barLayout->addWidget(removeSelectedBtn);
+    barLayout->addWidget(actionTitle);
+    barLayout->addWidget(addButton);
+    barLayout->addWidget(scheduleButton);
+    barLayout->addWidget(removeButton);
     barLayout->addStretch();
-    barLayout->addWidget(infoIcon);
-    barLayout->addWidget(hintLbl);
+    barLayout->addWidget(selectionHintLabel);
 
-    mainLayout->addWidget(actionCard);
+    rootLayout->addWidget(actionBar);
 }
 
 void DoctorPage::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
     adjustTableColumns();
-    positionSelectAllCheckbox();
-}
-
-void DoctorPage::positionSelectAllCheckbox()
-{
-    if (!doctorTable || !selectAllCheckbox)
-        return;
-
-    QHeaderView *h = doctorTable->horizontalHeader();
-    int secX = h->sectionPosition(0);
-    int secW = h->sectionSize(0);
-    int hHeight = h->height() > 0 ? h->height() : 38;
-    int cbW = selectAllCheckbox->sizeHint().width();
-    int cbH = selectAllCheckbox->sizeHint().height();
-    selectAllCheckbox->setGeometry(secX + (secW - cbW) / 2, (hHeight - cbH) / 2, cbW, cbH);
-    selectAllCheckbox->raise();
 }
 
 void DoctorPage::adjustTableColumns()
 {
-    if (!doctorTable || doctorTable->columnCount() < 7)
-        return;
-
-    const int minW[7] = {48, 85, 165, 150, 115, 115, 145};
-    int totalMin = 0;
-    for (int i = 0; i < 7; ++i)
-        totalMin += minW[i];
-
-    int availWidth = doctorTable->viewport()->width();
-    if (availWidth <= 0)
-        availWidth = doctorTable->width();
-
-    if (availWidth >= totalMin)
-    {
-        doctorTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
-        doctorTable->setColumnWidth(0, minW[0]);
-        doctorTable->horizontalHeader()->setSectionResizeMode(6, QHeaderView::Fixed);
-        doctorTable->setColumnWidth(6, minW[6]);
-
-        int remaining = availWidth - minW[0] - minW[6];
-        int sumMinFlex = totalMin - minW[0] - minW[6];
-        int allocated = 0;
-        for (int i = 1; i < 5; ++i)
-        {
-            doctorTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Fixed);
-            int w = (minW[i] * remaining) / sumMinFlex;
-            doctorTable->setColumnWidth(i, w);
-            allocated += w;
-        }
-        doctorTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::Fixed);
-        doctorTable->setColumnWidth(5, remaining - allocated);
-    }
-    else
-    {
-        for (int i = 0; i < 7; ++i)
-        {
-            doctorTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Fixed);
-            doctorTable->setColumnWidth(i, minW[i]);
-        }
-    }
-    positionSelectAllCheckbox();
+    // Checkbox, Doctor ID, Full Name, Specialization, Phone, Status, Action
+    const int minW[7] = {52, 90, 175, 165, 120, 115, 165};
+    UiHelpers::adjustTableColumns(doctorTable, minW, 7, 1);
 }
 
-void DoctorPage::refreshAll()
+void DoctorPage::highlightRow(int row, bool selected)
 {
-    updateKpiCards();
-    refreshSpecializationFilter();
-    refreshTable();
+    UiHelpers::highlightTableRow(doctorTable, row, selected, 1, 4);
 }
 
-void DoctorPage::updateKpiCards()
+void DoctorPage::updateDateTime()
 {
-    if (!doctorManager)
-        return;
-
-    int total = doctorManager->count();
-    int availCount = 0;
-    int onDutyCount = 0;
-    QSet<QString> specs;
-
-    for (int i = 0; i < total; ++i)
+    if (dateTimeLabel)
     {
-        Doctor *d = doctorManager->getAt(i);
-        if (!d) continue;
-
-        QString st = effectiveStatus(d);
-        if (st == "Available")
-            availCount++;
-        else if (st == "On Duty")
-            onDutyCount++;
-
-        if (!d->speciality.empty())
-            specs.insert(QString::fromStdString(d->speciality));
+        const QDateTime now = QDateTime::currentDateTime();
+        dateTimeLabel->setText(now.toString("ddd, dd MMM yyyy | hh:mm:ss AP"));
+        // Shift-based doctor availability changes at minute boundaries.
+        if (now.time().second() == 0)
+            refreshDoctors();
     }
-
-    if (totalDoctorsVal) totalDoctorsVal->setText(QString::number(total));
-    if (availableVal) availableVal->setText(QString::number(availCount));
-    if (onDutyVal) onDutyVal->setText(QString::number(onDutyCount));
-    if (specializationsVal) specializationsVal->setText(QString::number(specs.size()));
 }
 
-void DoctorPage::refreshSpecializationFilter()
+void DoctorPage::refreshDoctors()
 {
-    if (!doctorManager || !specFilterCombo)
+    populateSpecializationFilter();
+    updateSummaryCards();
+    displayDoctors();
+}
+
+void DoctorPage::populateSpecializationFilter()
+{
+    if (!specializationFilter || !doctorManager)
         return;
 
-    QString current = specFilterCombo->currentText();
-    specFilterCombo->blockSignals(true);
-    specFilterCombo->clear();
-    specFilterCombo->addItem("All Specializations");
+    const QString currentSpec = specializationFilter->currentData().toString();
 
     QSet<QString> specs;
     for (int i = 0; i < doctorManager->count(); ++i)
@@ -740,152 +625,212 @@ void DoctorPage::refreshSpecializationFilter()
         if (d && !d->speciality.empty())
             specs.insert(QString::fromStdString(d->speciality));
     }
-    QStringList sorted = specs.values();
-    sorted.sort(Qt::CaseInsensitive);
-    specFilterCombo->addItems(sorted);
 
-    int idx = specFilterCombo->findText(current);
-    specFilterCombo->setCurrentIndex(idx >= 0 ? idx : 0);
-    specFilterCombo->blockSignals(false);
+    QStringList sortedSpecs = specs.values();
+    std::sort(sortedSpecs.begin(), sortedSpecs.end(), [](const QString &a, const QString &b) {
+        return a.compare(b, Qt::CaseInsensitive) < 0;
+    });
+
+    specializationFilter->blockSignals(true);
+    specializationFilter->clear();
+    specializationFilter->addItem("All Specializations", "");
+
+    int matchIndex = 0;
+    for (const QString &spec : sortedSpecs)
+    {
+        specializationFilter->addItem(spec, spec);
+        if (spec == currentSpec)
+            matchIndex = specializationFilter->count() - 1;
+    }
+    specializationFilter->setCurrentIndex(matchIndex);
+    specializationFilter->blockSignals(false);
+}
+
+void DoctorPage::updateSummaryCards()
+{
+    int total = 0;
+    int available = 0;
+    int onDuty = 0;
+    QSet<QString> specs;
+
+    if (doctorManager)
+    {
+        total = doctorManager->count();
+        for (int i = 0; i < total; ++i)
+        {
+            Doctor *d = doctorManager->getAt(i);
+            if (!d)
+                continue;
+
+            const QString st = QString::fromStdString(doctorManager->getStatus(*d));
+            if (st == "Available")
+                available++;
+            else if (st == "On Duty")
+                onDuty++;
+
+            if (!d->speciality.empty())
+                specs.insert(QString::fromStdString(d->speciality));
+        }
+    }
+
+    if (totalDoctorsValue)
+        totalDoctorsValue->setText(QString::number(total));
+    if (availableValue)
+        availableValue->setText(QString::number(available));
+    if (onDutyValue)
+        onDutyValue->setText(QString::number(onDuty));
+    if (specializationsValue)
+        specializationsValue->setText(QString::number(specs.size()));
 }
 
 void DoctorPage::resetFilters()
 {
-    if (specFilterCombo) specFilterCombo->setCurrentIndex(0);
-    if (statusFilterCombo) statusFilterCombo->setCurrentIndex(0);
-    if (searchInput) searchInput->clear();
-    refreshTable();
+    if (specializationFilter)
+        specializationFilter->setCurrentIndex(0);
+    if (statusFilter)
+        statusFilter->setCurrentIndex(0);
+    if (searchInput)
+        searchInput->clear();
+    displayDoctors();
 }
 
-void DoctorPage::persistDoctors()
-{
-    if (doctorManager && !storagePath.isEmpty())
-    {
-        doctorManager->saveToFile(storagePath.toStdString());
-    }
-}
-
-void DoctorPage::refreshTable()
+void DoctorPage::displayDoctors()
 {
     if (!doctorTable)
         return;
+    const int savedVScroll = doctorTable->verticalScrollBar() ? doctorTable->verticalScrollBar()->value() : 0;
+    const int savedHScroll = doctorTable->horizontalScrollBar() ? doctorTable->horizontalScrollBar()->value() : 0;
 
-    int savedVScroll = doctorTable->verticalScrollBar() ? doctorTable->verticalScrollBar()->value() : 0;
     doctorTable->setRowCount(0);
 
     if (!doctorManager)
+    {
+        selectedDoctorId = -1;
+        updateActionButtons();
         return;
+    }
 
-    QString specFilter = specFilterCombo ? specFilterCombo->currentText() : "All Specializations";
-    QString statusFilter = statusFilterCombo ? statusFilterCombo->currentText() : "All Status";
-    QString query = searchInput ? searchInput->text().trimmed().toLower() : "";
+    const QString selectedSpec = specializationFilter ? specializationFilter->currentData().toString() : "";
+    const QString selectedStatus = statusFilter ? statusFilter->currentData().toString() : "";
+    const QString query = searchInput ? searchInput->text().trimmed() : "";
 
-    isUpdatingChecks = true;
-    if (selectAllCheckbox)
-        selectAllCheckbox->setChecked(false);
+    bool selectedVisible = false;
+    isUpdatingSelection = true;
 
     for (int i = 0; i < doctorManager->count(); ++i)
     {
         Doctor *d = doctorManager->getAt(i);
-        if (!d) continue;
-
-        QString idStr = formatDoctorId(d->Doc_id);
-        QString nameStr = QString::fromStdString(d->Doc_name);
-        QString specStr = QString::fromStdString(d->speciality);
-        QString phoneStr = QString::fromStdString(d->Doc_phone);
-        QString stStr = effectiveStatus(d);
-
-        if (specFilter != "All Specializations" && specStr != specFilter)
+        if (!d)
             continue;
-        if (statusFilter != "All Status" && stStr != statusFilter)
+
+        const QString formattedId = formatDoctorId(d->Doc_id);
+        const QString rawId = QString::number(d->Doc_id);
+        const QString nameStr = QString::fromStdString(d->Doc_name);
+        const QString specStr = QString::fromStdString(d->speciality);
+        const QString phoneStr = QString::fromStdString(d->Doc_phone);
+        const QString statusStr = QString::fromStdString(doctorManager->getStatus(*d));
+
+        if (!selectedSpec.isEmpty() && specStr.compare(selectedSpec, Qt::CaseInsensitive) != 0)
             continue;
-        if (!query.isEmpty())
+        if (!selectedStatus.isEmpty() && statusStr.compare(selectedStatus, Qt::CaseInsensitive) != 0)
+            continue;
+        if (!query.isEmpty() &&
+            !formattedId.contains(query, Qt::CaseInsensitive) &&
+            !rawId.contains(query, Qt::CaseInsensitive) &&
+            !nameStr.contains(query, Qt::CaseInsensitive) &&
+            !specStr.contains(query, Qt::CaseInsensitive) &&
+            !phoneStr.contains(query, Qt::CaseInsensitive))
         {
-            if (!idStr.toLower().contains(query) &&
-                !nameStr.toLower().contains(query) &&
-                !specStr.toLower().contains(query) &&
-                !phoneStr.toLower().contains(query))
-            {
-                continue;
-            }
+            continue;
         }
 
-        int row = doctorTable->rowCount();
+        const int row = doctorTable->rowCount();
         doctorTable->insertRow(row);
 
-        QWidget *cbWrap = new QWidget();
-        cbWrap->setStyleSheet("background: transparent;");
-        QHBoxLayout *cbLay = new QHBoxLayout(cbWrap);
-        cbLay->setContentsMargins(0, 0, 0, 0);
-        cbLay->setAlignment(Qt::AlignCenter);
+        // Col 0: Checkbox
+        QWidget *cbContainer = new QWidget();
+        cbContainer->setStyleSheet("background: transparent;");
+        QHBoxLayout *cbLayout = new QHBoxLayout(cbContainer);
+        cbLayout->setContentsMargins(0, 0, 0, 0);
+        cbLayout->setAlignment(Qt::AlignCenter);
 
-        QCheckBox *cb = new QCheckBox(cbWrap);
-        cb->setProperty("docId", d->Doc_id);
+        QCheckBox *cb = new QCheckBox(cbContainer);
         cb->setCursor(Qt::PointingHandCursor);
-        connect(cb, &QCheckBox::toggled, this, [this](bool) {
-            if (!isUpdatingChecks)
-                onRowCheckboxToggled();
+        const bool isChecked = (d->Doc_id == selectedDoctorId);
+        if (isChecked)
+        {
+            cb->setChecked(true);
+            selectedVisible = true;
+        }
+
+        connect(cb, &QCheckBox::toggled, this, [this, docId = d->Doc_id, cb](bool checked) {
+            if (isUpdatingSelection)
+                return;
+            onDoctorCheckboxToggled(docId, checked, cb);
         });
-        cbLay->addWidget(cb);
-        doctorTable->setCellWidget(row, 0, cbWrap);
 
-        auto makeItem = [&](const QString &txt, Qt::Alignment align = Qt::AlignLeft | Qt::AlignVCenter) {
-            QTableWidgetItem *it = new QTableWidgetItem(txt);
-            it->setTextAlignment(align);
-            it->setFlags(Qt::ItemIsEnabled);
-            return it;
-        };
+        cbLayout->addWidget(cb);
+        doctorTable->setCellWidget(row, 0, cbContainer);
 
-        doctorTable->setItem(row, 1, makeItem(idStr, Qt::AlignCenter));
-        doctorTable->setItem(row, 2, makeItem(nameStr));
-        doctorTable->setItem(row, 3, makeItem(specStr));
-        doctorTable->setItem(row, 4, makeItem(phoneStr));
+        // Cols 1-4: ID, Full Name, Specialization, Phone
+        QTableWidgetItem *idItem = new QTableWidgetItem(formattedId);
+        idItem->setData(Qt::UserRole, d->Doc_id);
+        idItem->setTextAlignment(Qt::AlignCenter);
+        idItem->setFlags(Qt::ItemIsEnabled);
+        doctorTable->setItem(row, 1, idItem);
 
-        QWidget *stWrap = new QWidget();
-        stWrap->setStyleSheet("background: transparent;");
-        QHBoxLayout *stLay = new QHBoxLayout(stWrap);
-        stLay->setContentsMargins(6, 4, 6, 4);
-        stLay->setAlignment(Qt::AlignCenter);
+        QTableWidgetItem *nameItem = new QTableWidgetItem(nameStr);
+        nameItem->setFlags(Qt::ItemIsEnabled);
+        doctorTable->setItem(row, 2, nameItem);
 
-        QString bg = "#F1F5F9";
-        QString fg = "#475569";
-        if (stStr == "Available")
-        {
-            bg = "#DCFCE7";
-            fg = "#15803D";
-        }
-        else if (stStr == "On Duty")
-        {
-            bg = "#DBEAFE";
-            fg = "#1D4ED8";
-        }
+        QTableWidgetItem *specItem = new QTableWidgetItem(specStr);
+        specItem->setFlags(Qt::ItemIsEnabled);
+        doctorTable->setItem(row, 3, specItem);
 
-        QLabel *badge = new QLabel(stStr);
-        badge->setAlignment(Qt::AlignCenter);
-        badge->setStyleSheet(
+        QTableWidgetItem *phoneItem = new QTableWidgetItem(phoneStr);
+        phoneItem->setTextAlignment(Qt::AlignCenter);
+        phoneItem->setFlags(Qt::ItemIsEnabled);
+        doctorTable->setItem(row, 4, phoneItem);
+
+        // Col 5: Status Pill Badge
+        QWidget *statusContainer = new QWidget();
+        statusContainer->setStyleSheet("background: transparent;");
+        QHBoxLayout *statusLayout = new QHBoxLayout(statusContainer);
+        statusLayout->setContentsMargins(6, 4, 6, 4);
+        statusLayout->setAlignment(Qt::AlignCenter);
+
+        QLabel *statusBadge = new QLabel(statusStr);
+        statusBadge->setAlignment(Qt::AlignCenter);
+        statusBadge->setStyleSheet(
             QString(
-                "font-family: 'Gotham', 'Montserrat', sans-serif;"
-                "background-color: %1; color: %2; font-size: 11px; font-weight: bold;"
-                "padding: 4px 12px; border-radius: 10px; border: none;"
-            ).arg(bg, fg)
+                "background-color: %1;"
+                "color: %2;"
+                "font-size: 12px;"
+                "font-weight: bold;"
+                "padding: 4px 12px;"
+                "border-radius: 10px;"
+                "border: none;"
+            ).arg(statusBadgeBg(statusStr), statusBadgeFg(statusStr))
         );
-        stLay->addWidget(badge);
-        doctorTable->setCellWidget(row, 5, stWrap);
+        statusLayout->addWidget(statusBadge);
+        doctorTable->setCellWidget(row, 5, statusContainer);
 
-        QWidget *actWrap = new QWidget();
-        actWrap->setStyleSheet("background: transparent;");
-        QHBoxLayout *actLay = new QHBoxLayout(actWrap);
-        actLay->setContentsMargins(4, 4, 4, 4);
-        actLay->setSpacing(6);
-        actLay->setAlignment(Qt::AlignCenter);
+        // Col 6: Inline Action Buttons (View + Edit)
+        QWidget *actionContainer = new QWidget();
+        actionContainer->setStyleSheet("background: transparent;");
+        QHBoxLayout *actionLayout = new QHBoxLayout(actionContainer);
+        actionLayout->setContentsMargins(6, 4, 6, 4);
+        actionLayout->setSpacing(6);
+        actionLayout->setAlignment(Qt::AlignCenter);
 
         QPushButton *viewBtn = new QPushButton("👁 View");
         viewBtn->setCursor(Qt::PointingHandCursor);
         viewBtn->setMinimumHeight(28);
         viewBtn->setStyleSheet(
             "QPushButton {"
-            "background-color: #EFF6FF; color: #1D4ED8; font-size: 11px; font-weight: bold;"
-            "border: 1px solid #BFDBFE; border-radius: 6px; padding: 2px 9px;"
+            "background-color: #EFF6FF; color: #1D4ED8;"
+            "border: 1px solid #BFDBFE; border-radius: 6px;"
+            "font-size: 12px; font-weight: bold; padding: 3px 10px;"
             "}"
             "QPushButton:hover { background-color: #DBEAFE; }"
         );
@@ -893,78 +838,145 @@ void DoctorPage::refreshTable()
             viewDoctorDetails(docId);
         });
 
-        QPushButton *editBtn = new QPushButton("✎ Edit");
+        QPushButton *editBtn = new QPushButton("✏ Edit");
         editBtn->setCursor(Qt::PointingHandCursor);
         editBtn->setMinimumHeight(28);
         editBtn->setStyleSheet(
             "QPushButton {"
-            "background-color: #FFFBEB; color: #B45309; font-size: 11px; font-weight: bold;"
-            "border: 1px solid #FDE68A; border-radius: 6px; padding: 2px 9px;"
+            "background-color: #FEF3C7; color: #92400E;"
+            "border: 1px solid #FDE68A; border-radius: 6px;"
+            "font-size: 12px; font-weight: bold; padding: 3px 10px;"
             "}"
-            "QPushButton:hover { background-color: #FEF3C7; }"
+            "QPushButton:hover { background-color: #FDE68A; }"
         );
         connect(editBtn, &QPushButton::clicked, this, [this, docId = d->Doc_id]() {
             editDoctor(docId);
         });
 
-        actLay->addWidget(viewBtn);
-        actLay->addWidget(editBtn);
-        doctorTable->setCellWidget(row, 6, actWrap);
+        actionLayout->addWidget(viewBtn);
+        actionLayout->addWidget(editBtn);
+        doctorTable->setCellWidget(row, 6, actionContainer);
+
+        highlightRow(row, isChecked);
     }
 
-    isUpdatingChecks = false;
+    isUpdatingSelection = false;
+
+    if (!selectedVisible)
+        selectedDoctorId = -1;
+
+    updateActionButtons();
     adjustTableColumns();
 
     if (doctorTable->verticalScrollBar())
         doctorTable->verticalScrollBar()->setValue(savedVScroll);
+    if (doctorTable->horizontalScrollBar())
+        doctorTable->horizontalScrollBar()->setValue(savedHScroll);
 }
 
-QList<int> DoctorPage::getCheckedDoctorIds() const
+void DoctorPage::setSelectedDoctor(int doctorId)
 {
-    QList<int> ids;
-    if (!doctorTable)
-        return ids;
+    if (!doctorManager || !doctorManager->findById(doctorId))
+        doctorId = -1;
 
-    for (int r = 0; r < doctorTable->rowCount(); ++r)
+    isUpdatingSelection = true;
+    selectedDoctorId = doctorId;
+
+    for (int row = 0; row < doctorTable->rowCount(); ++row)
     {
-        QWidget *w = doctorTable->cellWidget(r, 0);
-        if (!w) continue;
-        QCheckBox *cb = w->findChild<QCheckBox *>();
-        if (cb && cb->isChecked())
+        QTableWidgetItem *idItem = doctorTable->item(row, 1);
+        const bool selected = idItem && idItem->data(Qt::UserRole).toInt() == selectedDoctorId;
+        QWidget *container = doctorTable->cellWidget(row, 0);
+        QCheckBox *checkbox = container ? container->findChild<QCheckBox *>() : nullptr;
+        if (checkbox)
+            checkbox->setChecked(selected);
+        highlightRow(row, selected);
+    }
+
+    isUpdatingSelection = false;
+    updateActionButtons();
+}
+
+void DoctorPage::selectDoctorFromRow(int row, int column)
+{
+    Q_UNUSED(column);
+    if (row < 0 || row >= doctorTable->rowCount())
+        return;
+
+    QTableWidgetItem *idItem = doctorTable->item(row, 1);
+    if (idItem)
+        setSelectedDoctor(idItem->data(Qt::UserRole).toInt());
+}
+
+void DoctorPage::onDoctorCheckboxToggled(int doctorId, bool checked, QCheckBox *senderCheckBox)
+{
+    if (isUpdatingSelection)
+        return;
+
+    isUpdatingSelection = true;
+
+    if (checked)
+    {
+        selectedDoctorId = doctorId;
+        for (int r = 0; r < doctorTable->rowCount(); ++r)
         {
-            ids.append(cb->property("docId").toInt());
+            QWidget *cellWidget = doctorTable->cellWidget(r, 0);
+            if (!cellWidget)
+                continue;
+            QCheckBox *cb = cellWidget->findChild<QCheckBox *>();
+            if (cb && cb != senderCheckBox)
+            {
+                if (cb->isChecked())
+                    cb->setChecked(false);
+                highlightRow(r, false);
+            }
+            else if (cb == senderCheckBox)
+            {
+                highlightRow(r, true);
+            }
         }
     }
-    return ids;
-}
-
-void DoctorPage::onSelectAllToggled(bool checked)
-{
-    if (!doctorTable)
-        return;
-
-    isUpdatingChecks = true;
-    for (int r = 0; r < doctorTable->rowCount(); ++r)
+    else
     {
-        QWidget *w = doctorTable->cellWidget(r, 0);
-        if (!w) continue;
-        QCheckBox *cb = w->findChild<QCheckBox *>();
-        if (cb)
-            cb->setChecked(checked);
+        if (selectedDoctorId == doctorId)
+            selectedDoctorId = -1;
+
+        for (int r = 0; r < doctorTable->rowCount(); ++r)
+        {
+            QWidget *cellWidget = doctorTable->cellWidget(r, 0);
+            if (!cellWidget)
+                continue;
+            QCheckBox *cb = cellWidget->findChild<QCheckBox *>();
+            if (cb == senderCheckBox)
+                highlightRow(r, false);
+        }
     }
-    isUpdatingChecks = false;
+
+    updateActionButtons();
+    isUpdatingSelection = false;
 }
 
-void DoctorPage::onRowCheckboxToggled()
+void DoctorPage::updateActionButtons()
 {
-    if (!doctorTable || !selectAllCheckbox)
-        return;
+    const bool hasSelection = (selectedDoctorId > 0);
+    if (scheduleButton)
+        scheduleButton->setEnabled(hasSelection);
+    if (removeButton)
+        removeButton->setEnabled(hasSelection);
 
-    int total = doctorTable->rowCount();
-    int checkedCount = getCheckedDoctorIds().size();
-    isUpdatingChecks = true;
-    selectAllCheckbox->setChecked(total > 0 && checkedCount == total);
-    isUpdatingChecks = false;
+    if (selectionHintLabel)
+    {
+        Doctor *d = (hasSelection && doctorManager) ? doctorManager->findById(selectedDoctorId) : nullptr;
+        if (d)
+        {
+            selectionHintLabel->setText(
+                QString("ℹ  Selected: %1 — %2").arg(formatDoctorId(d->Doc_id), QString::fromStdString(d->Doc_name)));
+        }
+        else
+        {
+            selectionHintLabel->setText("ℹ  Select a doctor to view or edit details.");
+        }
+    }
 }
 
 void DoctorPage::addDoctor()
@@ -972,56 +984,55 @@ void DoctorPage::addDoctor()
     if (!doctorManager)
         return;
 
-    int nextId = doctorManager->getNextId();
-
     QDialog dialog(this);
     dialog.setWindowTitle("Add New Doctor");
+    dialog.setModal(true);
     dialog.setMinimumWidth(460);
-    dialog.setStyleSheet(doctorDialogStyle());
 
     QFormLayout form(&dialog);
-    form.setContentsMargins(20, 20, 20, 20);
     form.setSpacing(10);
 
-    QLabel *idLbl = new QLabel(formatDoctorId(nextId));
-    idLbl->setStyleSheet("font-weight: bold; color: #1D4ED8;");
-
     QLineEdit nameEdit;
-    nameEdit.setPlaceholderText("e.g. Dr. Rithy Chea");
+    nameEdit.setPlaceholderText("e.g. Dr. Sokha Vann");
 
-    QLineEdit specEdit;
-    specEdit.setPlaceholderText("e.g. Cardiology");
+    QComboBox specCombo;
+    specCombo.setEditable(true);
+    specCombo.addItems({
+        "Cardiology", "Emergency Medicine", "Pediatrics",
+        "Surgery", "Internal Medicine", "Radiology", "Neurology", "Orthopedics"
+    });
 
     QComboBox genderCombo;
     genderCombo.addItems({"Male", "Female", "Other"});
 
     QSpinBox ageSpin;
-    ageSpin.setRange(22, 90);
+    ageSpin.setRange(22, 85);
     ageSpin.setValue(35);
 
     QLineEdit phoneEdit;
     phoneEdit.setPlaceholderText("e.g. 012 345 678");
 
-    QLineEdit shiftEdit;
-    shiftEdit.setText("Morning (08:00 - 16:00)");
+    QComboBox shiftCombo;
+    shiftCombo.setEditable(true);
+    shiftCombo.addItems({
+        "Morning (08:00 - 16:00)",
+        "Afternoon (13:00 - 21:00)",
+        "Day (07:00 - 19:00)",
+        "Night (19:00 - 07:00)"
+    });
 
-    QComboBox statusCombo;
-    statusCombo.addItems({"Available", "On Duty", "Off Duty"});
-
-    form.addRow("Doctor ID:", idLbl);
     form.addRow("Full Name *:", &nameEdit);
-    form.addRow("Specialization *:", &specEdit);
+    form.addRow("Specialization *:", &specCombo);
     form.addRow("Gender:", &genderCombo);
     form.addRow("Age:", &ageSpin);
     form.addRow("Phone *:", &phoneEdit);
-    form.addRow("Shift Schedule:", &shiftEdit);
-    form.addRow("Status:", &statusCombo);
+    form.addRow("Shift / Schedule:", &shiftCombo);
 
     QHBoxLayout btnLayout;
     QPushButton cancelBtn("Cancel");
-    QPushButton saveBtn("Save Doctor");
-    saveBtn.setStyleSheet("background-color: #2563EB; color: white; font-weight: bold; padding: 8px 18px; border-radius: 6px;");
-    cancelBtn.setStyleSheet("color: #000000; background-color: #F1F5F9; border: 1px solid #CBD5E1; font-weight: bold; padding: 8px 16px; border-radius: 6px;");
+    QPushButton saveBtn("Add Doctor");
+    saveBtn.setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", "#1E40AF", 6, "6px 16px"));
+    cancelBtn.setStyleSheet("padding: 6px 16px;");
     btnLayout.addStretch();
     btnLayout.addWidget(&cancelBtn);
     btnLayout.addWidget(&saveBtn);
@@ -1029,126 +1040,205 @@ void DoctorPage::addDoctor()
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
     connect(&saveBtn, &QPushButton::clicked, [&]() {
-        QString name = nameEdit.text().trimmed();
-        QString spec = specEdit.text().trimmed();
-        QString phone = phoneEdit.text().trimmed();
-        if (name.isEmpty() || spec.isEmpty() || phone.isEmpty())
+        const QString nameVal = nameEdit.text().trimmed();
+        const QString specVal = specCombo.currentText().trimmed();
+        const QString phoneVal = phoneEdit.text().trimmed();
+        const QString shiftVal = shiftCombo.currentText().trimmed();
+
+        if (nameVal.isEmpty() || specVal.isEmpty())
         {
-            QMessageBox::warning(&dialog, "Validation Error", "Full Name, Specialization, and Phone are required.");
+            QMessageBox::warning(&dialog, "Validation Error", "Doctor name and specialization are required.");
+            return;
+        }
+        if (phoneVal.isEmpty() || !Utils::isValidPhone(phoneVal.toStdString()))
+        {
+            QMessageBox::warning(&dialog, "Validation Error", "Please enter a valid phone number.");
             return;
         }
 
-        QString st = statusCombo.currentText();
-        Doctor newDoc(
-            nextId,
-            name.toStdString(),
-            spec.toStdString(),
+        const int newId = doctorManager->getNextId();
+        Doctor d(
+            newId,
+            nameVal.toStdString(),
+            specVal.toStdString(),
             genderCombo.currentText().toStdString(),
             ageSpin.value(),
-            phone.toStdString(),
-            shiftEdit.text().trimmed().toStdString(),
-            (st == "Available"),
-            -1,
-            st.toStdString()
+            phoneVal.toStdString(),
+            shiftVal.toStdString()
         );
-        doctorManager->addDoctor(newDoc);
-        persistDoctors();
+        doctorManager->addDoctor(d);
 
         dialog.accept();
-        refreshAll();
+        refreshDoctors();
         emit dataChanged();
+        QMessageBox::information(
+            this, "Doctor Added",
+            QString("Added %1 (%2) successfully.").arg(nameVal, formatDoctorId(newId)));
     });
 
     dialog.exec();
 }
 
-void DoctorPage::viewDoctorDetails(int docId)
+void DoctorPage::viewDoctorDetails(int doctorId)
 {
-    Doctor *d = doctorManager ? doctorManager->findById(docId) : nullptr;
-    if (!d)
+    if (!doctorManager)
         return;
+
+    Doctor *d = doctorManager->findById(doctorId);
+    if (!d)
+    {
+        QMessageBox::warning(this, "Not Found", "Doctor record could not be found.");
+        return;
+    }
+
+    const QString statusStr = QString::fromStdString(doctorManager->getStatus(*d));
+    QString patientAssignedStr = "None";
+    if (d->currentPatientId > 0)
+    {
+        Patient *p = patientManager ? patientManager->findPatientInfo(d->currentPatientId) : nullptr;
+        patientAssignedStr = p
+            ? QString("#%1 — %2").arg(d->currentPatientId).arg(QString::fromStdString(p->name))
+            : QString("Patient #%1").arg(d->currentPatientId);
+    }
 
     QDialog dialog(this);
     dialog.setWindowTitle("Doctor Details - " + formatDoctorId(d->Doc_id));
-    dialog.setMinimumWidth(440);
-    dialog.setStyleSheet(doctorDialogStyle());
+    dialog.setModal(true);
+    dialog.setMinimumWidth(460);
+    dialog.setStyleSheet("QDialog { background-color: #F7F8FA; }");
 
-    QVBoxLayout *layout = new QVBoxLayout(&dialog);
-    layout->setContentsMargins(20, 20, 20, 20);
-    layout->setSpacing(12);
+    QVBoxLayout *dlgLayout = new QVBoxLayout(&dialog);
+    dlgLayout->setContentsMargins(18, 18, 18, 18);
+    dlgLayout->setSpacing(12);
 
-    QLabel *header = new QLabel(QString("%1 (%2)").arg(QString::fromStdString(d->Doc_name), formatDoctorId(d->Doc_id)));
-    header->setStyleSheet("font-size: 18px; font-weight: bold; color: #0F2942;");
-    layout->addWidget(header);
+    QFrame *topBanner = new QFrame();
+    topBanner->setStyleSheet("QFrame { background-color: #151D2B; border-radius: 10px; border: 1px solid #243247; }");
+    QHBoxLayout *topLayout = new QHBoxLayout(topBanner);
+    topLayout->setContentsMargins(18, 14, 18, 14);
 
-    QFormLayout *form = new QFormLayout();
+    QVBoxLayout *nameCol = new QVBoxLayout();
+    QLabel *nameLbl = new QLabel(QString::fromStdString(d->Doc_name));
+    nameLbl->setStyleSheet("font-size: 18px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;");
+    QLabel *idLbl = new QLabel(QString("%1  ·  %2").arg(formatDoctorId(d->Doc_id), QString::fromStdString(d->speciality)));
+    idLbl->setStyleSheet("font-size: 12px; color: #CBD5E1; background: transparent; border: none;");
+    nameCol->addWidget(nameLbl);
+    nameCol->addWidget(idLbl);
+
+    QLabel *badge = new QLabel(statusStr);
+    badge->setStyleSheet(
+        QString("background-color: %1; color: %2; font-weight: bold; font-size: 12px; padding: 6px 12px; border-radius: 10px; border: none;")
+            .arg(statusBadgeBg(statusStr), statusBadgeFg(statusStr))
+    );
+
+    topLayout->addLayout(nameCol);
+    topLayout->addStretch();
+    topLayout->addWidget(badge);
+    dlgLayout->addWidget(topBanner);
+
+    QFrame *infoCard = new QFrame();
+    infoCard->setStyleSheet("QFrame { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; }");
+    QFormLayout *form = new QFormLayout(infoCard);
+    form->setContentsMargins(16, 14, 16, 14);
     form->setSpacing(8);
-    form->addRow("Doctor ID:", new QLabel(formatDoctorId(d->Doc_id)));
-    form->addRow("Full Name:", new QLabel(QString::fromStdString(d->Doc_name)));
-    form->addRow("Specialization:", new QLabel(QString::fromStdString(d->speciality)));
-    form->addRow("Gender:", new QLabel(d->gender.empty() ? "Not Available" : QString::fromStdString(d->gender)));
-    form->addRow("Age:", new QLabel(d->age > 0 ? QString::number(d->age) : "Not Available"));
-    form->addRow("Phone:", new QLabel(QString::fromStdString(d->Doc_phone)));
-    form->addRow("Shift Schedule:", new QLabel(d->shift.empty() ? "Not Assigned" : QString::fromStdString(d->shift)));
-    form->addRow("Status:", new QLabel(effectiveStatus(d)));
-    form->addRow("Current Patient ID:", new QLabel(d->currentPatientId > 0 ? QString::number(d->currentPatientId) : "None"));
-    layout->addLayout(form);
 
+    auto addRow = [&](const QString &k, const QString &v) {
+        QLabel *kl = new QLabel(k);
+        kl->setStyleSheet("font-size: 12px; font-weight: bold; color: #475569; border: none;");
+        QLabel *vl = new QLabel(v.isEmpty() ? "Not Available" : v);
+        vl->setWordWrap(true);
+        vl->setStyleSheet("font-size: 12px; color: #0F172A; border: none;");
+        form->addRow(kl, vl);
+    };
+
+    addRow("Doctor ID:", formatDoctorId(d->Doc_id));
+    addRow("Full Name:", QString::fromStdString(d->Doc_name));
+    addRow("Specialization:", QString::fromStdString(d->speciality));
+    addRow("Gender:", QString::fromStdString(d->gender));
+    addRow("Age:", QString::number(d->age));
+    addRow("Phone:", QString::fromStdString(d->Doc_phone));
+    addRow("Work Shift:", QString::fromStdString(d->shift));
+    addRow("Status:", statusStr);
+    addRow("Current Patient:", patientAssignedStr);
+
+    dlgLayout->addWidget(infoCard);
+
+    QHBoxLayout *footer = new QHBoxLayout();
+    footer->addStretch();
     QPushButton *closeBtn = new QPushButton("Close");
-    closeBtn->setStyleSheet("background-color: #0F2942; color: white; font-weight: bold; padding: 8px 20px; border-radius: 6px;");
+    closeBtn->setMinimumHeight(36);
+    closeBtn->setCursor(Qt::PointingHandCursor);
+    closeBtn->setStyleSheet(UiHelpers::buttonStyle("#151D2B", "#2563EB", "#1D4ED8", 8, "0 20px"));
     connect(closeBtn, &QPushButton::clicked, &dialog, &QDialog::accept);
-    layout->addWidget(closeBtn, 0, Qt::AlignRight);
+    footer->addWidget(closeBtn);
+    dlgLayout->addLayout(footer);
 
     dialog.exec();
 }
 
-void DoctorPage::editDoctor(int docId)
+void DoctorPage::editDoctor(int doctorId)
 {
-    Doctor *d = doctorManager ? doctorManager->findById(docId) : nullptr;
-    if (!d)
+    if (!doctorManager)
         return;
+
+    Doctor *d = doctorManager->findById(doctorId);
+    if (!d)
+    {
+        QMessageBox::warning(this, "Not Found", "Doctor record could not be found.");
+        return;
+    }
 
     QDialog dialog(this);
     dialog.setWindowTitle("Edit Doctor - " + formatDoctorId(d->Doc_id));
+    dialog.setModal(true);
     dialog.setMinimumWidth(460);
-    dialog.setStyleSheet(doctorDialogStyle());
 
     QFormLayout form(&dialog);
-    form.setContentsMargins(20, 20, 20, 20);
     form.setSpacing(10);
 
     QLineEdit nameEdit(QString::fromStdString(d->Doc_name));
-    QLineEdit specEdit(QString::fromStdString(d->speciality));
+    QComboBox specCombo;
+    specCombo.setEditable(true);
+    specCombo.addItems({
+        "Cardiology", "Emergency Medicine", "Pediatrics",
+        "Surgery", "Internal Medicine", "Radiology", "Neurology", "Orthopedics"
+    });
+    specCombo.setCurrentText(QString::fromStdString(d->speciality));
 
     QComboBox genderCombo;
     genderCombo.addItems({"Male", "Female", "Other"});
-    genderCombo.setCurrentText(QString::fromStdString(d->gender));
+    const QString curGender = QString::fromStdString(d->gender);
+    if (!curGender.isEmpty() && genderCombo.findText(curGender) < 0)
+        genderCombo.addItem(curGender);
+    genderCombo.setCurrentText(curGender);
 
     QSpinBox ageSpin;
-    ageSpin.setRange(22, 90);
-    ageSpin.setValue(d->age > 0 ? d->age : 35);
+    ageSpin.setRange(22, 85);
+    ageSpin.setValue(d->age);
 
     QLineEdit phoneEdit(QString::fromStdString(d->Doc_phone));
-    QLineEdit shiftEdit(QString::fromStdString(d->shift));
 
-    QComboBox statusCombo;
-    statusCombo.addItems({"Available", "On Duty", "Off Duty"});
-    statusCombo.setCurrentText(effectiveStatus(d));
+    QComboBox shiftCombo;
+    shiftCombo.setEditable(true);
+    shiftCombo.addItems({
+        "Morning (08:00 - 16:00)",
+        "Afternoon (13:00 - 21:00)",
+        "Day (07:00 - 19:00)",
+        "Night (19:00 - 07:00)"
+    });
+    shiftCombo.setCurrentText(QString::fromStdString(d->shift));
 
-    form.addRow("Doctor ID:", new QLabel(formatDoctorId(d->Doc_id)));
     form.addRow("Full Name *:", &nameEdit);
-    form.addRow("Specialization *:", &specEdit);
+    form.addRow("Specialization *:", &specCombo);
     form.addRow("Gender:", &genderCombo);
     form.addRow("Age:", &ageSpin);
     form.addRow("Phone *:", &phoneEdit);
-    form.addRow("Shift Schedule:", &shiftEdit);
-    form.addRow("Status:", &statusCombo);
+    form.addRow("Shift / Schedule:", &shiftCombo);
 
     QHBoxLayout btnLayout;
     QPushButton cancelBtn("Cancel");
     QPushButton saveBtn("Save Changes");
-    saveBtn.setStyleSheet("background-color: #2563EB; color: white; font-weight: bold; padding: 8px 18px; border-radius: 6px;");
-    cancelBtn.setStyleSheet("color: #000000; background-color: #F1F5F9; border: 1px solid #CBD5E1; font-weight: bold; padding: 8px 16px; border-radius: 6px;");
+    saveBtn.setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", "#1E40AF", 6, "6px 16px"));
+    cancelBtn.setStyleSheet("padding: 6px 16px;");
     btnLayout.addStretch();
     btnLayout.addWidget(&cancelBtn);
     btnLayout.addWidget(&saveBtn);
@@ -1156,26 +1246,32 @@ void DoctorPage::editDoctor(int docId)
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
     connect(&saveBtn, &QPushButton::clicked, [&]() {
-        if (nameEdit.text().trimmed().isEmpty() || specEdit.text().trimmed().isEmpty() || phoneEdit.text().trimmed().isEmpty())
+        const QString nameVal = nameEdit.text().trimmed();
+        const QString specVal = specCombo.currentText().trimmed();
+        const QString phoneVal = phoneEdit.text().trimmed();
+        const QString shiftVal = shiftCombo.currentText().trimmed();
+
+        if (nameVal.isEmpty() || specVal.isEmpty())
         {
-            QMessageBox::warning(&dialog, "Validation Error", "Full Name, Specialization, and Phone are required.");
+            QMessageBox::warning(&dialog, "Validation Error", "Doctor name and specialization are required.");
+            return;
+        }
+        if (phoneVal.isEmpty() || !Utils::isValidPhone(phoneVal.toStdString()))
+        {
+            QMessageBox::warning(&dialog, "Validation Error", "Please enter a valid phone number.");
             return;
         }
 
-        QString st = statusCombo.currentText();
-        d->Doc_name = nameEdit.text().trimmed().toStdString();
-        d->speciality = specEdit.text().trimmed().toStdString();
+        d->Doc_name = nameVal.toStdString();
+        d->speciality = specVal.toStdString();
         d->gender = genderCombo.currentText().toStdString();
         d->age = ageSpin.value();
-        d->Doc_phone = phoneEdit.text().trimmed().toStdString();
-        d->shift = shiftEdit.text().trimmed().toStdString();
-        d->status = st.toStdString();
-        d->isAvailable = (st == "Available");
-
-        persistDoctors();
+        d->Doc_phone = phoneVal.toStdString();
+        d->shift = shiftVal.toStdString();
         dialog.accept();
-        refreshAll();
+        refreshDoctors();
         emit dataChanged();
+        QMessageBox::information(this, "Updated", "Doctor information updated.");
     });
 
     dialog.exec();
@@ -1183,44 +1279,39 @@ void DoctorPage::editDoctor(int docId)
 
 void DoctorPage::manageSchedule()
 {
-    QList<int> ids = getCheckedDoctorIds();
-    if (ids.isEmpty())
-    {
-        QMessageBox::information(this, "Select Doctor", "Please check at least one doctor to manage their shift schedule.");
+    if (!doctorManager || selectedDoctorId <= 0)
         return;
-    }
 
-    Doctor *first = doctorManager->findById(ids.first());
-    QString currentShift = first ? QString::fromStdString(first->shift) : "Morning (08:00 - 16:00)";
+    Doctor *d = doctorManager->findById(selectedDoctorId);
+    if (!d)
+        return;
 
     QDialog dialog(this);
-    dialog.setWindowTitle("Manage Doctor Schedule");
+    dialog.setWindowTitle("Manage Schedule - " + QString::fromStdString(d->Doc_name));
+    dialog.setModal(true);
     dialog.setMinimumWidth(420);
-    dialog.setStyleSheet(doctorDialogStyle());
 
     QFormLayout form(&dialog);
-    form.setContentsMargins(20, 20, 20, 20);
-    form.setSpacing(12);
+    form.setSpacing(10);
 
-    QComboBox presetCombo;
-    presetCombo.setEditable(true);
-    presetCombo.addItems({
+    QComboBox shiftCombo;
+    shiftCombo.setEditable(true);
+    shiftCombo.addItems({
         "Morning (08:00 - 16:00)",
         "Afternoon (13:00 - 21:00)",
         "Day (07:00 - 19:00)",
-        "Night (19:00 - 07:00)",
-        "On-Call (24 Hours)"
+        "Night (19:00 - 07:00)"
     });
-    presetCombo.setCurrentText(currentShift);
+    shiftCombo.setCurrentText(QString::fromStdString(d->shift));
 
-    form.addRow("Selected Doctors:", new QLabel(QString::number(ids.size()) + " doctor(s)"));
-    form.addRow("Shift Schedule:", &presetCombo);
+    form.addRow("Doctor:", new QLabel(QString("%1 (%2)").arg(QString::fromStdString(d->Doc_name), formatDoctorId(d->Doc_id))));
+    form.addRow("Work Shift:", &shiftCombo);
 
     QHBoxLayout btnLayout;
     QPushButton cancelBtn("Cancel");
     QPushButton saveBtn("Save Schedule");
-    saveBtn.setStyleSheet("background-color: #7C3AED; color: white; font-weight: bold; padding: 8px 18px; border-radius: 6px;");
-    cancelBtn.setStyleSheet("color: #000000; background-color: #F1F5F9; border: 1px solid #CBD5E1; font-weight: bold; padding: 8px 16px; border-radius: 6px;");
+    saveBtn.setStyleSheet(UiHelpers::buttonStyle("#7C3AED", "#6D28D9", "#5B21B6", 6, "6px 16px"));
+    cancelBtn.setStyleSheet("padding: 6px 16px;");
     btnLayout.addStretch();
     btnLayout.addWidget(&cancelBtn);
     btnLayout.addWidget(&saveBtn);
@@ -1228,106 +1319,50 @@ void DoctorPage::manageSchedule()
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
     connect(&saveBtn, &QPushButton::clicked, [&]() {
-        QString newShift = presetCombo.currentText().trimmed();
+        const QString newShift = shiftCombo.currentText().trimmed();
         if (newShift.isEmpty())
         {
-            QMessageBox::warning(&dialog, "Input Error", "Shift schedule cannot be empty.");
+            QMessageBox::warning(&dialog, "Validation Error", "Schedule cannot be empty.");
             return;
         }
-        for (int id : ids)
-        {
-            Doctor *d = doctorManager->findById(id);
-            if (d)
-                d->shift = newShift.toStdString();
-        }
-        persistDoctors();
+        d->shift = newShift.toStdString();
         dialog.accept();
-        refreshAll();
+        refreshDoctors();
         emit dataChanged();
+        QMessageBox::information(this, "Schedule Updated", "Doctor shift schedule updated.");
     });
 
     dialog.exec();
 }
 
-void DoctorPage::updateStatus()
+void DoctorPage::removeSelectedDoctor()
 {
-    QList<int> ids = getCheckedDoctorIds();
-    if (ids.isEmpty())
-    {
-        QMessageBox::information(this, "Select Doctor", "Please check at least one doctor to update status.");
+    if (!doctorManager || selectedDoctorId <= 0)
         return;
-    }
 
-    QDialog dialog(this);
-    dialog.setWindowTitle("Update Doctor Status");
-    dialog.setMinimumWidth(380);
-    dialog.setStyleSheet(doctorDialogStyle());
+    Doctor *d = doctorManager->findById(selectedDoctorId);
+    const QString docName = d ? QString::fromStdString(d->Doc_name) : formatDoctorId(selectedDoctorId);
 
-    QFormLayout form(&dialog);
-    form.setContentsMargins(20, 20, 20, 20);
-    form.setSpacing(12);
-
-    QComboBox statusCombo;
-    statusCombo.addItems({"Available", "On Duty", "Off Duty"});
-
-    form.addRow("Selected Doctors:", new QLabel(QString::number(ids.size()) + " doctor(s)"));
-    form.addRow("New Status:", &statusCombo);
-
-    QHBoxLayout btnLayout;
-    QPushButton cancelBtn("Cancel");
-    QPushButton saveBtn("Apply Status");
-    saveBtn.setStyleSheet("background-color: #0D9488; color: white; font-weight: bold; padding: 8px 18px; border-radius: 6px;");
-    cancelBtn.setStyleSheet("color: #000000; background-color: #F1F5F9; border: 1px solid #CBD5E1; font-weight: bold; padding: 8px 16px; border-radius: 6px;");
-    btnLayout.addStretch();
-    btnLayout.addWidget(&cancelBtn);
-    btnLayout.addWidget(&saveBtn);
-    form.addRow(&btnLayout);
-
-    connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-    connect(&saveBtn, &QPushButton::clicked, [&]() {
-        QString st = statusCombo.currentText();
-        for (int id : ids)
-        {
-            Doctor *d = doctorManager->findById(id);
-            if (d)
-            {
-                d->status = st.toStdString();
-                d->isAvailable = (st == "Available");
-            }
-        }
-        persistDoctors();
-        dialog.accept();
-        refreshAll();
-        emit dataChanged();
-    });
-
-    dialog.exec();
-}
-
-void DoctorPage::removeSelectedDoctors()
-{
-    QList<int> ids = getCheckedDoctorIds();
-    if (ids.isEmpty())
-    {
-        QMessageBox::information(this, "Select Doctor", "Please check at least one doctor to remove.");
-        return;
-    }
-
-    auto reply = QMessageBox::question(
+    const auto reply = QMessageBox::question(
         this,
         "Confirm Removal",
-        QString("Are you sure you want to remove %1 selected doctor(s)?").arg(ids.size()),
+        QString("Are you sure you want to remove %1 (%2)?")
+            .arg(docName, formatDoctorId(selectedDoctorId)),
         QMessageBox::Yes | QMessageBox::No
     );
 
     if (reply == QMessageBox::Yes)
     {
-        for (int id : ids)
+        if (doctorManager->removeDoctor(selectedDoctorId))
         {
-            doctorManager->removeDoctor(id);
+            selectedDoctorId = -1;
+            refreshDoctors();
+            emit dataChanged();
+            QMessageBox::information(this, "Removed", "Doctor removed successfully.");
         }
-        persistDoctors();
-        refreshAll();
-        emit dataChanged();
+        else
+        {
+            QMessageBox::warning(this, "Error", "Failed to remove selected doctor.");
+        }
     }
 }

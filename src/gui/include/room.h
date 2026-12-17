@@ -55,7 +55,6 @@ private:
     void refreshRoomSelector();
     void updateSummaryCards();
 
-    void addRoom();
     void assignPatient();
     void releaseRoom();
 };

@@ -6,8 +6,6 @@
 
 namespace Utils
 {
-    void clearInputBuffer();
-
     std::string getCurrentDateTime();
 
     bool isValidPhone(const std::string &phone);

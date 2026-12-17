@@ -51,4 +51,4 @@ public:
     void seedDefaultDoctors();
 };
 
-#endif 
+#endif // DOCTORMANAGER_H

@@ -5,18 +5,18 @@
 #include <cctype>
 #include <ctime>
 #include <climits>
-using namespace std;
+
 namespace Utils
 {
 
-    string getCurrentDateTime()
+    std::string getCurrentDateTime()
     {
-        time_t now = time(nullptr);
-        tm *localTime = localtime(&now);
+        std::time_t now = std::time(nullptr);
+        std::tm *localTime = std::localtime(&now);
 
         char buffer[30];
 
-        strftime(
+        std::strftime(
             buffer,
             sizeof(buffer),
             "%Y-%m-%d %H:%M:%S",
@@ -25,34 +25,42 @@ namespace Utils
         return buffer;
     }
 
-    bool isValidPhone(const string &phone)
+    bool isValidPhone(const std::string &phone)
     {
         if (phone.empty())
             return false;
 
+        bool hasDigit = false;
         for (char c : phone)
         {
-            if (!isdigit(static_cast<unsigned char>(c)) && c != '+')
+            const unsigned char uc = static_cast<unsigned char>(c);
+            if (std::isdigit(uc))
+            {
+                hasDigit = true;
+            }
+            else if (c != '+' && c != '-' && c != ' ')
+            {
                 return false;
+            }
         }
 
-        return true;
+        return hasDigit;
     }
 
-    string toLowerCase(string text)
+    std::string toLowerCase(std::string text)
     {
-        transform(
+        std::transform(
             text.begin(),
             text.end(),
             text.begin(),
             [](unsigned char c)
             {
-                return tolower(c);
+                return std::tolower(c);
             });
 
         return text;
     }
-    bool isValidNonNegativeInteger(const string &value)
+    bool isValidNonNegativeInteger(const std::string &value)
     {
         if (value.empty())
             return false;
@@ -66,6 +74,7 @@ namespace Utils
 
             int digit = c - '0';
 
+            // Prevent integer overflow
             if (number > (INT_MAX - digit) / 10)
                 return false;
 

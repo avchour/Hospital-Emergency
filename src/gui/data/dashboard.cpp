@@ -452,7 +452,7 @@ void Dashboard::setupUI()
     // Emergency Cases & Revenue Table
     revenueTable = new QTableWidget();
     revenueTable->setColumnCount(3);
-    revenueTable->setHorizontalHeaderLabels({"ID", "Patient Name", "Price"});
+    revenueTable->setHorizontalHeaderLabels({"Case ID", "Patient Name", "Price"});
     revenueTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     revenueTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     revenueTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -504,7 +504,7 @@ void Dashboard::setupUI()
         QTableWidget *reportTable = new QTableWidget();
         reportTable->setColumnCount(8);
         reportTable->setHorizontalHeaderLabels({
-            "No.", "ID", "Name", "Service", "Method", "Date", "Amount", "Status"
+            "Payment ID", "Patient ID", "Patient Name", "Service", "Method", "Date", "Amount", "Status"
         });
         UiHelpers::configureSmoothTable(reportTable, true);
         reportTable->setStyleSheet(UiHelpers::tableStyle(8, true));
@@ -613,7 +613,7 @@ void Dashboard::setupUI()
 
     queueTable = new QTableWidget();
     queueTable->setColumnCount(5);
-    queueTable->setHorizontalHeaderLabels({"Priority", "ID", "Name", "Age", "Symptoms"});
+    queueTable->setHorizontalHeaderLabels({"Priority", "Patient ID", "Name", "Age", "Symptoms"});
     queueTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     queueTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     queueTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -638,7 +638,7 @@ void Dashboard::setupUI()
 
     // Completed emergency cases, shared with the Treatment Management history.
     QVBoxLayout *historyLayout = nullptr;
-    QFrame *historyPanel = createPanel("Treatment History", historyLayout);
+    QFrame *historyPanel = createPanel("Emergency Treatment History", historyLayout);
 
     treatmentHistoryTable = new QTableWidget();
     treatmentHistoryTable->setColumnCount(5);

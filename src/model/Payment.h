@@ -17,8 +17,7 @@ public:
     std::string patientName;
 
     // Constructors
-    Payment()
-    {
+    Payment() {
         pay_id = 0;
         patientId = 0;
         doctorId = 0;
@@ -33,8 +32,7 @@ public:
     Payment(int pay_id, int patientId, int doctorId, double amount,
             const std::string &method, const std::string &service,
             const std::string &date, bool isPaid,
-            const std::string &patientName = "Unknown")
-    {
+            const std::string &patientName = "Unknown") {
         this->pay_id = pay_id;
         this->patientId = patientId;
         this->doctorId = doctorId;
@@ -48,8 +46,7 @@ public:
 
     // Overload for 7 arguments (backward compatible with original constructor)
     Payment(int pay_id, int patientId, int doctorId, double amount,
-            const std::string &method, const std::string &date, bool isPaid)
-    {
+            const std::string &method, const std::string &date, bool isPaid) {
         this->pay_id = pay_id;
         this->patientId = patientId;
         this->doctorId = doctorId;

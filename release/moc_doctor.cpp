@@ -41,13 +41,13 @@ template <> constexpr inline auto DoctorPage::qt_create_metaobjectdata<qt_meta_t
         "DoctorPage",
         "dataChanged",
         "",
-        "refreshAll"
+        "refreshDoctors"
     };
 
     QtMocHelpers::UintData qt_methods {
         // Signal 'dataChanged'
         QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
-        // Slot 'refreshAll'
+        // Slot 'refreshDoctors'
         QtMocHelpers::SlotData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
@@ -73,7 +73,7 @@ void DoctorPage::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, 
     if (_c == QMetaObject::InvokeMetaMethod) {
         switch (_id) {
         case 0: _t->dataChanged(); break;
-        case 1: _t->refreshAll(); break;
+        case 1: _t->refreshDoctors(); break;
         default: ;
         }
     }

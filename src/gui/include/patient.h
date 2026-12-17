@@ -20,6 +20,7 @@ public:
     explicit PatientPage(PatientManager *manager, QWidget *parent = nullptr);
 
 signals:
+    void patientRemoved(int patientId);
     void dataChanged();
 
 public slots:
@@ -45,8 +46,9 @@ private:
     void addPatient();
     void editPatient();
     void removeSelectedPatient();
-    void searchPatient();
     void onPatientCheckboxToggled(int patientId, bool checked, QCheckBox *senderCheckBox);
+    void selectPatientFromRow(int row, int column);
+    void setSelectedPatient(int patientId);
     void updateActionButtons();
     void highlightRow(int row, bool selected);
     void adjustTableColumns();

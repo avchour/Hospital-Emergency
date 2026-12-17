@@ -32,20 +32,20 @@ cmake --build build --config Release
 
 - Patient and emergency tables support row-click and checkbox selection.
 - Action buttons enable/disable based on the current selection.
-- Removing a patient also removes their active triage record, normal-queue entry, and room assignment.
+- Removing a patient also removes their active triage record and room assignment.
 - Emergency treatment assigns an available room before removing the patient from the emergency queue. If no room is available, the patient remains queued.
 - Emergency triage keeps all five priority levels.
 - The dashboard shows registered patients, available doctors, available rooms, and emergency cases processed.
 - The dashboard displays recent emergency treatment history from the same in-memory history used by Treatment Management.
-- Treatment Management displays emergency patients in triage-priority order, followed by outpatient patients in FIFO order.
+- Treatment Management displays emergency patients in triage-priority order.
 - “Call Next Patient” processes the highest-priority emergency patient first, assigns an available room and doctor when possible, removes the patient from the Emergency Queue, and records the case in Clinical Treatment History. If no room is available, the patient remains in the emergency queue.
 - Room deletion correctly updates the linked list, including when deleting the first room.
-- Duplicate emergency triage records and duplicate normal-queue entries are rejected.
+- Duplicate emergency triage records are rejected.
 
 ## Current limitations
 
 - Patient data and treatment history are stored in memory and are lost when the application closes.
-- MySQL persistence and payment workflows are not integrated into the current GUI workflow.
+- Payment history (`payments_history.txt`) and doctor schedules persist to disk; patient and treatment logs remain in-memory.
 - The Qt GUI must be compiled and tested on a machine with the specified Qt/MinGW kit.
 
 ## Doctor status model

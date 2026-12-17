@@ -1,104 +1,99 @@
 #ifndef DOCTOR_PAGE_H
 #define DOCTOR_PAGE_H
 
-#include <QWidget>
 #include <QString>
-#include <QList>
+#include <QWidget>
 
-class QTableWidget;
-class QLineEdit;
-class QComboBox;
-class QPushButton;
-class QLabel;
 class QCheckBox;
-class QTimer;
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QPushButton;
 class QResizeEvent;
-class QHBoxLayout;
+class QTableWidget;
+class QTimer;
 class DoctorManager;
-class Doctor;
+class PatientManager;
 
 class DoctorPage : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit DoctorPage(DoctorManager *manager, const QString &storageFilePath = QString(), QWidget *parent = nullptr);
+    explicit DoctorPage(
+        DoctorManager *dMgr,
+        PatientManager *pMgr = nullptr,
+        QWidget *parent = nullptr
+    );
 
 signals:
     void dataChanged();
 
 public slots:
-    void refreshAll();
+    void refreshDoctors();
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
 
 private:
     DoctorManager *doctorManager;
-    QString storagePath;
+    PatientManager *patientManager;
 
     // Header clock
-    QLabel *clockLabel;
+    QLabel *dateTimeLabel;
     QTimer *clockTimer;
 
-    // KPI Summary labels
-    QLabel *totalDoctorsVal;
-    QLabel *availableVal;
-    QLabel *onDutyVal;
-    QLabel *specializationsVal;
+    // Summary card counters
+    QLabel *totalDoctorsValue;
+    QLabel *availableValue;
+    QLabel *onDutyValue;
+    QLabel *specializationsValue;
 
-    // Left filter card
-    QComboBox *specFilterCombo;
-    QComboBox *statusFilterCombo;
-    QPushButton *filterSearchBtn;
-    QPushButton *filterResetBtn;
-
-    // Right doctors list card
+    // Filter panel
+    QComboBox *specializationFilter;
+    QComboBox *statusFilter;
     QLineEdit *searchInput;
+
+    // Doctors table
     QTableWidget *doctorTable;
-    QCheckBox *selectAllCheckbox;
-    bool isUpdatingChecks;
 
-    // Bottom quick actions
-    QPushButton *addDoctorBtn;
-    QPushButton *manageScheduleBtn;
-    QPushButton *updateStatusBtn;
-    QPushButton *removeSelectedBtn;
+    // Quick action bar
+    QPushButton *addButton;
+    QPushButton *scheduleButton;
+    QPushButton *removeButton;
+    QLabel *selectionHintLabel;
 
-    // Setup helpers
+    // Selection state
+    int selectedDoctorId;
+    bool isUpdatingSelection;
+
     void setupUI();
-    void setupHeader(class QVBoxLayout *mainLayout);
-    void setupKpiCards(class QVBoxLayout *mainLayout);
-    void setupFilterCard(QHBoxLayout *middleLayout);
-    void setupDoctorsListCard(QHBoxLayout *middleLayout);
-    void setupQuickActions(class QVBoxLayout *mainLayout);
+    void setupHeader(class QVBoxLayout *rootLayout);
+    void setupSummaryCards(class QVBoxLayout *rootLayout);
+    void setupFilterPanel(class QHBoxLayout *contentLayout);
+    void setupTablePanel(class QHBoxLayout *contentLayout);
+    void setupQuickActions(class QVBoxLayout *rootLayout);
 
-    // Data & UI refresh
-    void updateClock();
-    void updateKpiCards();
-    void refreshSpecializationFilter();
-    void refreshTable();
+    void updateDateTime();
+    void updateSummaryCards();
+    void populateSpecializationFilter();
+    void displayDoctors();
     void resetFilters();
-    void persistDoctors();
 
-    // Selection helpers
-    QList<int> getCheckedDoctorIds() const;
-    void onSelectAllToggled(bool checked);
-    void onRowCheckboxToggled();
-    void positionSelectAllCheckbox();
+    void addDoctor();
+    void viewDoctorDetails(int doctorId);
+    void editDoctor(int doctorId);
+    void manageSchedule();
+    void removeSelectedDoctor();
+
+    void onDoctorCheckboxToggled(int doctorId, bool checked, QCheckBox *senderCheckBox);
+    void selectDoctorFromRow(int row, int column);
+    void setSelectedDoctor(int doctorId);
+    void updateActionButtons();
+    void highlightRow(int row, bool selected);
     void adjustTableColumns();
 
-    // Actions
-    void addDoctor();
-    void viewDoctorDetails(int docId);
-    void editDoctor(int docId);
-    void manageSchedule();
-    void updateStatus();
-    void removeSelectedDoctors();
-
-    // Formatting helpers
-    static QString formatDoctorId(int docId);
-    static QString effectiveStatus(const Doctor *d);
+    static QString formatDoctorId(int id);
 };
 
-#endif
+#endif // DOCTOR_PAGE_H

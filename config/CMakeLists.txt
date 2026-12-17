@@ -4,89 +4,57 @@ project(HospitalEmergency LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Sql)
 
-# Project headers
-set(PROJECT_HEADERS
-    src/include/PatientManager.h
-    src/include/PriorityQueue.h
-    src/include/Queue.h
-    src/include/RoomManager.h
-    src/include/DoctorManager.h
-    src/include/utils.h
-    src/model/Patient.h
-    src/model/Doctor.h
-    src/model/room.h
-    src/model/triage.h
-    src/gui/include/mainwindow.h
-    src/gui/include/dashboard.h
-    src/gui/include/patient.h
-    src/gui/include/triage.h
-    src/gui/include/emergency.h
-    src/gui/include/doctor.h
-    src/gui/include/treatment.h
-    src/gui/include/room.h
-)
+set(PROJECT_ROOT "${CMAKE_CURRENT_LIST_DIR}/..")
 
-# Project include directories
-include_directories(
-    src/include
-    src/model
-    src/gui/include
-)
-
-# Target: Standalone Emergency Queue GUI
-add_executable(emergency_test
-    src/emergency_main.cpp
-    src/gui/data/emergency.cpp
-    src/gui/include/emergency.h
-    src/data/PatientManager.cpp
-    src/data/PriorityQueue.cpp
-    src/data/utils.cpp
-    resources/resources.qrc
-)
-
-target_include_directories(emergency_test PRIVATE
-    src/include
-    src/model
-    src/gui/include
-)
-
-target_link_libraries(emergency_test PRIVATE
-    Qt6::Widgets
-)
-
-# Target: Full Hospital Management System
 add_executable(HospitalSystem
-    src/main.cpp
-    src/data/PatientManager.cpp
-    src/data/PriorityQueue.cpp
-    src/data/utils.cpp
-    src/gui/data/mainwindow.cpp
-    src/gui/data/patient.cpp
-    src/gui/data/dashboard.cpp
-    src/gui/data/triage.cpp
-    src/gui/data/emergency.cpp
-    src/gui/data/treatment.cpp
-    src/gui/data/doctor.cpp
-    src/data/DoctorManager.cpp
-    src/data/RoomManager.cpp
-    src/gui/data/room.cpp
-    ${PROJECT_HEADERS}
-    resources/resources.qrc
+    "${PROJECT_ROOT}/src/main.cpp"
+    "${PROJECT_ROOT}/src/data/DatabaseManager.cpp"
+    "${PROJECT_ROOT}/src/data/DoctorManager.cpp"
+    "${PROJECT_ROOT}/src/data/PatientManager.cpp"
+    "${PROJECT_ROOT}/src/data/PaymentManager.cpp"
+    "${PROJECT_ROOT}/src/data/PriorityQueue.cpp"
+    "${PROJECT_ROOT}/src/data/RoomManager.cpp"
+    "${PROJECT_ROOT}/src/data/utils.cpp"
+    "${PROJECT_ROOT}/src/gui/data/mainwindow.cpp"
+    "${PROJECT_ROOT}/src/gui/data/patient.cpp"
+    "${PROJECT_ROOT}/src/gui/data/dashboard.cpp"
+    "${PROJECT_ROOT}/src/gui/data/emergency.cpp"
+    "${PROJECT_ROOT}/src/gui/data/doctor.cpp"
+    "${PROJECT_ROOT}/src/gui/data/treatment.cpp"
+    "${PROJECT_ROOT}/src/gui/data/room.cpp"
+    "${PROJECT_ROOT}/src/include/DatabaseManager.h"
+    "${PROJECT_ROOT}/src/include/DoctorManager.h"
+    "${PROJECT_ROOT}/src/include/PatientManager.h"
+    "${PROJECT_ROOT}/src/include/PaymentManager.h"
+    "${PROJECT_ROOT}/src/include/PriorityQueue.h"
+    "${PROJECT_ROOT}/src/include/RoomManager.h"
+    "${PROJECT_ROOT}/src/include/utils.h"
+    "${PROJECT_ROOT}/src/model/Doctor.h"
+    "${PROJECT_ROOT}/src/model/Patient.h"
+    "${PROJECT_ROOT}/src/model/Payment.h"
+    "${PROJECT_ROOT}/src/model/room.h"
+    "${PROJECT_ROOT}/src/model/triage.h"
+    "${PROJECT_ROOT}/src/gui/include/mainwindow.h"
+    "${PROJECT_ROOT}/src/gui/include/dashboard.h"
+    "${PROJECT_ROOT}/src/gui/include/patient.h"
+    "${PROJECT_ROOT}/src/gui/include/emergency.h"
+    "${PROJECT_ROOT}/src/gui/include/doctor.h"
+    "${PROJECT_ROOT}/src/gui/include/treatment.h"
+    "${PROJECT_ROOT}/src/gui/include/room.h"
+    "${PROJECT_ROOT}/src/gui/include/UiHelpers.h"
+    "${PROJECT_ROOT}/resources/resources.qrc"
 )
 
 target_include_directories(HospitalSystem PRIVATE
-    src/include
-    src/model
-    src/gui/include
+    "${PROJECT_ROOT}/src/include"
+    "${PROJECT_ROOT}/src/model"
+    "${PROJECT_ROOT}/src/gui/include"
 )
 
-target_link_libraries(HospitalSystem PRIVATE
-    Qt6::Widgets
-)
+target_link_libraries(HospitalSystem PRIVATE Qt6::Widgets Qt6::Sql)

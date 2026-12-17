@@ -1,36 +1,41 @@
 #include "../include/emergency.h"
+#include "../include/UiHelpers.h"
+#include "../../include/DoctorManager.h"
 #include "../../include/PatientManager.h"
 #include "../../include/PriorityQueue.h"
 #include "../../include/RoomManager.h"
+#include "../../include/PaymentManager.h"
+#include "../../model/Doctor.h"
 #include "../../model/room.h"
 
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QFormLayout>
-#include <QGridLayout>
-#include <QFrame>
-#include <QLabel>
-#include <QPushButton>
+#include <QAbstractItemView>
 #include <QButtonGroup>
-#include <QTableWidget>
-#include <QTableWidgetItem>
-#include <QLineEdit>
-#include <QTextEdit>
+#include <QCheckBox>
+#include <QColor>
 #include <QComboBox>
 #include <QCompleter>
+#include <QDate>
+#include <QDialog>
+#include <QDoubleSpinBox>
+#include <QFont>
+#include <QFormLayout>
+#include <QFrame>
+#include <QGridLayout>
+#include <QHBoxLayout>
 #include <QHeaderView>
+#include <QLabel>
+#include <QLineEdit>
+#include <QMessageBox>
+#include <QPoint>
+#include <QPushButton>
+#include <QResizeEvent>
 #include <QScrollArea>
 #include <QScrollBar>
-#include <QResizeEvent>
-#include <QDialog>
 #include <QSpinBox>
-#include <QDoubleSpinBox>
-#include <QMessageBox>
-#include <QCheckBox>
-#include <QRadioButton>
-#include <QAbstractItemView>
-#include <QFont>
-#include <QColor>
+#include <QTableWidget>
+#include <QTableWidgetItem>
+#include <QTextEdit>
+#include <QVBoxLayout>
 #include <array>
 
 EmergencyQueue::EmergencyQueue(PatientManager *mgr, PriorityQueue *pq, QWidget *parent)
@@ -38,6 +43,8 @@ EmergencyQueue::EmergencyQueue(PatientManager *mgr, PriorityQueue *pq, QWidget *
       patientManager(mgr),
       priorityQueue(pq),
       roomManager(nullptr),
+      doctorManager(nullptr),
+      paymentManager(nullptr),
       ownsBackend(false),
       mainLayout(nullptr),
       totalHeaderLabel(nullptr),
@@ -99,6 +106,18 @@ void EmergencyQueue::setBackend(PatientManager *mgr, PriorityQueue *pq)
 void EmergencyQueue::setRoomManager(RoomManager *rm)
 {
     roomManager = rm;
+    refreshQueue();
+}
+
+void EmergencyQueue::setDoctorManager(DoctorManager *dm)
+{
+    doctorManager = dm;
+    refreshQueue();
+}
+
+void EmergencyQueue::setPaymentManager(PaymentManager *pm)
+{
+    paymentManager = pm;
 }
 
 void EmergencyQueue::refreshQueue()
@@ -150,8 +169,7 @@ void EmergencyQueue::setupHeader()
         "background-color: #151D2B;"
         "border-radius: 12px;"
         "border: 1px solid #243247;"
-        "}"
-    );
+        "}");
 
     QHBoxLayout *headerLayout = new QHBoxLayout(headerCard);
     headerLayout->setContentsMargins(24, 18, 24, 18);
@@ -166,8 +184,7 @@ void EmergencyQueue::setupHeader()
         "font-size: 22px;"
         "font-weight: bold;"
         "border-radius: 10px;"
-        "border: none;"
-    );
+        "border: none;");
 
     QVBoxLayout *titleBlock = new QVBoxLayout();
     titleBlock->setSpacing(4);
@@ -179,8 +196,7 @@ void EmergencyQueue::setupHeader()
         "font-weight: bold;"
         "color: #FFFFFF;"
         "border: none;"
-        "background: transparent;"
-    );
+        "background: transparent;");
 
     QLabel *subtitle = new QLabel("Unified triage assessment, priority filtering, and emergency queue control");
     subtitle->setStyleSheet(
@@ -188,8 +204,7 @@ void EmergencyQueue::setupHeader()
         "font-size: 13px;"
         "color: #CBD5E1;"
         "border: none;"
-        "background: transparent;"
-    );
+        "background: transparent;");
 
     titleBlock->addWidget(title);
     titleBlock->addWidget(subtitle);
@@ -203,8 +218,7 @@ void EmergencyQueue::setupHeader()
         "font-weight: bold;"
         "padding: 8px 16px;"
         "border-radius: 8px;"
-        "border: 1px solid #334155;"
-    );
+        "border: 1px solid #334155;");
 
     headerLayout->addWidget(iconBadge);
     headerLayout->addLayout(titleBlock);
@@ -230,9 +244,8 @@ void EmergencyQueue::setupPriorityCards()
                 "border: 1px solid #E2E8F0;"
                 "border-top: 4px solid %1;"
                 "border-radius: 10px;"
-                "}"
-            ).arg(accentColor)
-        );
+                "}")
+                .arg(accentColor));
 
         QHBoxLayout *outer = new QHBoxLayout(card);
         outer->setContentsMargins(14, 12, 14, 12);
@@ -249,9 +262,8 @@ void EmergencyQueue::setupPriorityCards()
                 "font-weight: bold;"
                 "color: %1;"
                 "border: none;"
-                "background: transparent;"
-            ).arg(accentColor)
-        );
+                "background: transparent;")
+                .arg(accentColor));
 
         countRef = new QLabel("0");
         countRef->setStyleSheet(
@@ -260,8 +272,7 @@ void EmergencyQueue::setupPriorityCards()
             "font-weight: bold;"
             "color: #0F172A;"
             "border: none;"
-            "background: transparent;"
-        );
+            "background: transparent;");
 
         QLabel *desc = new QLabel("Patients in queue");
         desc->setStyleSheet(
@@ -269,8 +280,7 @@ void EmergencyQueue::setupPriorityCards()
             "font-size: 11px;"
             "color: #64748B;"
             "border: none;"
-            "background: transparent;"
-        );
+            "background: transparent;");
 
         textCol->addWidget(name);
         textCol->addWidget(countRef);
@@ -286,9 +296,8 @@ void EmergencyQueue::setupPriorityCards()
                 "font-size: 18px;"
                 "font-weight: bold;"
                 "border-radius: 8px;"
-                "border: none;"
-            ).arg(bgTint, accentColor)
-        );
+                "border: none;")
+                .arg(bgTint, accentColor));
 
         outer->addLayout(textCol);
         outer->addStretch();
@@ -297,11 +306,11 @@ void EmergencyQueue::setupPriorityCards()
         return card;
     };
 
-    cardLayout->addWidget(createCard("RESUSCITATION", "🚨", "#DC2626", "#FEE2E2", resuscitationCount));
-    cardLayout->addWidget(createCard("EMERGENT", "⚠", "#EA580C", "#FFEDD5", emergentCount));
-    cardLayout->addWidget(createCard("URGENT", "⏱", "#D97706", "#FEF3C7", urgentCount));
-    cardLayout->addWidget(createCard("LESS URGENT", "✚", "#16A34A", "#DCFCE7", lessUrgentCount));
-    cardLayout->addWidget(createCard("NON-URGENT", "ℹ", "#2563EB", "#DBEAFE", nonUrgentCount));
+    cardLayout->addWidget(createCard("RESUSCITATION", "!", "#B91C1C", "#FEE2E2", resuscitationCount));
+    cardLayout->addWidget(createCard("EMERGENT", "!", "#9A3412", "#FFEDD5", emergentCount));
+    cardLayout->addWidget(createCard("URGENT", "!", "#92400E", "#FEF3C7", urgentCount));
+    cardLayout->addWidget(createCard("LESS URGENT", "+", "#166534", "#DCFCE7", lessUrgentCount));
+    cardLayout->addWidget(createCard("NON-URGENT", "i", "#1D4ED8", "#DBEAFE", nonUrgentCount));
 
     mainLayout->addLayout(cardLayout);
 }
@@ -315,8 +324,7 @@ void EmergencyQueue::setupFilterPanel(QHBoxLayout *contentLayout)
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
         "border-radius: 12px;"
-        "}"
-    );
+        "}");
 
     QVBoxLayout *panelLayout = new QVBoxLayout(filterPanel);
     panelLayout->setContentsMargins(16, 16, 16, 16);
@@ -329,8 +337,7 @@ void EmergencyQueue::setupFilterPanel(QHBoxLayout *contentLayout)
         "font-weight: bold;"
         "color: #151D2B;"
         "border: none;"
-        "background: transparent;"
-    );
+        "background: transparent;");
 
     totalFilterLabel = new QLabel("Total Emergency: 0");
     totalFilterLabel->setStyleSheet(
@@ -341,8 +348,7 @@ void EmergencyQueue::setupFilterPanel(QHBoxLayout *contentLayout)
         "background-color: #F1F5F9;"
         "padding: 6px 10px;"
         "border-radius: 6px;"
-        "border: none;"
-    );
+        "border: none;");
 
     panelLayout->addWidget(filterTitle);
     panelLayout->addWidget(totalFilterLabel);
@@ -355,18 +361,18 @@ void EmergencyQueue::setupFilterPanel(QHBoxLayout *contentLayout)
     filterGroup = new QButtonGroup(this);
     filterGroup->setExclusive(true);
 
-    struct FilterSpec {
+    struct FilterSpec
+    {
         QString label;
         QString accent;
     };
     const FilterSpec specs[6] = {
         {"All Patients", "#151D2B"},
-        {"Resuscitation", "#DC2626"},
-        {"Emergent", "#EA580C"},
-        {"Urgent", "#D97706"},
-        {"Less Urgent", "#16A34A"},
-        {"Non-Urgent", "#2563EB"}
-    };
+        {"Resuscitation", "#B91C1C"},
+        {"Emergent", "#9A3412"},
+        {"Urgent", "#92400E"},
+        {"Less Urgent", "#166534"},
+        {"Non-Urgent", "#1D4ED8"}};
 
     for (int i = 0; i < 6; ++i)
     {
@@ -398,18 +404,17 @@ void EmergencyQueue::setupFilterPanel(QHBoxLayout *contentLayout)
                 "font-weight: bold;"
                 "border: 1px solid #151D2B;"
                 "border-left: 4px solid %1;"
-                "}"
-            ).arg(specs[i].accent)
-        );
+                "}")
+                .arg(specs[i].accent));
 
         filterGroup->addButton(btn, i);
         filterButtons[i] = btn;
         panelLayout->addWidget(btn);
 
-        connect(btn, &QPushButton::clicked, this, [this, i]() {
+        connect(btn, &QPushButton::clicked, this, [this, i]()
+                {
             selectedPriorityFilter = i;
-            displayPatients();
-        });
+            displayPatients(); });
     }
 
     filterButtons[0]->setChecked(true);
@@ -426,8 +431,7 @@ void EmergencyQueue::setupPatientTablePanel(QHBoxLayout *contentLayout)
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
         "border-radius: 12px;"
-        "}"
-    );
+        "}");
 
     QVBoxLayout *cardLayout = new QVBoxLayout(tableCard);
     cardLayout->setContentsMargins(16, 16, 16, 16);
@@ -444,8 +448,7 @@ void EmergencyQueue::setupPatientTablePanel(QHBoxLayout *contentLayout)
         "font-weight: bold;"
         "color: #151D2B;"
         "border: none;"
-        "background: transparent;"
-    );
+        "background: transparent;");
 
     searchInput = new QLineEdit();
     searchInput->setPlaceholderText("Search by Patient ID or Name...");
@@ -460,8 +463,7 @@ void EmergencyQueue::setupPatientTablePanel(QHBoxLayout *contentLayout)
         "padding: 0 12px;"
         "color: #0F172A;"
         "}"
-        "QLineEdit:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }"
-    );
+        "QLineEdit:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }");
     connect(searchInput, &QLineEdit::textChanged, this, &EmergencyQueue::displayPatients);
 
     topBar->addWidget(queueTitle);
@@ -473,45 +475,13 @@ void EmergencyQueue::setupPatientTablePanel(QHBoxLayout *contentLayout)
     // Patient Table with exact 6 columns
     patientTable = new QTableWidget();
     patientTable->setColumnCount(6);
-    patientTable->setHorizontalHeaderLabels({
-        "Select", "Patient ID", "Patient Name", "Age", "Status", "Detail"
-    });
+    patientTable->setHorizontalHeaderLabels({"Select", "Patient ID", "Patient Name", "Age", "Status", "Detail"});
 
-    patientTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
-    patientTable->setColumnWidth(0, 65);
     patientTable->horizontalHeader()->setMinimumSectionSize(60);
-    patientTable->setSelectionMode(QAbstractItemView::NoSelection);
-    patientTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    patientTable->verticalHeader()->setVisible(false);
+    UiHelpers::configureSmoothTable(patientTable, false);
+    connect(patientTable, &QTableWidget::cellClicked, this, &EmergencyQueue::selectPatientFromRow);
     patientTable->verticalHeader()->setDefaultSectionSize(46);
-
-    patientTable->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    patientTable->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    patientTable->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-    patientTable->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-    if (patientTable->verticalScrollBar())
-        patientTable->verticalScrollBar()->setSingleStep(20);
-    if (patientTable->horizontalScrollBar())
-        patientTable->horizontalScrollBar()->setSingleStep(20);
-
-    patientTable->setStyleSheet(
-        "QTableWidget {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #FFFFFF;"
-        "border: 1px solid #E2E8F0;"
-        "border-radius: 8px;"
-        "gridline-color: #F1F5F9;"
-        "}"
-        "QHeaderView::section {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #F8FAFC;"
-        "color: #475569;"
-        "font-weight: bold;"
-        "padding: 10px 8px;"
-        "border: none;"
-        "border-bottom: 1px solid #E2E8F0;"
-        "}"
-    );
+    patientTable->setStyleSheet(UiHelpers::tableStyle(8, true));
 
     cardLayout->addWidget(patientTable, 1);
     contentLayout->addWidget(tableCard, 1);
@@ -525,8 +495,7 @@ void EmergencyQueue::setupQuickActions()
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
         "border-radius: 12px;"
-        "}"
-    );
+        "}");
 
     QHBoxLayout *barLayout = new QHBoxLayout(actionBar);
     barLayout->setContentsMargins(16, 12, 16, 12);
@@ -539,81 +508,33 @@ void EmergencyQueue::setupQuickActions()
         "font-weight: bold;"
         "color: #475569;"
         "border: none;"
-        "background: transparent;"
-    );
+        "background: transparent;");
 
     addButton = new QPushButton("+ Add Emergency Patient");
     addButton->setMinimumHeight(40);
     addButton->setCursor(Qt::PointingHandCursor);
-    addButton->setStyleSheet(
-        "QPushButton {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #16A34A;"
-        "color: white;"
-        "border: none;"
-        "border-radius: 8px;"
-        "padding: 0 18px;"
-        "font-weight: bold;"
-        "}"
-        "QPushButton:hover { background-color: #15803D; }"
-    );
+    addButton->setStyleSheet(UiHelpers::buttonStyle("#15803D", "#166534"));
     connect(addButton, &QPushButton::clicked, this, &EmergencyQueue::addPatient);
 
     treatButton = new QPushButton("Treat Patient");
     treatButton->setMinimumHeight(40);
     treatButton->setEnabled(false);
     treatButton->setCursor(Qt::PointingHandCursor);
-    treatButton->setStyleSheet(
-        "QPushButton {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #2563EB;"
-        "color: white;"
-        "border: none;"
-        "border-radius: 8px;"
-        "padding: 0 18px;"
-        "font-weight: bold;"
-        "}"
-        "QPushButton:hover { background-color: #1D4ED8; }"
-        "QPushButton:disabled { background-color: #CBD5E1; color: #64748B; }"
-    );
+    treatButton->setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8"));
     connect(treatButton, &QPushButton::clicked, this, &EmergencyQueue::treatSelectedPatient);
 
     updateStatusButton = new QPushButton("Update Status");
     updateStatusButton->setMinimumHeight(40);
     updateStatusButton->setEnabled(false);
     updateStatusButton->setCursor(Qt::PointingHandCursor);
-    updateStatusButton->setStyleSheet(
-        "QPushButton {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #D97706;"
-        "color: white;"
-        "border: none;"
-        "border-radius: 8px;"
-        "padding: 0 18px;"
-        "font-weight: bold;"
-        "}"
-        "QPushButton:hover { background-color: #B45309; }"
-        "QPushButton:disabled { background-color: #CBD5E1; color: #64748B; }"
-    );
+    updateStatusButton->setStyleSheet(UiHelpers::buttonStyle("#B45309", "#92400E"));
     connect(updateStatusButton, &QPushButton::clicked, this, &EmergencyQueue::updateSelectedStatus);
 
     removeButton = new QPushButton("Remove Patient");
     removeButton->setMinimumHeight(40);
     removeButton->setEnabled(false);
     removeButton->setCursor(Qt::PointingHandCursor);
-    removeButton->setStyleSheet(
-        "QPushButton {"
-        "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #DC2626;"
-        "color: white;"
-        "border: none;"
-        "border-radius: 8px;"
-        "padding: 0 18px;"
-        "font-weight: bold;"
-        "}"
-        "QPushButton:hover { background-color: #B91C1C; }"
-        "QPushButton:disabled { background-color: #CBD5E1; color: #64748B; }"
-    );
+    removeButton->setStyleSheet(UiHelpers::buttonStyle("#DC2626", "#B91C1C"));
     connect(removeButton, &QPushButton::clicked, this, &EmergencyQueue::removeSelectedPatient);
 
     barLayout->addWidget(actionTitle);
@@ -628,60 +549,48 @@ void EmergencyQueue::setupQuickActions()
 
 void EmergencyQueue::adjustTableColumns()
 {
-    if (!patientTable || patientTable->columnCount() < 6)
-        return;
-
     // Select, Patient ID, Patient Name, Age, Status, Detail
     const int minW[6] = {65, 95, 180, 70, 150, 95};
-    int totalMin = 0;
-    for (int i = 0; i < 6; ++i)
-        totalMin += minW[i]; // 655px
-
-    int availWidth = patientTable->viewport()->width();
-    if (availWidth <= 0)
-        availWidth = patientTable->width();
-
-    if (availWidth >= totalMin)
-    {
-        patientTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
-        patientTable->setColumnWidth(0, minW[0]);
-        patientTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::Fixed);
-        patientTable->setColumnWidth(5, minW[5]);
-
-        int remaining = availWidth - minW[0] - minW[5];
-        int sumMinFlex = totalMin - minW[0] - minW[5];
-        int allocated = 0;
-        for (int i = 1; i < 4; ++i)
-        {
-            patientTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Fixed);
-            int w = (minW[i] * remaining) / sumMinFlex;
-            patientTable->setColumnWidth(i, w);
-            allocated += w;
-        }
-        patientTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Fixed);
-        patientTable->setColumnWidth(4, remaining - allocated);
-    }
-    else
-    {
-        for (int i = 0; i < 6; ++i)
-        {
-            patientTable->horizontalHeader()->setSectionResizeMode(i, QHeaderView::Fixed);
-            patientTable->setColumnWidth(i, minW[i]);
-        }
-    }
+    UiHelpers::adjustTableColumns(patientTable, minW, 6, 1);
 }
 
 void EmergencyQueue::highlightRow(int row, bool selected)
 {
-    QColor bg = selected ? QColor("#EFF6FF") : QColor(row % 2 == 0 ? "#FFFFFF" : "#F8FAFC");
-    for (int c = 1; c <= 3; ++c)
+    UiHelpers::highlightTableRow(patientTable, row, selected, 1, 3);
+}
+
+void EmergencyQueue::setSelectedPatient(int patientId)
+{
+    if (!priorityQueue || !priorityQueue->findPatientRecord(patientId))
+        patientId = -1;
+
+    isUpdatingSelection = true;
+    selectedPatientId = patientId;
+
+    for (int row = 0; row < patientTable->rowCount(); ++row)
     {
-        QTableWidgetItem *it = patientTable->item(row, c);
-        if (it)
-        {
-            it->setBackground(bg);
-        }
+        QTableWidgetItem *idItem = patientTable->item(row, 1);
+        const bool selected = idItem && idItem->text().toInt() == selectedPatientId;
+        QWidget *container = patientTable->cellWidget(row, 0);
+        QCheckBox *checkbox = container ? container->findChild<QCheckBox *>() : nullptr;
+        if (checkbox)
+            checkbox->setChecked(selected);
+        highlightRow(row, selected);
     }
+
+    isUpdatingSelection = false;
+    updateActionButtons();
+}
+
+void EmergencyQueue::selectPatientFromRow(int row, int column)
+{
+    Q_UNUSED(column);
+    if (row < 0 || row >= patientTable->rowCount())
+        return;
+
+    QTableWidgetItem *idItem = patientTable->item(row, 1);
+    if (idItem)
+        setSelectedPatient(idItem->text().toInt());
 }
 
 void EmergencyQueue::updateActionButtons()
@@ -697,6 +606,9 @@ void EmergencyQueue::updateActionButtons()
 
 void EmergencyQueue::onPatientCheckboxToggled(int patientId, bool checked, QCheckBox *senderCheckBox)
 {
+    if (isUpdatingSelection)
+        return;
+
     isUpdatingSelection = true;
 
     if (checked)
@@ -705,7 +617,8 @@ void EmergencyQueue::onPatientCheckboxToggled(int patientId, bool checked, QChec
         for (int r = 0; r < patientTable->rowCount(); ++r)
         {
             QWidget *cellWidget = patientTable->cellWidget(r, 0);
-            if (!cellWidget) continue;
+            if (!cellWidget)
+                continue;
             QCheckBox *cb = cellWidget->findChild<QCheckBox *>();
             if (cb && cb != senderCheckBox)
             {
@@ -727,7 +640,8 @@ void EmergencyQueue::onPatientCheckboxToggled(int patientId, bool checked, QChec
         for (int r = 0; r < patientTable->rowCount(); ++r)
         {
             QWidget *cellWidget = patientTable->cellWidget(r, 0);
-            if (!cellWidget) continue;
+            if (!cellWidget)
+                continue;
             QCheckBox *cb = cellWidget->findChild<QCheckBox *>();
             if (cb == senderCheckBox)
                 highlightRow(r, false);
@@ -738,45 +652,6 @@ void EmergencyQueue::onPatientCheckboxToggled(int patientId, bool checked, QChec
     isUpdatingSelection = false;
 }
 
-QString EmergencyQueue::getPriorityName(TriagePriority priority) const
-{
-    switch (priority)
-    {
-    case RESUSCITATION: return "Resuscitation";
-    case EMERGENT:      return "Emergent";
-    case URGENT:        return "Urgent";
-    case LESS_URGENT:   return "Less Urgent";
-    case NON_URGENT:    return "Non-Urgent";
-    default:            return "Unknown";
-    }
-}
-
-QString EmergencyQueue::getPriorityColor(TriagePriority priority) const
-{
-    switch (priority)
-    {
-    case RESUSCITATION: return "#DC2626";
-    case EMERGENT:      return "#EA580C";
-    case URGENT:        return "#D97706";
-    case LESS_URGENT:   return "#16A34A";
-    case NON_URGENT:    return "#2563EB";
-    default:            return "#64748B";
-    }
-}
-
-QString EmergencyQueue::getPriorityBadgeBg(TriagePriority priority) const
-{
-    switch (priority)
-    {
-    case RESUSCITATION: return "#FEE2E2";
-    case EMERGENT:      return "#FFEDD5";
-    case URGENT:        return "#FEF3C7";
-    case LESS_URGENT:   return "#DCFCE7";
-    case NON_URGENT:    return "#DBEAFE";
-    default:            return "#F1F5F9";
-    }
-}
-
 void EmergencyQueue::updatePriorityCounts()
 {
     if (!priorityQueue)
@@ -785,11 +660,16 @@ void EmergencyQueue::updatePriorityCounts()
     std::array<int, 5> counts = priorityQueue->getPriorityCounts();
     int total = priorityQueue->getQueueCount();
 
-    if (resuscitationCount) resuscitationCount->setText(QString::number(counts[0]));
-    if (emergentCount)      emergentCount->setText(QString::number(counts[1]));
-    if (urgentCount)        urgentCount->setText(QString::number(counts[2]));
-    if (lessUrgentCount)    lessUrgentCount->setText(QString::number(counts[3]));
-    if (nonUrgentCount)     nonUrgentCount->setText(QString::number(counts[4]));
+    if (resuscitationCount)
+        resuscitationCount->setText(QString::number(counts[0]));
+    if (emergentCount)
+        emergentCount->setText(QString::number(counts[1]));
+    if (urgentCount)
+        urgentCount->setText(QString::number(counts[2]));
+    if (lessUrgentCount)
+        lessUrgentCount->setText(QString::number(counts[3]));
+    if (nonUrgentCount)
+        nonUrgentCount->setText(QString::number(counts[4]));
 
     if (totalHeaderLabel)
         totalHeaderLabel->setText("Total Emergency: " + QString::number(total));
@@ -802,8 +682,7 @@ void EmergencyQueue::updatePriorityCounts()
         QString("Emergent (%1)").arg(counts[1]),
         QString("Urgent (%1)").arg(counts[2]),
         QString("Less Urgent (%1)").arg(counts[3]),
-        QString("Non-Urgent (%1)").arg(counts[4])
-    };
+        QString("Non-Urgent (%1)").arg(counts[4])};
     for (int i = 0; i < 6; ++i)
     {
         if (filterButtons[i])
@@ -834,7 +713,8 @@ void EmergencyQueue::displayPatients()
     for (int i = 0; i < totalQueue; i++)
     {
         TriageRecord *triage = priorityQueue->getQueueRecordAt(i);
-        if (!triage) continue;
+        if (!triage)
+            continue;
 
         if (selectedPriorityFilter > 0 && static_cast<int>(triage->priority) != selectedPriorityFilter)
             continue;
@@ -868,10 +748,10 @@ void EmergencyQueue::displayPatients()
             selectedVisible = true;
         }
 
-        connect(cb, &QCheckBox::toggled, this, [this, pId = triage->patientID, cb](bool checked) {
+        connect(cb, &QCheckBox::toggled, this, [this, pId = triage->patientID, cb](bool checked)
+                {
             if (isUpdatingSelection) return;
-            onPatientCheckboxToggled(pId, checked, cb);
-        });
+            onPatientCheckboxToggled(pId, checked, cb); });
 
         cbLayout->addWidget(cb);
         patientTable->setCellWidget(row, 0, cbContainer);
@@ -901,20 +781,19 @@ void EmergencyQueue::displayPatients()
         statusLayout->setContentsMargins(6, 4, 6, 4);
         statusLayout->setAlignment(Qt::AlignCenter);
 
-        QLabel *statusBadge = new QLabel(getPriorityName(triage->priority));
+        QLabel *statusBadge = new QLabel(UiHelpers::triagePriorityName(triage->priority));
         statusBadge->setAlignment(Qt::AlignCenter);
         statusBadge->setStyleSheet(
             QString(
-                "font-family: 'Gotham', 'Montserrat', sans-serif;"
                 "background-color: %1;"
                 "color: %2;"
                 "font-size: 12px;"
                 "font-weight: bold;"
                 "padding: 4px 12px;"
                 "border-radius: 10px;"
-                "border: none;"
-            ).arg(getPriorityBadgeBg(triage->priority), getPriorityColor(triage->priority))
-        );
+                "border: none;")
+                .arg(UiHelpers::triagePriorityBadgeBg(triage->priority),
+                     UiHelpers::triagePriorityColor(triage->priority)));
         statusLayout->addWidget(statusBadge);
         patientTable->setCellWidget(row, 4, statusContainer);
 
@@ -939,11 +818,9 @@ void EmergencyQueue::displayPatients()
             "border-radius: 6px;"
             "border: none;"
             "}"
-            "QPushButton:hover { background-color: #2563EB; }"
-        );
-        connect(viewBtn, &QPushButton::clicked, this, [this, pId = triage->patientID]() {
-            viewPatientDetails(pId);
-        });
+            "QPushButton:hover { background-color: #2563EB; }");
+        connect(viewBtn, &QPushButton::clicked, this, [this, pId = triage->patientID]()
+                { viewPatientDetails(pId); });
         btnLayout->addWidget(viewBtn);
         patientTable->setCellWidget(row, 5, btnContainer);
 
@@ -976,8 +853,7 @@ void EmergencyQueue::addPatient()
     dialog.resize(620, 680);
     dialog.setStyleSheet(
         "QDialog { background-color: #F4F7FB; }"
-        "QLabel { color: #1E293B; font-family: 'Gotham', 'Montserrat', sans-serif; }"
-    );
+        "QLabel { color: #1E293B; font-family: 'Gotham', 'Montserrat', sans-serif; }");
 
     // Center modal dialog relative to parent window
     if (window())
@@ -996,8 +872,7 @@ void EmergencyQueue::addPatient()
         "background-color: #151D2B;"
         "border-radius: 10px;"
         "border: 1px solid #243247;"
-        "}"
-    );
+        "}");
     QHBoxLayout *titleBarLayout = new QHBoxLayout(titleBar);
     titleBarLayout->setContentsMargins(18, 14, 18, 14);
     titleBarLayout->setSpacing(12);
@@ -1011,8 +886,7 @@ void EmergencyQueue::addPatient()
         "font-size: 20px;"
         "font-weight: bold;"
         "border-radius: 8px;"
-        "border: none;"
-    );
+        "border: none;");
 
     QVBoxLayout *titleTextCol = new QVBoxLayout();
     titleTextCol->setSpacing(2);
@@ -1020,13 +894,11 @@ void EmergencyQueue::addPatient()
     QLabel *dlgTitle = new QLabel("Add Emergency Patient");
     dlgTitle->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 18px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;"
-    );
+        "font-size: 18px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;");
     QLabel *dlgSubtitle = new QLabel("Select a registered patient and assign triage priority & symptoms");
     dlgSubtitle->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 12px; color: #CBD5E1; background: transparent; border: none;"
-    );
+        "font-size: 12px; color: #CBD5E1; background: transparent; border: none;");
     titleTextCol->addWidget(dlgTitle);
     titleTextCol->addWidget(dlgSubtitle);
 
@@ -1042,16 +914,14 @@ void EmergencyQueue::addPatient()
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
         "border-radius: 10px;"
-        "}"
-    );
+        "}");
     QVBoxLayout *selectLayout = new QVBoxLayout(selectCard);
     selectLayout->setContentsMargins(16, 14, 16, 14);
     selectLayout->setSpacing(8);
 
     QLabel *selectLabel = new QLabel("Select Patient from Registered List");
     selectLabel->setStyleSheet(
-        "font-size: 13px; font-weight: bold; color: #151D2B; background: transparent; border: none;"
-    );
+        "font-size: 13px; font-weight: bold; color: #151D2B; background: transparent; border: none;");
     selectLayout->addWidget(selectLabel);
 
     QComboBox *patientCombo = new QComboBox();
@@ -1075,14 +945,14 @@ void EmergencyQueue::addPatient()
         "selection-background-color: #DBEAFE;"
         "selection-color: #1E3A8A;"
         "border: 1px solid #CBD5E1;"
-        "}"
-    );
+        "}");
 
     int totalPatients = patientManager->getPatientCount();
     for (int i = 0; i < totalPatients; ++i)
     {
         Patient *p = patientManager->getPatientAt(i);
-        if (!p) continue;
+        if (!p)
+            continue;
         // Exclude patients already in the Emergency Queue
         if (priorityQueue->findPatientRecord(p->id) != nullptr)
             continue;
@@ -1098,8 +968,7 @@ void EmergencyQueue::addPatient()
         patientCombo->lineEdit()->setPlaceholderText(
             patientCombo->count() > 0
                 ? "Search by Patient ID or Full Name..."
-                : "No registered patients available (all are in queue or none registered)"
-        );
+                : "No registered patients available (all are in queue or none registered)");
         patientCombo->lineEdit()->setStyleSheet("color: #0F172A; background: transparent; border: none;");
     }
 
@@ -1120,16 +989,14 @@ void EmergencyQueue::addPatient()
         "background-color: #EFF6FF;"
         "border: 1px solid #BFDBFE;"
         "border-radius: 10px;"
-        "}"
-    );
+        "}");
     QVBoxLayout *infoOuter = new QVBoxLayout(infoCard);
     infoOuter->setContentsMargins(16, 14, 16, 14);
     infoOuter->setSpacing(10);
 
     QLabel *infoHeading = new QLabel("Registered Patient Information");
     infoHeading->setStyleSheet(
-        "font-size: 13px; font-weight: bold; color: #1E3A8A; background: transparent; border: none;"
-    );
+        "font-size: 13px; font-weight: bold; color: #1E3A8A; background: transparent; border: none;");
     infoOuter->addWidget(infoHeading);
 
     QGridLayout *infoGrid = new QGridLayout();
@@ -1148,11 +1015,11 @@ void EmergencyQueue::addPatient()
         return val;
     };
 
-    QLabel *valId      = makeFieldValue("Patient ID:", 0, 0);
-    QLabel *valName    = makeFieldValue("Full Name:", 0, 1);
-    QLabel *valAge     = makeFieldValue("Age:", 1, 0);
-    QLabel *valGender  = makeFieldValue("Gender:", 1, 1);
-    QLabel *valPhone   = makeFieldValue("Phone:", 2, 0);
+    QLabel *valId = makeFieldValue("Patient ID:", 0, 0);
+    QLabel *valName = makeFieldValue("Full Name:", 0, 1);
+    QLabel *valAge = makeFieldValue("Age:", 1, 0);
+    QLabel *valGender = makeFieldValue("Gender:", 1, 1);
+    QLabel *valPhone = makeFieldValue("Phone:", 2, 0);
     QLabel *valAddress = makeFieldValue("Address:", 2, 1);
 
     infoGrid->setColumnStretch(1, 1);
@@ -1172,9 +1039,13 @@ void EmergencyQueue::addPatient()
         QString typed = patientCombo->currentText().trimmed();
         if (typed.isEmpty())
             return -1;
+
+        bool isNum = false;
+        const int typedId = typed.toInt(&isNum);
         for (int i = 0; i < patientCombo->count(); ++i)
         {
-            if (patientCombo->itemText(i).compare(typed, Qt::CaseInsensitive) == 0)
+            if (patientCombo->itemText(i).compare(typed, Qt::CaseInsensitive) == 0 ||
+                (isNum && patientCombo->itemData(i).toInt() == typedId))
                 return patientCombo->itemData(i).toInt();
         }
         return -1;
@@ -1202,12 +1073,10 @@ void EmergencyQueue::addPatient()
         valAddress->setText(!p->address.empty() ? QString::fromStdString(p->address) : "Not Available");
     };
 
-    connect(patientCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), &dialog, [&](int) {
-        populatePatientPanel();
-    });
-    connect(patientCombo, &QComboBox::currentTextChanged, &dialog, [&](const QString &) {
-        populatePatientPanel();
-    });
+    connect(patientCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), &dialog, [&](int)
+            { populatePatientPanel(); });
+    connect(patientCombo, &QComboBox::currentTextChanged, &dialog, [&](const QString &)
+            { populatePatientPanel(); });
 
     // Section 3: Emergency Details Card
     QFrame *emergencyCard = new QFrame();
@@ -1216,16 +1085,14 @@ void EmergencyQueue::addPatient()
         "background-color: #FFFFFF;"
         "border: 1px solid #E2E8F0;"
         "border-radius: 10px;"
-        "}"
-    );
+        "}");
     QVBoxLayout *emgOuter = new QVBoxLayout(emergencyCard);
     emgOuter->setContentsMargins(16, 14, 16, 14);
     emgOuter->setSpacing(10);
 
     QLabel *emgHeading = new QLabel("Emergency Details");
     emgHeading->setStyleSheet(
-        "font-size: 13px; font-weight: bold; color: #151D2B; background: transparent; border: none;"
-    );
+        "font-size: 13px; font-weight: bold; color: #151D2B; background: transparent; border: none;");
     emgOuter->addWidget(emgHeading);
 
     QFormLayout *emgForm = new QFormLayout();
@@ -1239,13 +1106,12 @@ void EmergencyQueue::addPatient()
         "background-color: #F8FAFC; color: #0F172A;"
         "border: 1px solid #CBD5E1; border-radius: 8px; padding: 4px 10px;"
         "}"
-        "QComboBox QAbstractItemView { background-color: #FFFFFF; color: #0F172A; }"
-    );
+        "QComboBox QAbstractItemView { background-color: #FFFFFF; color: #0F172A; }");
     const TriagePriority priorities[5] = {RESUSCITATION, EMERGENT, URGENT, LESS_URGENT, NON_URGENT};
     for (int i = 0; i < 5; ++i)
     {
-        priorityCombo->addItem(getPriorityName(priorities[i]), static_cast<int>(priorities[i]));
-        priorityCombo->setItemData(i, QColor(getPriorityColor(priorities[i])), Qt::ForegroundRole);
+        priorityCombo->addItem(UiHelpers::triagePriorityName(priorities[i]), static_cast<int>(priorities[i]));
+        priorityCombo->setItemData(i, QColor(UiHelpers::triagePriorityColor(priorities[i])), Qt::ForegroundRole);
     }
     priorityCombo->setCurrentIndex(2); // Default: Urgent
 
@@ -1259,8 +1125,7 @@ void EmergencyQueue::addPatient()
         "background-color: #F8FAFC; color: #0F172A;"
         "border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px;"
         "}"
-        "QTextEdit:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }"
-    );
+        "QTextEdit:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }");
 
     // Vital Signs (supported by TriageRecord)
     QGridLayout *vitalsGrid = new QGridLayout();
@@ -1308,7 +1173,8 @@ void EmergencyQueue::addPatient()
     o2Spin->setSuffix(" %");
     o2Spin->setStyleSheet(spinStyle);
 
-    auto makeSmallLabel = [](const QString &txt) {
+    auto makeSmallLabel = [](const QString &txt)
+    {
         QLabel *l = new QLabel(txt);
         l->setStyleSheet("font-size: 11px; font-weight: bold; color: #475569; background: transparent; border: none;");
         return l;
@@ -1327,7 +1193,8 @@ void EmergencyQueue::addPatient()
     vitalsGrid->addWidget(makeSmallLabel("SpO2:"), 2, 2);
     vitalsGrid->addWidget(o2Spin, 2, 3);
 
-    auto makeFormLabel = [](const QString &txt) {
+    auto makeFormLabel = [](const QString &txt)
+    {
         QLabel *l = new QLabel(txt);
         l->setStyleSheet("font-size: 12px; font-weight: bold; color: #334155; background: transparent; border: none;");
         return l;
@@ -1357,8 +1224,7 @@ void EmergencyQueue::addPatient()
         "padding: 0 20px;"
         "font-weight: bold;"
         "}"
-        "QPushButton:hover { background-color: #F1F5F9; }"
-    );
+        "QPushButton:hover { background-color: #F1F5F9; }");
 
     QPushButton *enqueueBtn = new QPushButton("Enqueue Emergency Patient");
     enqueueBtn->setMinimumHeight(40);
@@ -1373,8 +1239,7 @@ void EmergencyQueue::addPatient()
         "padding: 0 22px;"
         "font-weight: bold;"
         "}"
-        "QPushButton:hover { background-color: #1D4ED8; }"
-    );
+        "QPushButton:hover { background-color: #1D4ED8; }");
 
     btnLayout->addStretch();
     btnLayout->addWidget(cancelBtn);
@@ -1382,7 +1247,8 @@ void EmergencyQueue::addPatient()
     dlgLayout->addLayout(btnLayout);
 
     connect(cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-    connect(enqueueBtn, &QPushButton::clicked, [&]() {
+    connect(enqueueBtn, &QPushButton::clicked, [&]()
+            {
         int pid = resolveSelectedPatientId();
         if (pid <= 0)
         {
@@ -1430,71 +1296,154 @@ void EmergencyQueue::addPatient()
             prio
         };
 
-        priorityQueue->enqueuePatient(tr);
+        if (!priorityQueue->enqueuePatient(tr))
+        {
+            delete tr;
+            QMessageBox::warning(&dialog, "Unable to Add",
+                                 "The patient could not be added to the emergency queue.");
+            return;
+        }
 
         dialog.accept();
         refreshQueue();
-        emit dataChanged();
-    });
+        emit dataChanged(); });
 
     dialog.exec();
 }
 
 void EmergencyQueue::treatSelectedPatient()
 {
-    if (!priorityQueue || selectedPatientId < 0)
+    if (!priorityQueue || !patientManager || selectedPatientId < 0)
     {
-        QMessageBox::warning(this, "Select Patient", "Please select an emergency patient using the checkbox first.");
+        QMessageBox::warning(this, "Select Patient",
+                             "Please select an emergency patient first.");
         return;
     }
 
-    TriageRecord *triage = priorityQueue->removePatient(selectedPatientId);
-    if (!triage)
+    TriageRecord *currentRecord = priorityQueue->findPatientRecord(selectedPatientId);
+    Patient *patient = patientManager->findPatientInfo(selectedPatientId);
+    if (!currentRecord || !patient)
     {
-        QMessageBox::warning(this, "Error", "Could not find the selected patient in the emergency queue.");
+        QMessageBox::warning(this, "Patient Not Found",
+                             "The selected patient or triage record no longer exists.");
         selectedPatientId = -1;
         refreshQueue();
         return;
     }
 
-    Patient *p = patientManager ? patientManager->findPatientInfo(triage->patientID) : nullptr;
-    QString patientName = p ? QString::fromStdString(p->name) : "Unknown Patient";
-    int patientAge = p ? p->age : 0;
+    if (!roomManager)
+    {
+        QMessageBox::warning(this, "Room Service Unavailable",
+                             "Room management is not connected. The patient remains in the emergency queue.");
+        return;
+    }
 
-    QString message = QString(
-        "Now Treating Emergency Patient:\n\n"
-        "• Patient ID: %1\n"
-        "• Name: %2\n"
-        "• Age: %3\n"
-        "• Priority: %4\n"
-        "• Symptoms: %5\n"
-        "• Vital Signs: HR %6 bpm | BP %7/%8 | SpO2 %9%\n\n"
-        "Status: Admitted to Emergency Treatment Room"
-    )
-    .arg(triage->patientID)
-    .arg(patientName)
-    .arg(patientAge)
-    .arg(getPriorityName(triage->priority))
-    .arg(QString::fromStdString(triage->symptoms))
-    .arg(triage->heartRate)
-    .arg(triage->bloodPressureSystolic)
-    .arg(triage->bloodPressureDiastolic)
-    .arg(triage->oxygenSaturation);
+    // If the patient already occupies a room, keep that assignment.
+    Room *assignedRoom = nullptr;
+    bool assignedDuringThisAction = false;
+    for (int i = 0; i < roomManager->getRoomCount(); ++i)
+    {
+        Room *room = roomManager->getRoomAt(i);
+        if (room && room->status == OCCUPIED && room->patientID == selectedPatientId)
+        {
+            assignedRoom = room;
+            break;
+        }
+    }
 
-    QMessageBox::information(this, "Emergency Patient Treated", message);
+    // Otherwise assign the first available room before removing the triage record.
+    if (!assignedRoom)
+    {
+        for (int i = 0; i < roomManager->getRoomCount(); ++i)
+        {
+            Room *room = roomManager->getRoomAt(i);
+            if (room && room->status == AVAILABLE)
+            {
+                if (roomManager->assignRoom(room->roomID, selectedPatientId, *patientManager))
+                {
+                    assignedRoom = room;
+                    assignedDuringThisAction = true;
+                }
+                break;
+            }
+        }
+    }
 
-    delete triage;
+    if (!assignedRoom)
+    {
+        QMessageBox::warning(this, "No Available Room",
+                             "No available emergency room was found. The patient remains in the emergency queue.");
+        return;
+    }
+
+    // Also assign an available doctor if DoctorManager is connected.
+    Doctor *assignedDoctor = nullptr;
+    bool doctorAssignedNow = false;
+    if (doctorManager)
+    {
+        assignedDoctor = doctorManager->findByPatientId(selectedPatientId);
+        if (!assignedDoctor)
+        {
+            Doctor *candidate = doctorManager->getAvailableBySpeciality("Emergency Medicine");
+            if (!candidate)
+                candidate = doctorManager->getFirstAvailable();
+            if (candidate && doctorManager->assignPatient(candidate->Doc_id, selectedPatientId))
+            {
+                assignedDoctor = candidate;
+                doctorAssignedNow = true;
+            }
+        }
+    }
+
+    TriageRecord *completedRecord = priorityQueue->removePatient(selectedPatientId);
+    if (!completedRecord)
+    {
+        // Roll back assignments if queue removal unexpectedly fails.
+        if (assignedDuringThisAction)
+            roomManager->releasePatient(selectedPatientId);
+        if (doctorAssignedNow && assignedDoctor)
+            doctorManager->releaseDoctor(assignedDoctor->Doc_id);
+        QMessageBox::warning(this, "Treatment Failed",
+                             "The emergency queue could not be updated. Please try again.");
+        return;
+    }
+
+    const QString patientName = QString::fromStdString(patient->name);
+    const QString priorityName = UiHelpers::triagePriorityName(completedRecord->priority);
+    const QString roomNumber = QString::fromStdString(assignedRoom->roomNumber);
+    const QString doctorLine = assignedDoctor
+                                   ? QString("%1 (D%2)").arg(QString::fromStdString(assignedDoctor->Doc_name)).arg(assignedDoctor->Doc_id, 3, 10, QChar('0'))
+                                   : QString("Pending Assignment");
+    const int patientId = completedRecord->patientID;
+    const QString message = QString(
+                                "Patient admitted to emergency treatment.\n\n"
+                                "Patient ID: %1\n"
+                                "Name: %2\n"
+                                "Age: %3\n"
+                                "Priority: %4\n"
+                                "Assigned room: %5\n"
+                                "Assigned doctor: %6")
+                                .arg(patientId)
+                                .arg(patientName)
+                                .arg(patient->age)
+                                .arg(priorityName)
+                                .arg(roomNumber)
+                                .arg(doctorLine);
+
+    delete completedRecord;
     selectedPatientId = -1;
-
     refreshQueue();
+    emit patientTreated(patientId, patientName, priorityName, roomNumber,
+                        assignedDoctor ? QString::fromStdString(assignedDoctor->Doc_name) : QString("Pending Assignment"));
     emit dataChanged();
+    QMessageBox::information(this, "Patient Admitted", message);
 }
 
 void EmergencyQueue::updateSelectedStatus()
 {
     if (!priorityQueue || selectedPatientId < 0)
     {
-        QMessageBox::warning(this, "Select Patient", "Please select an emergency patient using the checkbox first.");
+        QMessageBox::warning(this, "Select Patient", "Please select an emergency patient by clicking its row or checkbox first.");
         return;
     }
 
@@ -1508,84 +1457,194 @@ void EmergencyQueue::updateSelectedStatus()
     }
 
     Patient *p = patientManager ? patientManager->findPatientInfo(selectedPatientId) : nullptr;
-    QString pName = p ? QString::fromStdString(p->name) : QString("Patient #%1").arg(selectedPatientId);
+    const QString pName = p ? QString::fromStdString(p->name) : QString("Patient #%1").arg(selectedPatientId);
 
     QDialog dialog(this);
     dialog.setWindowTitle("Update Emergency Status - " + pName);
-    dialog.setMinimumWidth(440);
+    dialog.setModal(true);
+    dialog.setMinimumWidth(520);
+    dialog.setStyleSheet(
+        "QDialog { background-color: #F4F7FB; }"
+        "QLabel { color: #1E293B; }");
+    if (window())
+    {
+        dialog.move(window()->frameGeometry().center() - QPoint(dialog.width() / 2, dialog.height() / 2));
+    }
 
-    QFormLayout form(&dialog);
+    QVBoxLayout *dlgLayout = new QVBoxLayout(&dialog);
+    dlgLayout->setContentsMargins(20, 20, 20, 20);
+    dlgLayout->setSpacing(14);
+
+    // Header banner matching Add Emergency Patient dialog
+    QFrame *titleBar = new QFrame();
+    titleBar->setStyleSheet(
+        "QFrame { background-color: #151D2B; border-radius: 10px; border: 1px solid #243247; }");
+    QHBoxLayout *titleBarLayout = new QHBoxLayout(titleBar);
+    titleBarLayout->setContentsMargins(18, 14, 18, 14);
+    titleBarLayout->setSpacing(12);
+
+    QVBoxLayout *titleTextCol = new QVBoxLayout();
+    titleTextCol->setSpacing(2);
+
+    QLabel *dlgTitle = new QLabel("Update Emergency Status");
+    dlgTitle->setStyleSheet("font-size: 18px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;");
+    QLabel *dlgSubtitle = new QLabel(QString("Patient #%1 — %2").arg(selectedPatientId).arg(pName));
+    dlgSubtitle->setStyleSheet("font-size: 12px; color: #CBD5E1; background: transparent; border: none;");
+    titleTextCol->addWidget(dlgTitle);
+    titleTextCol->addWidget(dlgSubtitle);
+    titleBarLayout->addLayout(titleTextCol);
+    titleBarLayout->addStretch();
+    dlgLayout->addWidget(titleBar);
+
+    QFrame *card = new QFrame();
+    card->setStyleSheet(
+        "QFrame { background-color: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; }");
+    QFormLayout *form = new QFormLayout(card);
+    form->setContentsMargins(16, 16, 16, 16);
+    form->setSpacing(10);
 
     QComboBox priorityCombo;
-    priorityCombo.addItems({
-        "Level 1: Resuscitation",
-        "Level 2: Emergent",
-        "Level 3: Urgent",
-        "Level 4: Less Urgent",
-        "Level 5: Non-Urgent"
-    });
+    priorityCombo.setMinimumHeight(36);
+    priorityCombo.setStyleSheet(
+        "QComboBox {"
+        "background-color: #F8FAFC; color: #0F172A;"
+        "border: 1px solid #CBD5E1; border-radius: 8px; padding: 4px 10px;"
+        "}"
+        "QComboBox QAbstractItemView { background-color: #FFFFFF; color: #0F172A; }");
+    const TriagePriority priorities[5] = {RESUSCITATION, EMERGENT, URGENT, LESS_URGENT, NON_URGENT};
+    for (int i = 0; i < 5; ++i)
+    {
+        priorityCombo.addItem(UiHelpers::triagePriorityName(priorities[i]), static_cast<int>(priorities[i]));
+        priorityCombo.setItemData(i, QColor(UiHelpers::triagePriorityColor(priorities[i])), Qt::ForegroundRole);
+    }
     priorityCombo.setCurrentIndex(static_cast<int>(triage->priority) - 1);
 
-    QLineEdit symptomsEdit(QString::fromStdString(triage->symptoms));
+    QTextEdit symptomsEdit;
+    symptomsEdit.setPlainText(QString::fromStdString(triage->symptoms));
+    symptomsEdit.setPlaceholderText("Enter emergency symptoms or chief complaint...");
+    symptomsEdit.setMinimumHeight(70);
+    symptomsEdit.setMaximumHeight(90);
+    symptomsEdit.setStyleSheet(
+        "QTextEdit { background-color: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px; }"
+        "QTextEdit:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }");
 
-    QSpinBox hrSpin;
-    hrSpin.setRange(30, 250);
-    hrSpin.setValue(triage->heartRate);
-
-    QSpinBox sysSpin;
-    sysSpin.setRange(50, 250);
-    sysSpin.setValue(triage->bloodPressureSystolic);
-
-    QSpinBox diaSpin;
-    diaSpin.setRange(30, 160);
-    diaSpin.setValue(triage->bloodPressureDiastolic);
+    const QString spinStyle =
+        "QSpinBox, QDoubleSpinBox {"
+        "background-color: #F8FAFC; color: #0F172A;"
+        "border: 1px solid #CBD5E1; border-radius: 6px; padding: 4px 6px;"
+        "}";
 
     QDoubleSpinBox tempSpin;
     tempSpin.setRange(30.0, 45.0);
     tempSpin.setSingleStep(0.1);
     tempSpin.setValue(triage->temperature);
+    tempSpin.setSuffix(" °C");
+    tempSpin.setStyleSheet(spinStyle);
+
+    QSpinBox hrSpin;
+    hrSpin.setRange(30, 250);
+    hrSpin.setValue(triage->heartRate);
+    hrSpin.setSuffix(" bpm");
+    hrSpin.setStyleSheet(spinStyle);
+
+    QSpinBox sysSpin;
+    sysSpin.setRange(50, 250);
+    sysSpin.setValue(triage->bloodPressureSystolic);
+    sysSpin.setStyleSheet(spinStyle);
+
+    QSpinBox diaSpin;
+    diaSpin.setRange(30, 160);
+    diaSpin.setValue(triage->bloodPressureDiastolic);
+    diaSpin.setStyleSheet(spinStyle);
+
+    QSpinBox rrSpin;
+    rrSpin.setRange(5, 60);
+    rrSpin.setValue(triage->respiratoryRate);
+    rrSpin.setSuffix(" /min");
+    rrSpin.setStyleSheet(spinStyle);
 
     QSpinBox o2Spin;
     o2Spin.setRange(50, 100);
     o2Spin.setValue(triage->oxygenSaturation);
+    o2Spin.setSuffix(" %");
+    o2Spin.setStyleSheet(spinStyle);
 
-    form.addRow("Patient ID:", new QLabel(QString::number(selectedPatientId)));
-    form.addRow("Patient Name:", new QLabel(pName));
-    form.addRow("Triage Status:", &priorityCombo);
-    form.addRow("Symptoms:", &symptomsEdit);
-    form.addRow("Heart Rate (BPM):", &hrSpin);
-    form.addRow("BP Systolic:", &sysSpin);
-    form.addRow("BP Diastolic:", &diaSpin);
-    form.addRow("Temperature (°C):", &tempSpin);
-    form.addRow("SpO2 (%):", &o2Spin);
+    auto makeLabel = [](const QString &txt)
+    {
+        QLabel *l = new QLabel(txt);
+        l->setStyleSheet("font-size: 12px; font-weight: bold; color: #334155; background: transparent; border: none;");
+        return l;
+    };
 
-    QHBoxLayout btnLayout;
-    QPushButton saveBtn("Update Status");
+    QGridLayout *vitalsGrid = new QGridLayout();
+    vitalsGrid->setHorizontalSpacing(10);
+    vitalsGrid->setVerticalSpacing(6);
+    vitalsGrid->addWidget(makeLabel("Temperature:"), 0, 0);
+    vitalsGrid->addWidget(&tempSpin, 0, 1);
+    vitalsGrid->addWidget(makeLabel("Heart Rate:"), 0, 2);
+    vitalsGrid->addWidget(&hrSpin, 0, 3);
+    vitalsGrid->addWidget(makeLabel("BP Systolic:"), 1, 0);
+    vitalsGrid->addWidget(&sysSpin, 1, 1);
+    vitalsGrid->addWidget(makeLabel("BP Diastolic:"), 1, 2);
+    vitalsGrid->addWidget(&diaSpin, 1, 3);
+    vitalsGrid->addWidget(makeLabel("Resp. Rate:"), 2, 0);
+    vitalsGrid->addWidget(&rrSpin, 2, 1);
+    vitalsGrid->addWidget(makeLabel("SpO2:"), 2, 2);
+    vitalsGrid->addWidget(&o2Spin, 2, 3);
+
+    form->addRow(makeLabel("Triage Priority *:"), &priorityCombo);
+    form->addRow(makeLabel("Symptoms *:"), &symptomsEdit);
+    form->addRow(makeLabel("Vital Signs:"), vitalsGrid);
+    dlgLayout->addWidget(card);
+
+    QHBoxLayout *btnLayout = new QHBoxLayout();
+    btnLayout->setSpacing(10);
     QPushButton cancelBtn("Cancel");
-    saveBtn.setStyleSheet("background-color: #D97706; color: white; font-weight: bold; padding: 8px 16px; border-radius: 6px;");
-    cancelBtn.setStyleSheet("padding: 8px 16px; border-radius: 6px;");
-    btnLayout.addStretch();
-    btnLayout.addWidget(&cancelBtn);
-    btnLayout.addWidget(&saveBtn);
-    form.addRow(&btnLayout);
+    cancelBtn.setMinimumHeight(38);
+    cancelBtn.setCursor(Qt::PointingHandCursor);
+    cancelBtn.setStyleSheet(
+        "QPushButton { background-color: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; border-radius: 8px; padding: 0 20px; font-weight: bold; }"
+        "QPushButton:hover { background-color: #F1F5F9; }");
+
+    QPushButton saveBtn("Update Status");
+    saveBtn.setMinimumHeight(38);
+    saveBtn.setCursor(Qt::PointingHandCursor);
+    saveBtn.setStyleSheet(UiHelpers::buttonStyle("#B45309", "#92400E"));
+
+    btnLayout->addStretch();
+    btnLayout->addWidget(&cancelBtn);
+    btnLayout->addWidget(&saveBtn);
+    dlgLayout->addLayout(btnLayout);
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-    connect(&saveBtn, &QPushButton::clicked, [&]() {
-        TriagePriority newPrio = static_cast<TriagePriority>(priorityCombo.currentIndex() + 1);
-        triage->symptoms = symptomsEdit.text().trimmed().toStdString();
+    connect(&saveBtn, &QPushButton::clicked, [&]()
+            {
+        const QString symptoms = symptomsEdit.toPlainText().trimmed();
+        if (symptoms.isEmpty())
+        {
+            QMessageBox::warning(&dialog, "Validation Error", "Please enter the patient's emergency symptoms.");
+            return;
+        }
+
+        const TriagePriority newPrio = static_cast<TriagePriority>(priorityCombo.currentData().toInt());
+        if (!priorityQueue->updatePriority(selectedPatientId, newPrio))
+        {
+            QMessageBox::warning(&dialog, "Update Failed", "Could not update triage priority.");
+            return;
+        }
+
+        triage->symptoms = symptoms.toStdString();
         triage->heartRate = hrSpin.value();
         triage->bloodPressureSystolic = sysSpin.value();
         triage->bloodPressureDiastolic = diaSpin.value();
+        triage->respiratoryRate = rrSpin.value();
         triage->temperature = tempSpin.value();
         triage->oxygenSaturation = o2Spin.value();
 
-        priorityQueue->updatePriority(selectedPatientId, newPrio);
-
-        QMessageBox::information(this, "Status Updated", "Emergency status and triage priority updated.");
         dialog.accept();
         refreshQueue();
         emit dataChanged();
-    });
+        QMessageBox::information(this, "Status Updated", "Emergency status and triage priority updated."); });
 
     dialog.exec();
 }
@@ -1594,7 +1653,7 @@ void EmergencyQueue::removeSelectedPatient()
 {
     if (!priorityQueue || selectedPatientId < 0)
     {
-        QMessageBox::warning(this, "Select Patient", "Please select a patient using the checkbox to remove.");
+        QMessageBox::warning(this, "Select Patient", "Please select a patient by clicking its row or checkbox to remove.");
         return;
     }
 
@@ -1605,8 +1664,7 @@ void EmergencyQueue::removeSelectedPatient()
     auto reply = QMessageBox::question(
         this, "Remove Patient",
         QString("Are you sure you want to remove patient #%1 (%2) from the emergency queue?").arg(pid).arg(name),
-        QMessageBox::Yes | QMessageBox::No
-    );
+        QMessageBox::Yes | QMessageBox::No);
 
     if (reply == QMessageBox::Yes)
     {
@@ -1614,7 +1672,12 @@ void EmergencyQueue::removeSelectedPatient()
         if (removed)
         {
             delete removed;
-            QMessageBox::information(this, "Removed", "Patient removed from the emergency queue.");
+            // A patient removed from the waiting queue no longer reserves resources.
+            if (roomManager)
+                roomManager->releasePatient(pid);
+            if (doctorManager)
+                doctorManager->releasePatient(pid);
+            QMessageBox::information(this, "Removed", "Patient removed from the emergency queue. Assigned room and doctor are now available.");
             selectedPatientId = -1;
             refreshQueue();
             emit dataChanged();
@@ -1691,8 +1754,7 @@ void EmergencyQueue::viewPatientDetails(int patientID)
         "background-color: #151D2B;"
         "border-radius: 12px;"
         "border: 1px solid #243247;"
-        "}"
-    );
+        "}");
     QHBoxLayout *topLayout = new QHBoxLayout(topCard);
     topLayout->setContentsMargins(20, 16, 20, 16);
     topLayout->setSpacing(12);
@@ -1705,14 +1767,12 @@ void EmergencyQueue::viewPatientDetails(int patientID)
     QLabel *nameLabel = new QLabel(pName);
     nameLabel->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 20px; font-weight: bold; color: #FFFFFF; border: none; background: transparent;"
-    );
+        "font-size: 20px; font-weight: bold; color: #FFFFFF; border: none; background: transparent;");
 
     QLabel *idLabel = new QLabel("Patient ID: #" + QString::number(patientID));
     idLabel->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "font-size: 13px; font-weight: bold; color: #CBD5E1; border: none; background: transparent;"
-    );
+        "font-size: 13px; font-weight: bold; color: #CBD5E1; border: none; background: transparent;");
 
     nameCol->addWidget(nameLabel);
     nameCol->addWidget(idLabel);
@@ -1721,14 +1781,13 @@ void EmergencyQueue::viewPatientDetails(int patientID)
 
     if (triage)
     {
-        QLabel *prioBadge = new QLabel(getPriorityName(triage->priority));
+        QLabel *prioBadge = new QLabel(UiHelpers::triagePriorityName(triage->priority));
         prioBadge->setStyleSheet(
             QString(
-                "font-family: 'Gotham', 'Montserrat', sans-serif;"
                 "background-color: %1; color: %2; font-weight: bold;"
-                "font-size: 13px; padding: 6px 14px; border-radius: 10px; border: none;"
-            ).arg(getPriorityBadgeBg(triage->priority), getPriorityColor(triage->priority))
-        );
+                "font-size: 13px; padding: 6px 14px; border-radius: 10px; border: none;")
+                .arg(UiHelpers::triagePriorityBadgeBg(triage->priority),
+                     UiHelpers::triagePriorityColor(triage->priority)));
         topLayout->addWidget(prioBadge);
     }
 
@@ -1754,8 +1813,7 @@ void EmergencyQueue::viewPatientDetails(int patientID)
             "background-color: #FFFFFF;"
             "border: 1px solid #E2E8F0;"
             "border-radius: 10px;"
-            "}"
-        );
+            "}");
         QVBoxLayout *cardLayout = new QVBoxLayout(card);
         cardLayout->setContentsMargins(16, 14, 16, 14);
         cardLayout->setSpacing(10);
@@ -1764,8 +1822,7 @@ void EmergencyQueue::viewPatientDetails(int patientID)
         titleLbl->setStyleSheet(
             "font-family: 'Gotham', 'Montserrat', sans-serif;"
             "font-size: 14px; font-weight: bold; color: #151D2B;"
-            "border: none; background: transparent;"
-        );
+            "border: none; background: transparent;");
         cardLayout->addWidget(titleLbl);
 
         QFrame *sep = new QFrame();
@@ -1788,8 +1845,7 @@ void EmergencyQueue::viewPatientDetails(int patientID)
         QLabel *k = new QLabel(labelText);
         k->setStyleSheet(
             "font-family: 'Gotham', 'Montserrat', sans-serif;"
-            "font-size: 12px; font-weight: bold; color: #475569; border: none; background: transparent;"
-        );
+            "font-size: 12px; font-weight: bold; color: #475569; border: none; background: transparent;");
 
         bool isNA = (valText == na);
         QString valColor = !customColor.isEmpty() ? customColor : (isNA ? "#94A3B8" : "#0F172A");
@@ -1798,14 +1854,13 @@ void EmergencyQueue::viewPatientDetails(int patientID)
         v->setStyleSheet(
             QString(
                 "font-family: 'Gotham', 'Montserrat', sans-serif;"
-                "font-size: 12px; font-weight: %1; color: %2; border: none; background: transparent;"
-            ).arg(customColor.isEmpty() ? "normal" : "bold", valColor)
-        );
+                "font-size: 12px; font-weight: %1; color: %2; border: none; background: transparent;")
+                .arg(customColor.isEmpty() ? "normal" : "bold", valColor));
         form->addRow(k, v);
     };
 
     // 1. Patient Information
-    QFormLayout *personalForm = createSection("👤", "1. Patient Information");
+    QFormLayout *personalForm = createSection("", "1. Patient Information");
     addRowItem(personalForm, "Patient ID:", QString::number(patientID));
     addRowItem(personalForm, "Full Name:", pName);
     addRowItem(personalForm, "Age:", p ? QString::number(p->age) : na);
@@ -1814,62 +1869,57 @@ void EmergencyQueue::viewPatientDetails(int patientID)
     addRowItem(personalForm, "Address:", (p && !p->address.empty()) ? QString::fromStdString(p->address) : na);
 
     // 2. Emergency Details
-    QFormLayout *emergencyForm = createSection("🚨", "2. Emergency Details");
+    QFormLayout *emergencyForm = createSection("", "2. Emergency Details");
     addRowItem(emergencyForm, "Emergency Case ID:", na);
     addRowItem(
         emergencyForm, "Triage Priority:",
-        triage ? getPriorityName(triage->priority) : na,
-        triage ? getPriorityColor(triage->priority) : QString()
-    );
+        triage ? UiHelpers::triagePriorityName(triage->priority) : na,
+        triage ? UiHelpers::triagePriorityColor(triage->priority) : QString());
     addRowItem(
         emergencyForm, "Symptoms / Chief Complaint:",
-        (triage && !triage->symptoms.empty()) ? QString::fromStdString(triage->symptoms) : na
-    );
+        (triage && !triage->symptoms.empty()) ? QString::fromStdString(triage->symptoms) : na);
     addRowItem(
         emergencyForm, "Emergency Status:",
-        triage ? "Waiting in Emergency Queue" : na
-    );
+        triage ? "Waiting in Emergency Queue" : na);
     addRowItem(
         emergencyForm, "Queue Position:",
-        (queuePosition > 0) ? QString("#%1 of %2").arg(queuePosition).arg(totalInQueue) : na
-    );
+        (queuePosition > 0) ? QString("#%1 of %2").arg(queuePosition).arg(totalInQueue) : na);
     addRowItem(emergencyForm, "Registration Date & Time:", na);
 
     // 3. Medical Information
-    QFormLayout *medicalForm = createSection("🩺", "3. Medical Information");
+    QFormLayout *medicalForm = createSection("", "3. Medical Information");
     addRowItem(medicalForm, "Medical History:", na);
     addRowItem(medicalForm, "Existing Conditions:", na);
     addRowItem(medicalForm, "Allergies:", na);
     addRowItem(medicalForm, "Current Medication:", na);
     addRowItem(
         medicalForm, "Blood Pressure:",
-        triage ? QString("%1/%2 mmHg").arg(triage->bloodPressureSystolic).arg(triage->bloodPressureDiastolic) : na
-    );
+        triage ? QString("%1/%2 mmHg").arg(triage->bloodPressureSystolic).arg(triage->bloodPressureDiastolic) : na);
     addRowItem(
         medicalForm, "Heart Rate:",
-        triage ? QString("%1 bpm").arg(triage->heartRate) : na
-    );
+        triage ? QString("%1 bpm").arg(triage->heartRate) : na);
     addRowItem(
         medicalForm, "Body Temperature:",
-        triage ? QString("%1 °C").arg(triage->temperature, 0, 'f', 1) : na
-    );
+        triage ? QString("%1 °C").arg(triage->temperature, 0, 'f', 1) : na);
     addRowItem(
         medicalForm, "Respiratory Rate:",
-        triage ? QString("%1 breaths/min").arg(triage->respiratoryRate) : na
-    );
+        triage ? QString("%1 breaths/min").arg(triage->respiratoryRate) : na);
     addRowItem(
         medicalForm, "Oxygen Saturation:",
-        triage ? QString("%1%").arg(triage->oxygenSaturation) : na
-    );
+        triage ? QString("%1%").arg(triage->oxygenSaturation) : na);
 
     // 4. Doctor and Room Assignment
-    QFormLayout *assignForm = createSection("🏥", "4. Doctor and Room Assignment");
-    addRowItem(assignForm, "Assigned Doctor:", na);
-    addRowItem(assignForm, "Doctor ID:", na);
+    Doctor *assignedDoc = doctorManager ? doctorManager->findByPatientId(patientID) : nullptr;
+    const QString docNameStr = assignedDoc ? QString::fromStdString(assignedDoc->Doc_name) : na;
+    const QString docIdStr = assignedDoc ? QString("D%1").arg(assignedDoc->Doc_id, 3, 10, QChar('0')) : na;
+
+    QFormLayout *assignForm = createSection("", "4. Doctor and Room Assignment");
+    addRowItem(assignForm, "Assigned Doctor:", docNameStr);
+    addRowItem(assignForm, "Doctor ID:", docIdStr);
     addRowItem(assignForm, "Assigned Room:", assignedRoomStr);
 
     // 5. Treatment Information
-    QFormLayout *treatmentForm = createSection("💊", "5. Treatment Information");
+    QFormLayout *treatmentForm = createSection("", "5. Treatment Information");
     addRowItem(treatmentForm, "Treatment Information:", na);
     addRowItem(treatmentForm, "Treatment Status:", triage ? "Waiting for Emergency Treatment" : na);
 
@@ -1893,8 +1943,7 @@ void EmergencyQueue::viewPatientDetails(int patientID)
         "border-radius: 8px;"
         "border: none;"
         "}"
-        "QPushButton:hover { background-color: #2563EB; }"
-    );
+        "QPushButton:hover { background-color: #2563EB; }");
     connect(closeBtn, &QPushButton::clicked, &dialog, &QDialog::accept);
     footerLayout->addWidget(closeBtn);
     dlgLayout->addLayout(footerLayout);
@@ -1906,9 +1955,18 @@ void EmergencyQueue::loadSamplePatients()
 {
     Patient *p1 = new Patient{0, "Vannak Kim", 58, "Male", "012888999", "Phnom Penh"};
     int id1 = patientManager->addPatient(p1);
-    priorityQueue->enqueuePatient(new TriageRecord{id1, "Acute chest pain", 36.8, 138, 90, 55, 22, 85, RESUSCITATION});
+    TriageRecord *r1 = new TriageRecord{id1, "Acute chest pain", 36.8, 138, 90, 55, 22, 85, RESUSCITATION};
+    if (!priorityQueue->enqueuePatient(r1))
+    {
+        delete r1;
+        return;
+    }
 
     Patient *p2 = new Patient{0, "Dara Pich", 45, "Male", "011223344", "Kandal"};
     int id2 = patientManager->addPatient(p2);
-    priorityQueue->enqueuePatient(new TriageRecord{id2, "High fever and shortness of breath", 39.2, 118, 150, 95, 22, 89, EMERGENT});
+    TriageRecord *r2 = new TriageRecord{id2, "High fever and shortness of breath", 39.2, 118, 150, 95, 22, 89, EMERGENT};
+    if (!priorityQueue->enqueuePatient(r2))
+    {
+        delete r2;
+    }
 }

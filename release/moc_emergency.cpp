@@ -41,14 +41,25 @@ template <> constexpr inline auto EmergencyQueue::qt_create_metaobjectdata<qt_me
         "EmergencyQueue",
         "dataChanged",
         "",
+        "patientTreated",
+        "patientId",
+        "patientName",
+        "priorityName",
+        "roomNumber",
+        "doctorName",
         "refreshQueue"
     };
 
     QtMocHelpers::UintData qt_methods {
         // Signal 'dataChanged'
         QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+        // Signal 'patientTreated'
+        QtMocHelpers::SignalData<void(int, const QString &, const QString &, const QString &, const QString &)>(3, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 4 }, { QMetaType::QString, 5 }, { QMetaType::QString, 6 }, { QMetaType::QString, 7 },
+            { QMetaType::QString, 8 },
+        }}),
         // Slot 'refreshQueue'
-        QtMocHelpers::SlotData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SlotData<void()>(9, 2, QMC::AccessPublic, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -73,12 +84,15 @@ void EmergencyQueue::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _
     if (_c == QMetaObject::InvokeMetaMethod) {
         switch (_id) {
         case 0: _t->dataChanged(); break;
-        case 1: _t->refreshQueue(); break;
+        case 1: _t->patientTreated((*reinterpret_cast<std::add_pointer_t<int>>(_a[1])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[2])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[3])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[4])),(*reinterpret_cast<std::add_pointer_t<QString>>(_a[5]))); break;
+        case 2: _t->refreshQueue(); break;
         default: ;
         }
     }
     if (_c == QMetaObject::IndexOfMethod) {
         if (QtMocHelpers::indexOfMethod<void (EmergencyQueue::*)()>(_a, &EmergencyQueue::dataChanged, 0))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (EmergencyQueue::*)(int , const QString & , const QString & , const QString & , const QString & )>(_a, &EmergencyQueue::patientTreated, 1))
             return;
     }
 }
@@ -102,14 +116,14 @@ int EmergencyQueue::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 2)
+        if (_id < 3)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 2;
+        _id -= 3;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 2)
+        if (_id < 3)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 2;
+        _id -= 3;
     }
     return _id;
 }
@@ -118,5 +132,11 @@ int EmergencyQueue::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
 void EmergencyQueue::dataChanged()
 {
     QMetaObject::activate(this, &staticMetaObject, 0, nullptr);
+}
+
+// SIGNAL 1
+void EmergencyQueue::patientTreated(int _t1, const QString & _t2, const QString & _t3, const QString & _t4, const QString & _t5)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 1, nullptr, _t1, _t2, _t3, _t4, _t5);
 }
 QT_WARNING_POP

@@ -1,10 +1,12 @@
 # Build output
-pe.exe
-*.exe
-*.out
+build/
+debug/
+release/
+Makefile
+Makefile.*
 *.o
 *.obj
+*.exe
+*.dll
 *.pdb
-
-# Build directories
-build/
+.qmake.stash

@@ -9,8 +9,12 @@ class QTableWidget;
 class QPushButton;
 class QLabel;
 class QLineEdit;
+class QTimer;
 class PatientManager;
-struct Queue;
+class PriorityQueue;
+class RoomManager;
+class DoctorManager;
+class PaymentManager;
 
 struct TreatmentLog
 {
@@ -18,7 +22,21 @@ struct TreatmentLog
     int patientId;
     QString patientName;
     QString serviceType;
+    QString timeSpent;
     QString outcome;
+};
+
+struct ActiveOperation
+{
+    int opId;
+    QString startTime;
+    int patientId;
+    QString patientName;
+    QString serviceType;
+    QString outcome;
+    QTimer *timer;
+    int elapsedSeconds;
+    QPushButton *operationBtn;
 };
 
 class TreatmentPage : public QWidget
@@ -28,33 +46,48 @@ class TreatmentPage : public QWidget
 public:
     explicit TreatmentPage(
         PatientManager *mgr,
-        Queue *normQueue,
+        PriorityQueue *emergencyQueue,
+        RoomManager *rooms,
+        DoctorManager *doctors,
         QWidget *parent = nullptr
     );
 
-    void addTreatmentLog(int patientId, const QString &name, const QString &type, const QString &outcome);
+    void addTreatmentLog(int patientId, const QString &name, const QString &type, const QString &outcome, const QString &timeSpent = "-");
+    void addEmergencyOperation(int patientId, const QString &patientName, const QString &priorityName,
+                               const QString &roomNumber, const QString &doctorName);
+    void setPaymentManager(PaymentManager *pm);
+    const QVector<TreatmentLog> &getTreatmentHistory() const { return treatmentHistory; }
 
 signals:
     void dataChanged();
+    void historyChanged();
 
 public slots:
     void refreshQueue();
 
 private:
     PatientManager *patientManager;
-    Queue *normalQueue;
+    PriorityQueue *emergencyQueue;
+    RoomManager *roomManager;
+    DoctorManager *doctorManager;
+    PaymentManager *paymentManager;
 
     QLabel *waitingCountLabel;
     QTableWidget *queueTable;
+    QTableWidget *onOperationTable;
     QTableWidget *historyTable;
     QPushButton *callNextButton;
-    QPushButton *addNormalButton;
 
+    int nextOperationId;
+    QVector<ActiveOperation> activeOperations;
     QVector<TreatmentLog> treatmentHistory;
 
     void setupUI();
-    void addNormalPatient();
     void callNextPatient();
+    void addOperationRow(int patientId, const QString &patientName, const QString &serviceType, const QString &outcome);
+    void startOperationTimer(int opId);
+    void confirmOperation(int opId);
+    QString formatElapsedTime(int totalSeconds) const;
     void refreshHistoryTable();
 };
 

@@ -1,0 +1,15 @@
+1|1|0|1000|1|Cash|Emergency|2026-12-10|Vannak Kim
+2|2|0|1000|1|Cash|Emergency|2026-12-10|Dara Pich
+3|3|0|1000|1|Cash|Emergency|2026-12-10|Bopha Chann
+4|4|0|1000|1|Cash|Emergency|2026-12-10|SreyLeak Meas
+5|5|0|1000|1|Cash|Emergency|2026-12-10|Rathana Heng
+6|1|0|1000|1|Cash|Emergency|2026-12-11|Vannak Kim
+7|2|0|1000|1|Cash|Emergency|2026-12-11|Dara Pich
+8|3|0|1000|1|Cash|Emergency|2026-12-11|Bopha Chann
+9|4|0|1000|1|Cash|Emergency|2026-12-11|SreyLeak Meas
+10|5|0|1000|1|Cash|Emergency|2026-12-11|Rathana Heng
+11|1|0|1000|1|Cash|Emergency|2026-12-11|Vannak Kim
+12|2|0|1000|1|Cash|Emergency|2026-12-11|Dara Pich
+13|3|0|1000|1|Cash|Emergency|2026-12-11|Bopha Chann
+14|4|0|1000|1|Cash|Emergency|2026-12-11|SreyLeak Meas
+15|5|0|1000|1|Cash|Emergency|2026-12-11|Rathana Heng

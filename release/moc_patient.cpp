@@ -39,16 +39,22 @@ template <> constexpr inline auto PatientPage::qt_create_metaobjectdata<qt_meta_
     namespace QMC = QtMocConstants;
     QtMocHelpers::StringRefStorage qt_stringData {
         "PatientPage",
-        "dataChanged",
+        "patientRemoved",
         "",
+        "patientId",
+        "dataChanged",
         "refreshTable"
     };
 
     QtMocHelpers::UintData qt_methods {
+        // Signal 'patientRemoved'
+        QtMocHelpers::SignalData<void(int)>(1, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { QMetaType::Int, 3 },
+        }}),
         // Signal 'dataChanged'
-        QtMocHelpers::SignalData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SignalData<void()>(4, 2, QMC::AccessPublic, QMetaType::Void),
         // Slot 'refreshTable'
-        QtMocHelpers::SlotData<void()>(3, 2, QMC::AccessPublic, QMetaType::Void),
+        QtMocHelpers::SlotData<void()>(5, 2, QMC::AccessPublic, QMetaType::Void),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -72,13 +78,16 @@ void PatientPage::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id,
     auto *_t = static_cast<PatientPage *>(_o);
     if (_c == QMetaObject::InvokeMetaMethod) {
         switch (_id) {
-        case 0: _t->dataChanged(); break;
-        case 1: _t->refreshTable(); break;
+        case 0: _t->patientRemoved((*reinterpret_cast<std::add_pointer_t<int>>(_a[1]))); break;
+        case 1: _t->dataChanged(); break;
+        case 2: _t->refreshTable(); break;
         default: ;
         }
     }
     if (_c == QMetaObject::IndexOfMethod) {
-        if (QtMocHelpers::indexOfMethod<void (PatientPage::*)()>(_a, &PatientPage::dataChanged, 0))
+        if (QtMocHelpers::indexOfMethod<void (PatientPage::*)(int )>(_a, &PatientPage::patientRemoved, 0))
+            return;
+        if (QtMocHelpers::indexOfMethod<void (PatientPage::*)()>(_a, &PatientPage::dataChanged, 1))
             return;
     }
 }
@@ -102,21 +111,27 @@ int PatientPage::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 2)
+        if (_id < 3)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 2;
+        _id -= 3;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 2)
+        if (_id < 3)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 2;
+        _id -= 3;
     }
     return _id;
 }
 
 // SIGNAL 0
+void PatientPage::patientRemoved(int _t1)
+{
+    QMetaObject::activate<void>(this, &staticMetaObject, 0, nullptr, _t1);
+}
+
+// SIGNAL 1
 void PatientPage::dataChanged()
 {
-    QMetaObject::activate(this, &staticMetaObject, 0, nullptr);
+    QMetaObject::activate(this, &staticMetaObject, 1, nullptr);
 }
 QT_WARNING_POP

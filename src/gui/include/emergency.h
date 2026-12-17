@@ -19,6 +19,8 @@ class QResizeEvent;
 class PatientManager;
 class PriorityQueue;
 class RoomManager;
+class DoctorManager;
+class PaymentManager;
 
 class EmergencyQueue : public QWidget
 {
@@ -34,9 +36,13 @@ public:
 
     void setBackend(PatientManager *mgr, PriorityQueue *pq);
     void setRoomManager(RoomManager *rm);
+    void setDoctorManager(DoctorManager *dm);
+    void setPaymentManager(PaymentManager *pm);
 
 signals:
     void dataChanged();
+    void patientTreated(int patientId, const QString &patientName, const QString &priorityName,
+                        const QString &roomNumber, const QString &doctorName);
 
 public slots:
     void refreshQueue();
@@ -48,6 +54,8 @@ private:
     PatientManager *patientManager;
     PriorityQueue *priorityQueue;
     RoomManager *roomManager;
+    DoctorManager *doctorManager;
+    PaymentManager *paymentManager;
     bool ownsBackend;
 
     // Main layout
@@ -103,14 +111,11 @@ private:
 
     // Selection & layout helpers
     void onPatientCheckboxToggled(int patientId, bool checked, QCheckBox *senderCheckBox);
+    void selectPatientFromRow(int row, int column);
+    void setSelectedPatient(int patientId);
     void updateActionButtons();
     void highlightRow(int row, bool selected);
     void adjustTableColumns();
-
-    // Priority helpers
-    QString getPriorityName(TriagePriority priority) const;
-    QString getPriorityColor(TriagePriority priority) const;
-    QString getPriorityBadgeBg(TriagePriority priority) const;
 };
 
 #endif

@@ -1,4 +1,5 @@
 #include "../include/room.h"
+#include "../include/UiHelpers.h"
 #include "../../include/RoomManager.h"
 #include "../../include/PatientManager.h"
 #include "../../model/Patient.h"
@@ -41,6 +42,20 @@ void RoomPage::refreshAll()
     refreshRoomSelector();
     refreshPatients();
     updateSummaryCards();
+
+    if (roomManager && roomSelector && roomTable)
+    {
+        const int selectedRoomId = roomSelector->currentData().toInt();
+        for (int r = 0; r < roomManager->getRoomCount(); ++r)
+        {
+            Room *room = roomManager->getRoomAt(r);
+            if (room && room->roomID == selectedRoomId)
+            {
+                roomTable->selectRow(r);
+                break;
+            }
+        }
+    }
 }
 
 QWidget *RoomPage::buildHeader()
@@ -145,10 +160,14 @@ QPushButton *RoomPage::makeActionButton(
     QPushButton *button = new QPushButton(text);
     button->setMinimumHeight(46);
     button->setCursor(Qt::PointingHandCursor);
+
+    const QColor baseColor(background);
+    const QString hoverBg = baseColor.darker(115).name();
+    const QString pressedBg = baseColor.darker(130).name();
+
     button->setStyleSheet(
         QString(
             "QPushButton {"
-            " font-family: 'Gotham', 'Montserrat', sans-serif;"
             " background-color: %1;"
             " color: #FFFFFF;"
             " font-size: 14px;"
@@ -157,9 +176,9 @@ QPushButton *RoomPage::makeActionButton(
             " border-radius: 8px;"
             " padding: 8px 16px;"
             "}"
-            "QPushButton:hover { opacity: 0.9; filter: brightness(1.1); }"
-            "QPushButton:pressed { filter: brightness(0.9); }")
-            .arg(background));
+            "QPushButton:hover { background-color: %2; }"
+            "QPushButton:pressed { background-color: %3; }")
+            .arg(background, hoverBg, pressedBg));
     return button;
 }
 
@@ -179,7 +198,7 @@ void RoomPage::buildInterface()
         "Total Rooms", totalValue, "#F0F9FF", "#0284C7");
 
     QFrame *availableCard = buildSummaryCard(
-        "Available Rooms", availableValue, "#F0FDF4", "#16A34A");
+        "Available Rooms", availableValue, "#F0FDF4", "#166534");
 
     QFrame *occupiedCard = buildSummaryCard(
         "Occupied Rooms", occupiedValue, "#FEF2F2", "#DC2626");
@@ -298,12 +317,9 @@ void RoomPage::buildInterface()
         makeActionButton("♟  Assign Patient", "#2563EB");
     QPushButton *releaseButton =
         makeActionButton("↩  Release Room", "#DC2626");
-    QPushButton *addButton =
-        makeActionButton("＋  Add New Room", "#16A34A");
 
     bodyLayout->addWidget(assignButton);
     bodyLayout->addWidget(releaseButton);
-    bodyLayout->addWidget(addButton);
     bodyLayout->addStretch();
 
     actionsLayout->addWidget(actionsBody);
@@ -362,10 +378,6 @@ void RoomPage::buildInterface()
     rootLayout->addLayout(mainContentLayout);
 
     // Button actions
-    connect(addButton, &QPushButton::clicked, this, [this]() {
-        addRoom();
-    });
-
     connect(assignButton, &QPushButton::clicked, this, [this]() {
         assignPatient();
     });
@@ -450,7 +462,7 @@ void RoomPage::refreshRoomTable()
             Patient *p = patientManager->findPatientInfo(room->patientID);
             if (p)
             {
-                patientNameText = QString::fromStdString(p->name);
+                patientNameText = QString::fromStdString(p->getName());
             }
         }
         QTableWidgetItem *nameItem = new QTableWidgetItem(patientNameText);
@@ -461,10 +473,10 @@ void RoomPage::refreshRoomTable()
         bool isAvail = (room->status == AVAILABLE);
         QTableWidgetItem *statusItem = new QTableWidgetItem(isAvail ? "Available" : "Occupied");
         statusItem->setTextAlignment(Qt::AlignCenter);
-        QFont statusFont("Gotham", 10, QFont::Bold);
-        statusFont.setFamilies({"Gotham", "Montserrat", "Segoe UI", "sans-serif"});
+        QFont statusFont = statusItem->font();
+        statusFont.setBold(true);
         statusItem->setFont(statusFont);
-        statusItem->setForeground(QColor(isAvail ? "#16A34A" : "#DC2626"));
+        statusItem->setForeground(QColor(isAvail ? "#166534" : "#B91C1C"));
         roomTable->setItem(row, 4, statusItem);
     }
 
@@ -529,13 +541,32 @@ void RoomPage::refreshPatients()
             if (!p)
                 continue;
 
-            QString label = QString("ID: %1 — %2")
-                                .arg(p->id)
-                                .arg(QString::fromStdString(p->name));
+            QString assignedRoomNum;
+            if (roomManager)
+            {
+                for (int r = 0; r < roomManager->getRoomCount(); ++r)
+                {
+                    Room *rm = roomManager->getRoomAt(r);
+                    if (rm && rm->status == OCCUPIED && rm->patientID == p->getId())
+                    {
+                        assignedRoomNum = QString::fromStdString(rm->roomNumber);
+                        break;
+                    }
+                }
+            }
 
-            patientSelector->addItem(label, p->id);
+            QString label = assignedRoomNum.isEmpty()
+                                ? QString("ID: %1 — %2")
+                                      .arg(p->getId())
+                                      .arg(QString::fromStdString(p->getName()))
+                                : QString("ID: %1 — %2 (In %3)")
+                                      .arg(p->getId())
+                                      .arg(QString::fromStdString(p->getName()))
+                                      .arg(assignedRoomNum);
 
-            if (p->id == currentSelectedPatientId)
+            patientSelector->addItem(label, p->getId());
+
+            if (p->getId() == currentSelectedPatientId)
             {
                 matchIndex = patientSelector->count() - 1;
             }
@@ -562,44 +593,6 @@ void RoomPage::updateSummaryCards()
         availableValue->setText(QString::number(available));
     if (occupiedValue)
         occupiedValue->setText(QString::number(occupied));
-}
-
-void RoomPage::addRoom()
-{
-    if (!roomManager)
-        return;
-
-    if (roomManager->getRoomCount() >= roomManager->getMaxRooms())
-    {
-        QMessageBox::warning(
-            this, "Room Limit Reached",
-            QString("Cannot add more rooms. Maximum capacity of %1 rooms reached.")
-                .arg(roomManager->getMaxRooms()));
-        return;
-    }
-
-    bool ok = roomManager->addRoom();
-    if (ok)
-    {
-        refreshAll();
-        emit dataChanged();
-
-        if (roomSelector->count() > 0)
-        {
-            roomSelector->setCurrentIndex(roomSelector->count() - 1);
-        }
-
-        Room *latest = roomManager->getRoomAt(roomManager->getRoomCount() - 1);
-        QString roomNum = latest ? QString::fromStdString(latest->roomNumber) : "New Room";
-
-        QMessageBox::information(
-            this, "Room Added",
-            QString("Room %1 has been added successfully to the system.").arg(roomNum));
-    }
-    else
-    {
-        QMessageBox::warning(this, "Error", "Failed to add a new room.");
-    }
 }
 
 void RoomPage::assignPatient()
@@ -653,7 +646,7 @@ void RoomPage::assignPatient()
         QMessageBox::information(
             this, "Patient Assigned",
             QString("Patient %1 (ID: %2) was successfully assigned to %3.")
-                .arg(QString::fromStdString(p->name))
+                .arg(QString::fromStdString(p->getName()))
                 .arg(patientId)
                 .arg(QString::fromStdString(room->roomNumber)));
     }

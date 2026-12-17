@@ -1,7 +1,5 @@
 #include "../include/RoomManager.h"
 #include "../include/PatientManager.h"
-#include <iostream>
-using namespace std;
 
 RoomManager::RoomManager(int limit)
 {
@@ -38,16 +36,12 @@ bool RoomManager::addRoom()
 {
 
     if (count >= maxRooms)
-    {
-        cout << "Room limit reached! Cannot add more rooms."
-             << endl;
         return false;
-    }
 
     Room newRoom;
 
     newRoom.roomID = nextRoomID;
-    newRoom.roomNumber = "R-" + to_string(nextRoomID);
+    newRoom.roomNumber = "R-" + std::to_string(nextRoomID);
     newRoom.patientID = -1;
     newRoom.status = AVAILABLE;
 
@@ -69,9 +63,6 @@ bool RoomManager::addRoom()
     count++;
     nextRoomID++;
 
-    cout << "Room " << newRoom.roomNumber
-         << " added successfully!" << endl;
-
     return true;
 }
 
@@ -80,86 +71,30 @@ bool RoomManager::assignRoom(
     int patientID,
     const PatientManager &patientManager)
 {
-    // 1. Validate Patient ID
-    if (patientID <= 0)
-    {
-        cout << "Invalid Patient ID!" << endl;
+    if (patientID <= 0 || patientManager.findPatientInfo(patientID) == nullptr)
         return false;
-    }
 
-    Patient *patient = patientManager.findPatientInfo(patientID);
-
-    if (patient == nullptr)
-    {
-        cout << "Patient ID " << patientID
-             << " does not exist!" << endl;
-        return false;
-    }
-
-    if (head == nullptr)
-    {
-        cout << "No emergency rooms available!" << endl;
-        return false;
-    }
-
-    // 4. Check duplicate patient assignment
-    RoomNode *current = head;
-
-    while (current != nullptr)
+    RoomNode *selectedRoom = nullptr;
+    for (RoomNode *current = head; current != nullptr; current = current->next)
     {
         if (current->data.patientID == patientID)
-        {
-            cout << "Patient is already assigned to a room!"
-                 << endl;
             return false;
-        }
-
-        current = current->next;
-    }
-
-    // 5. Find selected room
-    current = head;
-
-    while (current != nullptr)
-    {
         if (current->data.roomID == roomID)
-        {
-            // Check room availability
-            if (current->data.status == OCCUPIED)
-            {
-                cout << "Room is already occupied!" << endl;
-                return false;
-            }
-
-            // Assign patient
-            current->data.patientID = patientID;
-            current->data.status = OCCUPIED;
-
-            cout << "Patient " << patient->name
-                 << " (ID: " << patientID << ") assigned to "
-                 << current->data.roomNumber << " successfully!"
-                 << endl;
-
-            return true;
-        }
-
-        current = current->next;
+            selectedRoom = current;
     }
 
-    // 6. Room not found
-    cout << "Room ID " << roomID << " does not exist!"
-         << endl;
+    if (selectedRoom == nullptr || selectedRoom->data.status == OCCUPIED)
+        return false;
 
-    return false;
+    selectedRoom->data.patientID = patientID;
+    selectedRoom->data.status = OCCUPIED;
+    return true;
 }
 
 bool RoomManager::removeRoom(int roomID)
 {
     if (head == nullptr)
-    {
-        cout << "No rooms available to remove!" << endl;
         return false;
-    }
 
     RoomNode *current = head;
     RoomNode *prev = nullptr;
@@ -169,11 +104,7 @@ bool RoomManager::removeRoom(int roomID)
         if (current->data.roomID == roomID)
         {
             if (current->data.status == OCCUPIED)
-            {
-                cout << "Cannot remove room " << current->data.roomNumber
-                     << "! Room is currently occupied." << endl;
                 return false;
-            }
 
             if (current == head)
             {
@@ -188,9 +119,6 @@ bool RoomManager::removeRoom(int roomID)
                     tail = prev;
             }
 
-            cout << "Room " << current->data.roomNumber
-                 << " removed successfully!" << endl;
-
             delete current;
             count--;
             return true;
@@ -199,102 +127,6 @@ bool RoomManager::removeRoom(int roomID)
         prev = current;
         current = current->next;
     }
-
-    cout << "Room ID " << roomID << " does not exist!"
-         << endl;
-
-    return false;
-}
-
-void RoomManager::displayRooms() const
-{
-    if (head == nullptr)
-    {
-        cout << "No rooms to display!" << endl;
-        return;
-    }
-
-    cout << "\n===== EMERGENCY ROOMS (" << count << "/" << maxRooms << ") =====" << endl;
-
-    RoomNode *current = head;
-
-    while (current != nullptr)
-    {
-        cout << "Room ID: " << current->data.roomID
-             << " | Room Number: " << current->data.roomNumber
-             << " | Status: " << (current->data.status == AVAILABLE ? "AVAILABLE" : "OCCUPIED");
-
-        if (current->data.status == OCCUPIED)
-        {
-            cout << " | Patient ID: " << current->data.patientID;
-        }
-
-        cout << endl;
-
-        current = current->next;
-    }
-}
-
-bool RoomManager::assignRoom(int roomID, int patientID)
-{
-
-    if (patientID <= 0)
-    {
-        cout << "Invalid Patient ID!" << endl;
-        return false;
-    }
-
-    if (head == nullptr)
-    {
-        cout << "No emergency rooms available!" << endl;
-        return false;
-    }
-
-    // dubplicate
-    RoomNode *current = head;
-
-    while (current != nullptr)
-    {
-        if (current->data.patientID == patientID)
-        {
-            cout << "Patient is already assigned to a room!"
-                 << endl;
-            return false;
-        }
-
-        current = current->next;
-    }
-
-    current = head;
-
-    while (current != nullptr)
-    {
-        if (current->data.roomID == roomID)
-        {
-
-            if (current->data.status == OCCUPIED)
-            {
-                cout << "Room is already occupied!" << endl;
-                return false;
-            }
-
-            // Assign patient
-            current->data.patientID = patientID;
-            current->data.status = OCCUPIED;
-
-            cout << "Patient ID " << patientID << " assigned to "
-                 << current->data.roomNumber << " successfully!"
-                 << endl;
-
-            return true;
-        }
-
-        current = current->next;
-    }
-
-    // 5. Room not found
-    cout << "Room ID " << roomID << " does not exist!"
-         << endl;
 
     return false;
 }

@@ -40,12 +40,26 @@ template <> constexpr inline auto Dashboard::qt_create_metaobjectdata<qt_meta_ta
     QtMocHelpers::StringRefStorage qt_stringData {
         "Dashboard",
         "refreshStats",
-        ""
+        "",
+        "setTreatmentPage",
+        "TreatmentPage*",
+        "page",
+        "setPaymentManager",
+        "PaymentManager*",
+        "mgr"
     };
 
     QtMocHelpers::UintData qt_methods {
         // Slot 'refreshStats'
         QtMocHelpers::SlotData<void()>(1, 2, QMC::AccessPublic, QMetaType::Void),
+        // Slot 'setTreatmentPage'
+        QtMocHelpers::SlotData<void(TreatmentPage *)>(3, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 4, 5 },
+        }}),
+        // Slot 'setPaymentManager'
+        QtMocHelpers::SlotData<void(PaymentManager *)>(6, 2, QMC::AccessPublic, QMetaType::Void, {{
+            { 0x80000000 | 7, 8 },
+        }}),
     };
     QtMocHelpers::UintData qt_properties {
     };
@@ -70,10 +84,11 @@ void Dashboard::qt_static_metacall(QObject *_o, QMetaObject::Call _c, int _id, v
     if (_c == QMetaObject::InvokeMetaMethod) {
         switch (_id) {
         case 0: _t->refreshStats(); break;
+        case 1: _t->setTreatmentPage((*reinterpret_cast<std::add_pointer_t<TreatmentPage*>>(_a[1]))); break;
+        case 2: _t->setPaymentManager((*reinterpret_cast<std::add_pointer_t<PaymentManager*>>(_a[1]))); break;
         default: ;
         }
     }
-    (void)_a;
 }
 
 const QMetaObject *Dashboard::metaObject() const
@@ -95,14 +110,14 @@ int Dashboard::qt_metacall(QMetaObject::Call _c, int _id, void **_a)
     if (_id < 0)
         return _id;
     if (_c == QMetaObject::InvokeMetaMethod) {
-        if (_id < 1)
+        if (_id < 3)
             qt_static_metacall(this, _c, _id, _a);
-        _id -= 1;
+        _id -= 3;
     }
     if (_c == QMetaObject::RegisterMethodArgumentMetaType) {
-        if (_id < 1)
+        if (_id < 3)
             *reinterpret_cast<QMetaType *>(_a[0]) = QMetaType();
-        _id -= 1;
+        _id -= 3;
     }
     return _id;
 }
