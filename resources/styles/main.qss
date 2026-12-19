@@ -100,6 +100,7 @@ QLabel#sectionTitle {
     font-size: 18px;
     font-weight: bold;
     border: none;
+    background: transparent;
 }
 
 QFrame#contentPanel {

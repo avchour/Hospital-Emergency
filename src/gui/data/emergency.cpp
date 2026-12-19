@@ -163,27 +163,10 @@ void EmergencyQueue::setupUI()
 void EmergencyQueue::setupHeader()
 {
     QFrame *headerCard = new QFrame();
-    headerCard->setStyleSheet(
-        "QFrame {"
-        "background-color: #151D2B;"
-        "border-radius: 12px;"
-        "border: 1px solid #243247;"
-        "}");
 
     QHBoxLayout *headerLayout = new QHBoxLayout(headerCard);
     headerLayout->setContentsMargins(24, 18, 24, 18);
     headerLayout->setSpacing(16);
-
-    QLabel *iconBadge = new QLabel("♥");
-    iconBadge->setFixedSize(46, 46);
-    iconBadge->setAlignment(Qt::AlignCenter);
-    iconBadge->setStyleSheet(
-        "background-color: #DC2626;"
-        "color: white;"
-        "font-size: 22px;"
-        "font-weight: bold;"
-        "border-radius: 10px;"
-        "border: none;");
 
     QVBoxLayout *titleBlock = new QVBoxLayout();
     titleBlock->setSpacing(4);
@@ -193,7 +176,7 @@ void EmergencyQueue::setupHeader()
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
         "font-size: 24px;"
         "font-weight: bold;"
-        "color: #FFFFFF;"
+        "color: #172554;"
         "border: none;"
         "background: transparent;");
 
@@ -201,7 +184,7 @@ void EmergencyQueue::setupHeader()
     subtitle->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
         "font-size: 13px;"
-        "color: #CBD5E1;"
+        "color: #64748B;"
         "border: none;"
         "background: transparent;");
 
@@ -211,15 +194,12 @@ void EmergencyQueue::setupHeader()
     totalHeaderLabel = new QLabel("Total Emergency: 0");
     totalHeaderLabel->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #243247;"
-        "color: #F8FAFC;"
+        "color: #172554;"
         "font-size: 13px;"
         "font-weight: bold;"
         "padding: 8px 16px;"
-        "border-radius: 8px;"
-        "border: 1px solid #334155;");
+        "border-radius: 8px;");
 
-    headerLayout->addWidget(iconBadge);
     headerLayout->addLayout(titleBlock);
     headerLayout->addStretch();
     headerLayout->addWidget(totalHeaderLabel);
@@ -232,8 +212,8 @@ void EmergencyQueue::setupPriorityCards()
     QHBoxLayout *cardLayout = new QHBoxLayout();
     cardLayout->setSpacing(12);
 
-    auto createCard = [](const QString &nameStr, const QString &iconStr, const QString &accentColor,
-                         const QString &bgTint, QLabel *&countRef) -> QFrame *
+    auto createCard = [](const QString &nameStr,  const QString &accentColor,
+                         QLabel *&countRef) -> QFrame *
     {
         QFrame *card = new QFrame();
         card->setStyleSheet(
@@ -285,31 +265,17 @@ void EmergencyQueue::setupPriorityCards()
         textCol->addWidget(countRef);
         textCol->addWidget(desc);
 
-        QLabel *iconLabel = new QLabel(iconStr);
-        iconLabel->setFixedSize(40, 40);
-        iconLabel->setAlignment(Qt::AlignCenter);
-        iconLabel->setStyleSheet(
-            QString(
-                "background-color: %1;"
-                "color: %2;"
-                "font-size: 18px;"
-                "font-weight: bold;"
-                "border-radius: 8px;"
-                "border: none;")
-                .arg(bgTint, accentColor));
-
         outer->addLayout(textCol);
         outer->addStretch();
-        outer->addWidget(iconLabel, 0, Qt::AlignTop);
 
         return card;
     };
 
-    cardLayout->addWidget(createCard("RESUSCITATION", "!", "#B91C1C", "#FEE2E2", resuscitationCount));
-    cardLayout->addWidget(createCard("EMERGENT", "!", "#9A3412", "#FFEDD5", emergentCount));
-    cardLayout->addWidget(createCard("URGENT", "!", "#92400E", "#FEF3C7", urgentCount));
-    cardLayout->addWidget(createCard("LESS URGENT", "+", "#166534", "#DCFCE7", lessUrgentCount));
-    cardLayout->addWidget(createCard("NON-URGENT", "i", "#1D4ED8", "#DBEAFE", nonUrgentCount));
+    cardLayout->addWidget(createCard("RESUSCITATION", "#B91C1C", resuscitationCount));
+    cardLayout->addWidget(createCard("EMERGENT",  "#9A3412", emergentCount));
+    cardLayout->addWidget(createCard("URGENT", "#eeff00",  urgentCount));
+    cardLayout->addWidget(createCard("LESS URGENT","#166534", lessUrgentCount));
+    cardLayout->addWidget(createCard("NON-URGENT", "#1D4ED8",  nonUrgentCount));
 
     mainLayout->addLayout(cardLayout);
 }
@@ -369,7 +335,7 @@ void EmergencyQueue::setupFilterPanel(QHBoxLayout *contentLayout)
         {"All Patients", "#151D2B"},
         {"Resuscitation", "#B91C1C"},
         {"Emergent", "#9A3412"},
-        {"Urgent", "#92400E"},
+        {"Urgent", "#f1e207"},
         {"Less Urgent", "#166534"},
         {"Non-Urgent", "#1D4ED8"}};
 
@@ -526,7 +492,7 @@ void EmergencyQueue::setupQuickActions()
     updateStatusButton->setMinimumHeight(40);
     updateStatusButton->setEnabled(false);
     updateStatusButton->setCursor(Qt::PointingHandCursor);
-    updateStatusButton->setStyleSheet(UiHelpers::buttonStyle("#B45309", "#92400E"));
+    updateStatusButton->setStyleSheet(UiHelpers::buttonStyle("rgba(255, 230, 0, 0.79)", "#c7bb15"));
     connect(updateStatusButton, &QPushButton::clicked, this, &EmergencyQueue::updateSelectedStatus);
 
     removeButton = new QPushButton("Remove Patient");
@@ -809,7 +775,7 @@ void EmergencyQueue::displayPatients()
         viewBtn->setStyleSheet(
             "QPushButton {"
             "font-family: 'Gotham', 'Montserrat', sans-serif;"
-            "background-color: #151D2B;"
+            "background-color: #0220a7;"
             "color: #FFFFFF;"
             "font-size: 12px;"
             "font-weight: bold;"

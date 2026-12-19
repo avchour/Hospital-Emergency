@@ -60,18 +60,23 @@ void TreatmentPage::setupUI()
 
     // Title
     QLabel *title = new QLabel("Clinical Treatment Management");
-    title->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 26px; font-weight: bold; color: #d6dae7;");
-
-    QLabel *subtitle = new QLabel("Emergency patients are called by triage priority.");
-    subtitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 15px; color: #64748B;");
-
-    mainLayout->addWidget(title);
-    mainLayout->addWidget(subtitle);
-
+    // Main page title
+    title->setStyleSheet(
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "font-size: 26px;"
+        "font-weight: bold;"
+        "color: #172554;"
+        "background: transparent;");
     // Section 1: Emergency Waiting List
     QHBoxLayout *queueHeader = new QHBoxLayout();
     QLabel *qTitle = new QLabel("Waiting List for Surgery Room");
-    qTitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 18px; font-weight: bold; color: #f3f8ff;");
+    // Waiting list title
+    qTitle->setStyleSheet(
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "font-size: 18px;"
+        "font-weight: bold;"
+        "color: #172554;"
+        "background: transparent;");
 
     waitingCountLabel = new QLabel("Emergency Waiting: 0");
     waitingCountLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; font-weight: bold; color: #2563EB;");
@@ -100,7 +105,12 @@ void TreatmentPage::setupUI()
 
     // Section 2: ON OPERATION
     QLabel *onOpTitle = new QLabel("ON OPERATION");
-    onOpTitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 18px; font-weight: bold; color: #f0f2f5; margin-top: 6px;");
+    onOpTitle->setStyleSheet(
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "font-size: 18px;"
+        "font-weight: bold;"
+        "color: #172554;"
+        "background: transparent;");
     mainLayout->addWidget(onOpTitle);
 
     onOperationTable = new QTableWidget();
@@ -121,7 +131,12 @@ void TreatmentPage::setupUI()
 
     // Section 3: TREATMENT HISTORY
     QLabel *historyTitle = new QLabel("TREATMENT HISTORY");
-    historyTitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 18px; font-weight: bold; color: #f6f7fa; margin-top: 6px;");
+    historyTitle->setStyleSheet(
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "font-size: 18px;"
+        "font-weight: bold;"
+        "color: #172554;"
+        "background: transparent;");
     mainLayout->addWidget(historyTitle);
 
     historyTable = new QTableWidget();
