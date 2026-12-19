@@ -34,9 +34,9 @@ inline QString triagePriorityColor(TriagePriority priority)
 {
     switch (priority)
     {
-    case RESUSCITATION: return "#B91C1C"; // Darker foreground for readable badges and table text
+    case RESUSCITATION: return "#cc1c1c"; // Darker foreground for readable badges and table text
     case EMERGENT:      return "#9A3412";
-    case URGENT:        return "#92400E";
+    case URGENT:        return "#f5d312";
     case LESS_URGENT:   return "#166534";
     case NON_URGENT:    return "#1D4ED8";
     default:            return "#64748B";

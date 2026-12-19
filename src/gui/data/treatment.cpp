@@ -52,6 +52,8 @@ TreatmentPage::TreatmentPage(
 
 void TreatmentPage::setupUI()
 {
+    setObjectName("treatmentPage");
+
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->setSpacing(15);
     mainLayout->setContentsMargins(20, 20, 20, 20);

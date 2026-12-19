@@ -1,30 +1,99 @@
+
 /* ==========================================================
    GLOBAL APPLICATION TYPOGRAPHY
    Primary Font: Gotham
-   Fallback Font: Montserrat (Cross-platform: Windows & Linux)
+   Fallback Font: Montserrat
    ========================================================== */
 
 * {
-    font-family: "Gotham", "Montserrat", "Segoe UI", "Cantarell", "Liberation Sans", "DejaVu Sans", sans-serif;
+    font-family: "Gotham", "Montserrat", "Segoe UI",
+                 "Cantarell", "Liberation Sans",
+                 "DejaVu Sans", sans-serif;
 }
 
-QWidget, QLabel, QPushButton, QTableWidget, QTableView, QHeaderView,
-QHeaderView::section, QComboBox, QLineEdit, QSpinBox, QDoubleSpinBox,
-QTextEdit, QPlainTextEdit, QFrame {
-    font-family: "Gotham", "Montserrat", "Segoe UI", "Cantarell", "Liberation Sans", "DejaVu Sans", sans-serif;
+QWidget, QLabel, QPushButton, QTableWidget, QTableView,
+QHeaderView, QHeaderView::section, QComboBox,
+QLineEdit, QSpinBox, QDoubleSpinBox, QTextEdit,
+QPlainTextEdit, QFrame {
+    font-family: "Gotham", "Montserrat", "Segoe UI",
+                 "Cantarell", "Liberation Sans",
+                 "DejaVu Sans", sans-serif;
 }
 
 /* ==========================================================
-   DASHBOARD & SHARED SURFACES
+   GLOBAL COLORS
    ========================================================== */
 
+QWidget {
+    color: #1E293B;
+}
+
+QLabel {
+    color: #1E293B;
+    background-color: transparent;
+}
+
+/* ==========================================================
+   PAGE BACKGROUNDS
+   Main application background: #F7F8FA
+   ========================================================== */
+
+/* Main central area */
+QWidget#centralWidget {
+    background-color: #F7F8FA;
+    border: none;
+}
+
+/* Stacked page container */
+QStackedWidget {
+    background-color: #F7F8FA;
+    border: none;
+}
+
+/* Every direct page inside the stacked widget */
+QStackedWidget > QWidget {
+    background-color: #F7F8FA;
+    border: none;
+}
+
+/* Individual pages */
 QWidget#dashboardPage,
 QWidget#dashboardContainer,
+QWidget#patientPage,
+QWidget#emergencyPage,
+QWidget#doctorPage,
+QWidget#roomPage,
+QWidget#treatmentPage {
+    background-color: #F7F8FA;
+    border: none;
+}
+
+/* Scroll areas and their viewports */
+QScrollArea {
+    background-color: #F7F8FA;
+    border: none;
+}
+
+QScrollArea > QWidget {
+    background-color: #F7F8FA;
+    border: none;
+}
+
+QScrollArea > QWidget > QWidget {
+    background-color: #F7F8FA;
+    border: none;
+}
+
+/* Dashboard scroll area */
 QScrollArea#dashboardScroll,
 QScrollArea#dashboardScroll > QWidget > QWidget {
     background-color: #F7F8FA;
     border: none;
 }
+
+/* ==========================================================
+   DASHBOARD & SHARED SURFACES
+   ========================================================== */
 
 QLabel#sectionTitle {
     color: #172554;
@@ -50,10 +119,27 @@ QFrame#dashboardCard:hover {
 }
 
 /* ==========================================================
+   CARDS AND PANELS
+   ========================================================== */
+
+QFrame#headerCard,
+QFrame#tableCard,
+QFrame#filterPanel,
+QFrame#actionBar,
+QFrame#infoCard,
+QFrame#selectCard,
+QFrame#emergencyCard {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+}
+
+/* ==========================================================
    TABLE DEFAULTS
    ========================================================== */
 
-QTableWidget {
+QTableWidget,
+QTableView {
     background-color: #FFFFFF;
     alternate-background-color: #F8FAFC;
     color: #1E293B;
@@ -61,6 +147,12 @@ QTableWidget {
     gridline-color: #F1F5F9;
     selection-background-color: #DBEAFE;
     selection-color: #1E3A8A;
+}
+
+QTableWidget::item,
+QTableView::item {
+    color: #1E293B;
+    padding: 5px;
 }
 
 QHeaderView::section {
@@ -73,36 +165,34 @@ QHeaderView::section {
 }
 
 /* ==========================================================
-   SIDEBAR - HOSPITAL NAVY & GOLD ACCENT
+   SIDEBAR - LIGHT HOSPITAL THEME
    ========================================================== */
 
 QWidget#sidebar {
-    background-color: #151D2B;
+    background-color: #F4F6FA;
+    border: none;
 }
 
 QLabel#brandIcon {
-    background-color: #C49A45;
-    color: #151D2B;
-    border-radius: 9px;
-    font-size: 29px;
-    font-weight: bold;
+    background-color: transparent;
+    border: none;
 }
 
 QLabel#brandTitle {
-    color: #F5F0E5;
+    color: #172554;
     font-size: 14px;
     font-weight: bold;
     border: none;
 }
 
 QLabel#brandSubtitle {
-    color: #AAB5C5;
+    color: #64748B;
     font-size: 10px;
     border: none;
 }
 
 QLabel#menuHeading {
-    color: #8D9AAF;
+    color: #64748B;
     font-size: 10px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -112,7 +202,7 @@ QLabel#menuHeading {
 
 QPushButton#navButton {
     background-color: transparent;
-    color: #C5CEDB;
+    color: #475569;
     border: none;
     border-radius: 8px;
     text-align: left;
@@ -122,100 +212,20 @@ QPushButton#navButton {
 }
 
 QPushButton#navButton:hover {
-    background-color: #263449;
-    color: #FFFFFF;
+    background-color: #E8EDF5;
+    color: #172554;
 }
 
 QPushButton#navButton:checked {
-    background-color: #E0F2FE;
-    color: #0F2942;
+    background-color: #DBEAFE;
+    color: #1E40AF;
     border-radius: 8px;
-    border-left: none;
     font-weight: bold;
 }
 
 /* ==========================================================
-   SCROLLBAR STYLING - GLOBAL
+   INPUT FIELDS
    ========================================================== */
-
-QScrollBar:vertical {
-    background-color: #F1F5F9;
-    width: 12px;
-    margin: 0px;
-    border-radius: 6px;
-}
-
-QScrollBar::handle:vertical {
-    background-color: #94A3B8;
-    min-height: 36px;
-    border-radius: 6px;
-}
-
-QScrollBar::handle:vertical:hover {
-    background-color: #64748B;
-}
-
-QScrollBar::handle:vertical:pressed {
-    background-color: #475569;
-}
-
-QScrollBar::sub-line:vertical, QScrollBar::add-line:vertical {
-    height: 0px;
-    background: none;
-    border: none;
-}
-
-QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
-    background: none;
-}
-
-QScrollBar:horizontal {
-    background-color: #F1F5F9;
-    height: 12px;
-    margin: 0px;
-    border-radius: 6px;
-}
-
-QScrollBar::handle:horizontal {
-    background-color: #94A3B8;
-    min-width: 36px;
-    border-radius: 6px;
-}
-
-QScrollBar::handle:horizontal:hover {
-    background-color: #64748B;
-}
-
-QScrollBar::handle:horizontal:pressed {
-    background-color: #475569;
-}
-
-QScrollBar::sub-line:horizontal, QScrollBar::add-line:horizontal {
-    width: 0px;
-    background: none;
-    border: none;
-}
-
-QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
-    background: none;
-}
-
-
-/* ==========================================================
-   ACCESSIBLE FOREGROUND / SURFACE PAIRINGS
-   These are safe defaults for widgets that do not set a local
-   stylesheet. Explicit page-specific dark headers and badges
-   continue to use their own matching foreground colors.
-   ========================================================== */
-
-QWidget {
-    color: #1E293B;
-}
-
-QLabel {
-    color: #1E293B;
-    background: transparent;
-}
 
 QLineEdit,
 QTextEdit,
@@ -267,12 +277,20 @@ QComboBox QAbstractItemView {
     border: 1px solid #CBD5E1;
 }
 
+/* ==========================================================
+   CHECKBOXES AND RADIO BUTTONS
+   ========================================================== */
+
 QCheckBox,
 QRadioButton {
     color: #1E293B;
-    background: transparent;
+    background-color: transparent;
     spacing: 7px;
 }
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
 
 QPushButton {
     color: #1E293B;
@@ -284,28 +302,88 @@ QPushButton:disabled {
     border: 1px solid #CBD5E1;
 }
 
-QTableWidget,
-QTableView {
-    background-color: #FFFFFF;
-    alternate-background-color: #F8FAFC;
-    color: #1E293B;
-    selection-background-color: #DBEAFE;
-    selection-color: #1E3A8A;
+/* ==========================================================
+   SCROLLBAR STYLING
+   ========================================================== */
+
+QScrollBar:vertical {
+    background-color: #F1F5F9;
+    width: 12px;
+    margin: 0px;
+    border-radius: 6px;
 }
 
-QTableWidget::item,
-QTableView::item {
-    color: #1E293B;
+QScrollBar::handle:vertical {
+    background-color: #94A3B8;
+    min-height: 36px;
+    border-radius: 6px;
 }
 
-QHeaderView::section {
-    color: #334155;
+QScrollBar::handle:vertical:hover {
+    background-color: #64748B;
 }
+
+QScrollBar::handle:vertical:pressed {
+    background-color: #475569;
+}
+
+QScrollBar::sub-line:vertical,
+QScrollBar::add-line:vertical {
+    height: 0px;
+    background: none;
+    border: none;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: none;
+}
+
+QScrollBar:horizontal {
+    background-color: #F1F5F9;
+    height: 12px;
+    margin: 0px;
+    border-radius: 6px;
+}
+
+QScrollBar::handle:horizontal {
+    background-color: #94A3B8;
+    min-width: 36px;
+    border-radius: 6px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background-color: #64748B;
+}
+
+QScrollBar::handle:horizontal:pressed {
+    background-color: #475569;
+}
+
+QScrollBar::sub-line:horizontal,
+QScrollBar::add-line:horizontal {
+    width: 0px;
+    background: none;
+    border: none;
+}
+
+QScrollBar::add-page:horizontal,
+QScrollBar::sub-page:horizontal {
+    background: none;
+}
+
+/* ==========================================================
+   DIALOGS
+   ========================================================== */
 
 QDialog {
     background-color: #F7F8FA;
     color: #1E293B;
 }
+
+/* ==========================================================
+   TOOLTIP
+   ========================================================== */
 
 QToolTip {
     background-color: #172554;
@@ -313,3 +391,7 @@ QToolTip {
     border: 1px solid #334155;
     padding: 5px 8px;
 }
+
+/* ==========================================================
+   END OF MAIN THEME
+   ========================================================== */

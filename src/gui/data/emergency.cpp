@@ -134,8 +134,7 @@ void EmergencyQueue::resizeEvent(QResizeEvent *event)
 
 void EmergencyQueue::setupUI()
 {
-    setStyleSheet("background-color: #F7F8FA;");
-
+    setObjectName("emergencyPage");
     mainLayout = new QVBoxLayout(this);
     mainLayout->setSpacing(16);
     mainLayout->setContentsMargins(22, 20, 22, 20);

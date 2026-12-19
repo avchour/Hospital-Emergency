@@ -196,7 +196,7 @@ QString DoctorPage::formatDoctorId(int id)
 
 void DoctorPage::setupUI()
 {
-    setStyleSheet("background-color: #F7F8FA;");
+    setObjectName("doctorPage");
 
     QVBoxLayout *rootLayout = new QVBoxLayout(this);
     rootLayout->setContentsMargins(20, 18, 20, 18);

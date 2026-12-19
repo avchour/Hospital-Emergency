@@ -40,6 +40,8 @@ PatientPage::PatientPage(PatientManager *manager, QWidget *parent)
 
 void PatientPage::setupUI()
 {
+    setObjectName("patientPage");
+
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     mainLayout->setSpacing(15);
     mainLayout->setContentsMargins(20, 20, 20, 20);

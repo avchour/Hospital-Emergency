@@ -1,14 +1,5 @@
-
 <RCC>
     <qresource prefix="/">
-        <!-- 🎨 Global application stylesheet -->
         <file alias="styles/main.qss">styles/main.qss</file>
-
-        <!-- ✏️ MANUAL CHANGE:
-             Add future images here once files exist.
-
-        <file alias="images/background.png">images/background.png</file>
-        <file alias="images/logo.png">images/logo.png</file>
-        -->
-    </qresource>
+        <file alias="images/emergency.png">images/emergency.png</file>    </qresource>
 </RCC>

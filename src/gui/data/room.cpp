@@ -184,6 +184,8 @@ QPushButton *RoomPage::makeActionButton(
 
 void RoomPage::buildInterface()
 {
+    setObjectName("roomPage");
+
     QVBoxLayout *rootLayout = new QVBoxLayout(this);
     rootLayout->setContentsMargins(22, 18, 22, 22);
     rootLayout->setSpacing(16);

@@ -5,7 +5,7 @@ REM Always run from the folder where this .bat file is located
 cd /d "%~dp0"
 
 echo ============================================
-echo   Building & Running HospitalSystem (Qt6)
+echo   Building and Running HospitalSystem (Qt6)
 echo ============================================
 
 REM 1. Use the Qt 6.12.0 MinGW toolchain bundled for this project.
@@ -73,7 +73,7 @@ if errorlevel 1 (
 )
 
 echo [2/3] Compiling Release executable...
-mingw32-make -f Makefile.Release -j%NUMBER_OF_PROCESSORS%
+mingw32-make -f Makefile.Release -j4
 if errorlevel 1 (
     echo [ERROR] Compilation failed. Fix the C++ compiler errors above and try again.
     pause
