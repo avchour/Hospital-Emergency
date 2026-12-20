@@ -172,12 +172,11 @@ bool PatientManager::updatePatient(int id, PatientField field, const string &new
         return false;
     }
 
-    saveToFile(); // Save data
+    saveToFile();
 
     return true;
 }
 
-// Save data to file
 bool PatientManager::saveToFile(const string &filename) const
 {
     ofstream file(filename);
