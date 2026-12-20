@@ -3,6 +3,7 @@
 
 #include <string>
 #include "../model/Doctor.h"
+using namespace std;
 
 struct DoctorNode
 {

@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QList>
+#include <QCloseEvent>
 
 #include "../../include/DoctorManager.h"
 #include "../../include/PatientManager.h"
@@ -26,6 +27,9 @@ class MainWindow : public QMainWindow
 public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override = default;
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     // Shared backend instances

@@ -4,6 +4,8 @@
 #include "./PatientManager.h"
 #include "../model/triage.h"
 #include <array>
+#include <string>
+using namespace std;
 
 class PriorityQueue
 {
@@ -36,7 +38,12 @@ public:
     bool updatePriority(int patientID, TriagePriority newPriority);
     int getQueueCount() const;
     TriageRecord *getQueueRecordAt(int index) const;
-    std::array<int, 5> getPriorityCounts() const;
+    array<int, 5> getPriorityCounts() const;
+
+    bool saveToFile(const string &filename = "emergency.txt") const;
+
+    bool loadFromFile(const PatientManager &patientManager,
+                      const string &filename = "emergency.txt");
 };
 
 #endif
