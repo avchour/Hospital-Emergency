@@ -364,10 +364,10 @@ void EmergencyQueue::setupFilterPanel(QHBoxLayout *contentLayout)
                 "color: #0F172A;"
                 "}"
                 "QPushButton:checked {"
-                "background-color: #151D2B;"
-                "color: #FFFFFF;"
+                "background-color: #DBEAFE;"
+                "color: #1D4ED8;"
                 "font-weight: bold;"
-                "border: 1px solid #151D2B;"
+                "border: 1px solid #BFDBFE;"
                 "border-left: 4px solid %1;"
                 "}")
                 .arg(specs[i].accent));
@@ -1901,7 +1901,7 @@ void EmergencyQueue::viewPatientDetails(int patientID)
     closeBtn->setStyleSheet(
         "QPushButton {"
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
-        "background-color: #151D2B;"
+        "background-color: #1D4ED8;"
         "color: #FFFFFF;"
         "font-weight: bold;"
         "padding: 0 24px;"

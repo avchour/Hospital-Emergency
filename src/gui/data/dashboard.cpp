@@ -341,51 +341,66 @@ void Dashboard::setupUI()
 
     // Middle Section: Donut chart & legend
     QHBoxLayout *middleLayout = new QHBoxLayout();
-    middleLayout->setSpacing(16);
-
+    middleLayout->setSpacing(14);
+//fix margin
     QVBoxLayout *emergencyLayout = nullptr;
-    QFrame *emergencyPanel = createPanel("Emergency Priority Distribution", emergencyLayout);
-    emergencyLayout->setContentsMargins(16, 6, 16, 12);
-    emergencyLayout->setSpacing(6);
+    QFrame *emergencyPanel = createPanel( "Emergency Priority Distribution", emergencyLayout);
 
+    emergencyLayout->setSpacing(10);
+    // Chart and legend layout
     QHBoxLayout *chartLayout = new QHBoxLayout();
-    chartLayout->setContentsMargins(0, 0, 0, 0);
-    chartLayout->setSpacing(10);
+    chartLayout->setContentsMargins(40, 40, 0, 0);
+    chartLayout->setSpacing(20);
 
     donutChart = new PriorityDonutChart({0, 0, 0, 0, 0});
-    chartLayout->addWidget(donutChart, 0, Qt::AlignCenter);
+    donutChart->setFixedSize(180, 180);
 
     QVBoxLayout *legendLayout = new QVBoxLayout();
-    legendLayout->setSpacing(10);
+    legendLayout->setContentsMargins(40, 0, 0, 0);
+    legendLayout->setSpacing(12);
 
+    // Keep your existing priorities array and for loop here.
     const TriagePriority priorities[5] = {
         RESUSCITATION, EMERGENT, URGENT, LESS_URGENT, NON_URGENT};
 
     for (int i = 0; i < 5; i++)
     {
         QHBoxLayout *row = new QHBoxLayout();
+
         QLabel *dot = new QLabel();
         dot->setFixedSize(12, 12);
-        dot->setStyleSheet(QString("background-color: %1; border-radius: 6px;").arg(UiHelpers::triagePriorityColor(priorities[i])));
+        dot->setStyleSheet(
+            QString("background-color: %1; border-radius: 6px;")
+                .arg(UiHelpers::triagePriorityColor(priorities[i])));
 
-        QLabel *lbl = new QLabel(QString("%1 (Level %2)")
-                                     .arg(UiHelpers::triagePriorityName(priorities[i]))
-                                     .arg(i + 1));
-        lbl->setStyleSheet("font-size: 13px; color: #334155; font-weight: 500;");
+        QLabel *lbl = new QLabel(
+            QString("%1 (Level %2)")
+                .arg(UiHelpers::triagePriorityName(priorities[i]))
+                .arg(i + 1));
+        lbl->setStyleSheet(
+            "font-size: 13px; color: #334155; font-weight: 500;");
 
         priorityCountLabels[i] = new QLabel("0");
-        priorityCountLabels[i]->setStyleSheet("font-size: 14px; font-weight: bold; color: #0F172A;");
+        priorityCountLabels[i]->setStyleSheet(
+            "font-size: 14px; font-weight: bold; color: #0F172A;");
 
         row->addWidget(dot);
         row->addWidget(lbl, 1);
         row->addWidget(priorityCountLabels[i]);
+
         legendLayout->addLayout(row);
     }
+    // Add chart and legend ONCE.
+    chartLayout->addWidget(donutChart, 0, Qt::AlignCenter);
+    chartLayout->addLayout(legendLayout, 1);
+    chartLayout->addStretch(1);
 
-    chartLayout->addLayout(legendLayout);
     emergencyLayout->addLayout(chartLayout);
-    middleLayout->addWidget(emergencyPanel, 3);
+    emergencyLayout->addStretch(1);
+    middleLayout->setContentsMargins(0, 0, 0, 0);
+    middleLayout->setSpacing(14);
 
+    middleLayout->addWidget(emergencyPanel, 3);
     // Emergency Revenue Panel
     QVBoxLayout *revenueLayout = nullptr;
     QFrame *revenuePanel = createPanel("Emergency Revenue", revenueLayout);

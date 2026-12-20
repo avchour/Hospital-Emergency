@@ -60,99 +60,115 @@ void RoomPage::refreshAll()
 
 QWidget *RoomPage::buildHeader()
 {
-    QWidget *header = new QWidget;
-    header->setMinimumHeight(95);
-    header->setStyleSheet("background-color: #EEF6FF; border-radius: 12px; margin-bottom: 4px;");
+    QFrame *headerCard = new QFrame();
+    headerCard->setObjectName("headerCard");
+    headerCard->setStyleSheet(
+        "QFrame#headerCard {"
+        "background: transparent;"
+        "border: none;"
+        "}");
 
-    QHBoxLayout *layout = new QHBoxLayout(header);
-    layout->setContentsMargins(25, 15, 25, 15);
+    QHBoxLayout *headerLayout = new QHBoxLayout(headerCard);
+    headerLayout->setContentsMargins(22, 16, 22, 16);
+    headerLayout->setSpacing(14);
 
-    QLabel *icon = new QLabel("🛏");
-    icon->setStyleSheet("font-size: 38px; color: #1766A8;");
-    layout->addWidget(icon);
-
-    QVBoxLayout *textLayout = new QVBoxLayout;
+    // Title and subtitle
+    QVBoxLayout *textLayout = new QVBoxLayout();
     textLayout->setSpacing(3);
 
     QLabel *title = new QLabel("Room Management");
-    title->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 24px; font-weight: bold; color: #102F50;");
+    title->setStyleSheet(
+        "font-size: 22px;"
+        "font-weight: bold;"
+        "color: #172554;"
+        "background: transparent;"
+        "border: none;");
 
-    QLabel *subtitle = new QLabel("Manage emergency hospital rooms and patient assignments in real time");
-    subtitle->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 13px; color: #335372;");
+    QLabel *subtitle = new QLabel(
+        "Manage emergency hospital rooms and patient assignments");
+    subtitle->setStyleSheet(
+        "font-size: 13px;"
+        "color: #64748B;"
+        "background: transparent;"
+        "border: none;");
 
     textLayout->addWidget(title);
     textLayout->addWidget(subtitle);
-    layout->addLayout(textLayout);
-    layout->addStretch();
 
-    return header;
+    headerLayout->addLayout(textLayout);
+    headerLayout->addStretch();
+
+    return headerCard;
 }
-
 QFrame *RoomPage::buildSummaryCard(
     const QString &title,
-    QLabel *&valueLabel,
-    const QString &background,
-    const QString &numberColor)
+    QLabel *&valueLabel)
 {
-    QFrame *card = new QFrame;
-    card->setMinimumHeight(105);
+    QFrame *card = new QFrame();
+    card->setObjectName("dashboardCard");
+    card->setMinimumHeight(88);
+
     card->setStyleSheet(
-        QString(
-            "QFrame { background-color: %1; border-radius: 12px; border: 1px solid #E2E8F0; }"
-            "QLabel { border: none; }")
-            .arg(background));
+        "QFrame {"
+        "background-color: #FFFFFF;"
+        "border: 1px solid #E2E8F0;"
+        "border-radius: 12px;"
+        "}");
 
     QVBoxLayout *layout = new QVBoxLayout(card);
-    layout->setContentsMargins(22, 14, 22, 14);
-    layout->setSpacing(4);
+    layout->setContentsMargins(14, 12, 14, 12);
+    layout->setSpacing(2);
 
     QLabel *titleLabel = new QLabel(title);
-    titleLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 15px; font-weight: bold; color: #1E293B;");
+    titleLabel->setStyleSheet(
+        "font-size: 12px;"
+        "font-weight: 600;"
+        "color: #64748B;"
+        "background: transparent;"
+        "border: none;");
 
     valueLabel = new QLabel("0");
     valueLabel->setStyleSheet(
-        QString("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 30px; font-weight: bold; color: %1;")
-            .arg(numberColor));
+        "font-size: 24px;"
+        "font-weight: bold;"
+        "color: #000000;"
+        "background: transparent;"
+        "border: none;");
 
     layout->addWidget(titleLabel);
     layout->addWidget(valueLabel);
 
     return card;
 }
-
 QFrame *RoomPage::buildPanel(const QString &title)
 {
-    QFrame *panel = new QFrame;
+    QFrame *panel = new QFrame();
     panel->setStyleSheet(
         "QFrame {"
-        " background-color: #FFFFFF;"
-        " border: 1px solid #CBD5E1;"
-        " border-radius: 12px;"
+        "    background-color: #FFFFFF;"
+        "    border: 1px solid #E2E8F0;"
+        "    border-radius: 12px;"
         "}");
 
     QVBoxLayout *layout = new QVBoxLayout(panel);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0);
+    layout->setContentsMargins(16, 14, 16, 14);
+    layout->setSpacing(10);
 
-    QLabel *heading = new QLabel("  " + title);
-    heading->setMinimumHeight(48);
+    QLabel *heading = new QLabel(title);
+    heading->setMinimumHeight(30);
     heading->setStyleSheet(
         "QLabel {"
-        " font-family: 'Gotham', 'Montserrat', sans-serif;"
-        " background-color: #1E3A8A;"
-        " color: #FFFFFF;"
-        " font-size: 16px;"
-        " font-weight: bold;"
-        " border: none;"
-        " border-top-left-radius: 11px;"
-        " border-top-right-radius: 11px;"
-        " padding-left: 14px;"
+        "    background: transparent;"
+        "    color: #172554;"
+        "    font-size: 17px;"
+        "    font-weight: bold;"
+        "    border: none;"
         "}");
 
     layout->addWidget(heading);
+
     return panel;
 }
-
 QPushButton *RoomPage::makeActionButton(
     const QString &text,
     const QString &background)
@@ -197,13 +213,12 @@ void RoomPage::buildInterface()
     cardsLayout->setSpacing(14);
 
     QFrame *totalCard = buildSummaryCard(
-        "Total Rooms", totalValue, "#F0F9FF", "#0284C7");
-
+        "Total Rooms", totalValue);
     QFrame *availableCard = buildSummaryCard(
-        "Available Rooms", availableValue, "#F0FDF4", "#166534");
+        "Available Rooms", availableValue);
 
     QFrame *occupiedCard = buildSummaryCard(
-        "Occupied Rooms", occupiedValue, "#FEF2F2", "#DC2626");
+        "Occupied Rooms", occupiedValue);
 
     cardsLayout->addWidget(totalCard);
     cardsLayout->addWidget(availableCard);
@@ -215,7 +230,7 @@ void RoomPage::buildInterface()
     mainContentLayout->setSpacing(16);
 
     // Room actions panel
-    QFrame *actionsPanel = buildPanel("⚙  Room Actions");
+    QFrame *actionsPanel = buildPanel("Room Action");
     actionsPanel->setMinimumWidth(320);
     actionsPanel->setMaximumWidth(390);
 
@@ -228,12 +243,11 @@ void RoomPage::buildInterface()
     bodyLayout->setSpacing(10);
 
     QLabel *roomLabel = new QLabel("Room (Select Room)");
-    roomLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; font-weight: bold; color: #1E293B;");
+    roomLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; font-weight: bold; background: #F1F5F9; color: #1E293B; border: none");
 
     const QString comboStyle =
         "QComboBox {"
         " font-family: 'Gotham', 'Montserrat', sans-serif;"
-        " background-color: #FFFFFF;"
         " color: #0F172A;"
         " border: 1.5px solid #CBD5E1;"
         " border-radius: 8px;"
@@ -300,7 +314,7 @@ void RoomPage::buildInterface()
     roomSelector->view()->setMinimumWidth(300);
 
     QLabel *patientLabel = new QLabel("Patient (Select Patient)");
-    patientLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; font-weight: bold; color: #1E293B; margin-top: 6px;");
+    patientLabel->setStyleSheet("font-family: 'Gotham', 'Montserrat', sans-serif; font-size: 14px; font-weight: bold; background: #F1F5F9; color: #1E293B; margin-top: 6px; border: none");
 
     patientSelector = new QComboBox;
     patientSelector->setMinimumHeight(44);
@@ -316,9 +330,9 @@ void RoomPage::buildInterface()
     bodyLayout->addSpacing(10);
 
     QPushButton *assignButton =
-        makeActionButton("♟  Assign Patient", "#2563EB");
+        makeActionButton("Assign Patient", "#2563EB");
     QPushButton *releaseButton =
-        makeActionButton("↩  Release Room", "#DC2626");
+        makeActionButton("Release Room", "#DC2626");
 
     bodyLayout->addWidget(assignButton);
     bodyLayout->addWidget(releaseButton);
@@ -327,7 +341,7 @@ void RoomPage::buildInterface()
     actionsLayout->addWidget(actionsBody);
 
     // Room list panel
-    QFrame *tablePanel = buildPanel("☷  Emergency Rooms Status");
+    QFrame *tablePanel = buildPanel("Emergency Rooms Status");
     QVBoxLayout *tablePanelLayout =
         qobject_cast<QVBoxLayout *>(tablePanel->layout());
 

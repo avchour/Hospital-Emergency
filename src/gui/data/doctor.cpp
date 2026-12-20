@@ -122,7 +122,12 @@ void DoctorPage::setupHeader(QVBoxLayout *rootLayout)
 {
     QFrame *headerCard = new QFrame();
     headerCard->setObjectName("headerCard");
-
+    headerCard->setStyleSheet(
+        "QFrame#headerCard {"
+        "background: transparent;"
+        "border: none;"
+        "}");
+        
     QHBoxLayout *headerLayout = new QHBoxLayout(headerCard);
     headerLayout->setContentsMargins(22, 16, 22, 16);
     headerLayout->setSpacing(14);

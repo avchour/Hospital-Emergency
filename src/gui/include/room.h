@@ -44,9 +44,7 @@ private:
     QWidget *buildHeader();
     QFrame *buildSummaryCard(
         const QString &title,
-        QLabel *&valueLabel,
-        const QString &background,
-        const QString &numberColor);
+        QLabel *&valueLabel);
     QFrame *buildPanel(const QString &title);
     QPushButton *makeActionButton(const QString &text, const QString &background);
     void buildInterface();

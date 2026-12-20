@@ -58,10 +58,20 @@ void PatientPage::setupUI()
 
     // Controls: Search & Add
     QHBoxLayout *controls = new QHBoxLayout();
-
+//add padding
     searchInput = new QLineEdit();
     searchInput->setPlaceholderText("Search by Patient ID or Name...");
     searchInput->setMinimumHeight(40);
+    searchInput->setStyleSheet(
+        "QLineEdit {"
+        "font-family: 'Gotham', 'Montserrat', sans-serif;"
+        "background-color: #F8FAFC;"
+        "border: 1px solid #CBD5E1;"
+        "border-radius: 8px;"
+        "padding: 0 12px;"
+        "color: #0F172A;"
+        "}"
+        "QLineEdit:focus { border: 1px solid #2563EB; background-color: #FFFFFF; }");
     connect(searchInput, &QLineEdit::textChanged, this, &PatientPage::refreshTable);
 
     addButton = new QPushButton("+ Register New Patient");
@@ -77,9 +87,7 @@ void PatientPage::setupUI()
     // Table with Select checkbox column
     patientTable = new QTableWidget();
     patientTable->setColumnCount(7);
-    patientTable->setHorizontalHeaderLabels({
-        "Select", "Patient ID", "Full Name", "Age", "Gender", "Phone", "Address"
-    });
+    patientTable->setHorizontalHeaderLabels({"Select", "Patient ID", "Full Name", "Age", "Gender", "Phone", "Address"});
     patientTable->horizontalHeader()->setMinimumSectionSize(65);
     UiHelpers::configureSmoothTable(patientTable, false);
     connect(patientTable, &QTableWidget::cellClicked, this, &PatientPage::selectPatientFromRow);
@@ -256,7 +264,8 @@ void PatientPage::refreshTable()
     for (int i = 0; i < count; i++)
     {
         Patient *p = patientManager->getPatientAt(i);
-        if (!p) continue;
+        if (!p)
+            continue;
 
         const QString idStr = QString::number(p->id);
         const QString nameStr = QString::fromStdString(p->name);
@@ -287,10 +296,10 @@ void PatientPage::refreshTable()
             selectedStillVisible = true;
         }
 
-        connect(cb, &QCheckBox::toggled, this, [this, pId = p->id, cb](bool checked) {
+        connect(cb, &QCheckBox::toggled, this, [this, pId = p->id, cb](bool checked)
+                {
             if (isUpdatingSelection) return;
-            onPatientCheckboxToggled(pId, checked, cb);
-        });
+            onPatientCheckboxToggled(pId, checked, cb); });
 
         cellLayout->addWidget(cb);
         patientTable->setCellWidget(row, 0, cellWidget);
@@ -387,7 +396,8 @@ void PatientPage::addPatient()
     form.addRow(&btnLayout);
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-    connect(&saveBtn, &QPushButton::clicked, [&]() {
+    connect(&saveBtn, &QPushButton::clicked, [&]()
+            {
         const std::string nameVal = nameEdit.text().trimmed().toStdString();
         if (nameVal.empty())
         {
@@ -398,8 +408,7 @@ void PatientPage::addPatient()
         const std::string phoneVal = phoneEdit.text().trimmed().toStdString();
         if (!phoneVal.empty() && !Utils::isValidPhone(phoneVal))
         {
-            QMessageBox::warning(&dialog, "Input Error",
-                                 "Phone number may contain only digits, spaces, '+', or '-'.");
+            QMessageBox::warning(&dialog, "Input Error", "Phone number may contain only digits, spaces, '+', or '-'.");
             return;
         }
 
@@ -416,8 +425,7 @@ void PatientPage::addPatient()
         QMessageBox::information(this, "Success", "Registered patient successfully with ID: " + QString::number(newId));
         dialog.accept();
         refreshTable();
-        emit dataChanged();
-    });
+        emit dataChanged(); });
 
     dialog.exec();
 }
@@ -478,7 +486,8 @@ void PatientPage::editPatient()
     form.addRow(&btnLayout);
 
     connect(&cancelBtn, &QPushButton::clicked, &dialog, &QDialog::reject);
-    connect(&saveBtn, &QPushButton::clicked, [&]() {
+    connect(&saveBtn, &QPushButton::clicked, [&]()
+            {
         const std::string nameVal = nameEdit.text().trimmed().toStdString();
         if (nameVal.empty())
         {
@@ -510,8 +519,7 @@ void PatientPage::editPatient()
         QMessageBox::information(this, "Success", "Patient information updated.");
         dialog.accept();
         refreshTable();
-        emit dataChanged();
-    });
+        emit dataChanged(); });
 
     dialog.exec();
 }
@@ -534,8 +542,7 @@ void PatientPage::removeSelectedPatient()
         this,
         "Confirm Deletion",
         "Are you sure you want to remove patient #" + QString::number(patientId) + " (" + name + ")?",
-        QMessageBox::Yes | QMessageBox::No
-    );
+        QMessageBox::Yes | QMessageBox::No);
 
     if (reply == QMessageBox::Yes)
     {
