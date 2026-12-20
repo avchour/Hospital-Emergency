@@ -18,6 +18,10 @@
 #include <QDate>
 #include <QIcon>
 #include <QSize>
+#include <QFile>
+#include <QMessageBox>
+#include <cstdlib>
+using namespace std;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent),
@@ -38,6 +42,28 @@ MainWindow::MainWindow(QWidget *parent)
 
 void MainWindow::initSampleData()
 {
+    if (QFile::exists("patients.txt"))
+    {
+        if (!patientManager.loadFromFile())
+        {
+            QMessageBox::critical(
+                this,
+                "Error",
+                "Cannot load patient data!");
+
+            exit(EXIT_FAILURE);
+        }
+
+        for (int i = 0; i < 10; ++i)
+        {
+            roomManager.addRoom();
+        }
+
+        doctorManager.seedDefaultDoctors();
+
+        return;
+    }
+
     // Register initial core patients
     Patient *p1 = new Patient{
         0, "Vannak Kim", 58, "Male",

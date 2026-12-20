@@ -1,5 +1,6 @@
 #ifndef PATIENTMANAGER_H
 #define PATIENTMANAGER_H
+
 #include <string>
 #include "../model/Patient.h"
 
@@ -11,6 +12,7 @@ enum PatientField
     PHONE,
     ADDRESS
 };
+
 class PatientManager
 {
 private:
@@ -34,15 +36,19 @@ private:
     int nextPatientID = 1;
 
 public:
-    
     PatientManager();
     ~PatientManager();
+
     int addPatient(Patient *patient);
     int getPatientCount() const;
     Patient *findPatientInfo(int id) const;
     Patient *getPatientAt(int index) const;
     bool removePatient(int id);
     bool updatePatient(int id, PatientField field, const std::string &newValue);
+
+    // File handling
+    bool saveToFile(const std::string &filename = "patients.txt") const;
+    bool loadFromFile(const std::string &filename = "patients.txt");
 };
 
 #endif

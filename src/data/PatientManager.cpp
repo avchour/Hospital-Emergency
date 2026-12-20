@@ -1,7 +1,12 @@
 #include "../include/PatientManager.h"
 #include "../include/utils.h"
 #include <string>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+
 using namespace std;
+
 PatientManager::PatientManager() = default;
 
 PatientManager::~PatientManager()
@@ -23,8 +28,8 @@ PatientManager::~PatientManager()
     count = 0;
 }
 
-int PatientManager::addPatient( Patient *patient)
-{ 
+int PatientManager::addPatient(Patient *patient)
+{
     if (patient == nullptr)
         return 0;
 
@@ -41,7 +46,11 @@ int PatientManager::addPatient( Patient *patient)
         tail->next = patientNode;
         tail = patientNode;
     }
+
     count++;
+
+    saveToFile();
+
     return patient->id;
 }
 
@@ -50,7 +59,7 @@ int PatientManager::getPatientCount() const
     return count;
 }
 
-Patient *PatientManager::findPatientInfo(int id)const
+Patient *PatientManager::findPatientInfo(int id) const
 {
     PatientNode *current = head;
 
@@ -67,9 +76,8 @@ Patient *PatientManager::findPatientInfo(int id)const
 
 Patient *PatientManager::getPatientAt(int index) const
 {
-
-
     PatientNode *cur = head;
+
     for (int i = 0; i < index && cur != nullptr; i++)
     {
         cur = cur->next;
@@ -97,6 +105,7 @@ bool PatientManager::removePatient(int id)
             {
                 prev->next = cur->next;
             }
+
             if (cur == tail)
             {
                 tail = prev;
@@ -105,8 +114,12 @@ bool PatientManager::removePatient(int id)
             delete cur->patient;
             delete cur;
             count--;
+
+            saveToFile();
+
             return true;
         }
+
         prev = cur;
         cur = cur->next;
     }
@@ -116,7 +129,7 @@ bool PatientManager::removePatient(int id)
 
 bool PatientManager::updatePatient(int id, PatientField field, const string &newValue)
 {
-    Patient *patient  = findPatientInfo(id);
+    Patient *patient = findPatientInfo(id);
 
     if (patient == nullptr)
         return false;
@@ -159,5 +172,84 @@ bool PatientManager::updatePatient(int id, PatientField field, const string &new
         return false;
     }
 
+    saveToFile(); // Save data
+
     return true;
+}
+
+// Save data to file
+bool PatientManager::saveToFile(const string &filename) const
+{
+    ofstream file(filename);
+
+    if (!file.is_open())
+    {
+        cerr << "Cannot open patient file!" << endl;
+        return false;
+    }
+
+    file << nextPatientID << endl;
+
+    PatientNode *cur = head;
+
+    while (cur != nullptr)
+    {
+        Patient *p = cur->patient;
+
+        file << p->id << " "
+             << quoted(p->name) << " "
+             << p->age << " "
+             << quoted(p->gender) << " "
+             << quoted(p->phone) << " "
+             << quoted(p->address) << endl;
+
+        cur = cur->next;
+    }
+
+    file.close();
+
+    return !file.fail();
+}
+
+// Load data from file
+bool PatientManager::loadFromFile(const string &filename)
+{
+    ifstream file(filename);
+
+    if (!file.is_open() || head != nullptr)
+        return false;
+
+    if (!(file >> nextPatientID) || nextPatientID <= 0)
+        return false;
+
+    Patient p;
+
+    while (file >> ws && !file.eof())
+    {
+        if (!(file >> p.id >> quoted(p.name) >> p.age >> quoted(p.gender) >> quoted(p.phone) >> quoted(p.address)))
+        {
+            return false;
+        }
+
+        Patient *patient = new Patient(p);
+        PatientNode *patientNode = new PatientNode(patient);
+
+        if (head == nullptr)
+        {
+            head = patientNode;
+            tail = patientNode;
+        }
+        else
+        {
+            tail->next = patientNode;
+            tail = patientNode;
+        }
+
+        if (patient->id >= nextPatientID)
+            nextPatientID = patient->id + 1;
+
+        count++;
+    }
+
+    return file.eof() && !file.bad();
 }
