@@ -2,6 +2,8 @@
 #define ROOMMANAGER_H
 
 #include "../model/room.h"
+#include <string>
+using namespace std;
 
 class PatientManager;
 
@@ -47,6 +49,9 @@ public:
     Room *findRoom(int roomID) const;
     int getAvailableCount() const;
     int getOccupiedCount() const;
+
+    bool saveToFile(const string &filename = "rooms.txt") const;
+    bool loadFromFile(const string &filename = "rooms.txt");
 };
 
 #endif

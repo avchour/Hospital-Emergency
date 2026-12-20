@@ -21,6 +21,7 @@
 #include <QFile>
 #include <QMessageBox>
 #include <cstdlib>
+
 using namespace std;
 
 MainWindow::MainWindow(QWidget *parent)
@@ -38,6 +39,16 @@ MainWindow::MainWindow(QWidget *parent)
 
     initSampleData();
 
+    // Save initial room data
+    if (!QFile::exists("rooms.txt"))
+    {
+        if (!roomManager.saveToFile())
+        {
+            QMessageBox::warning(this, "Error",
+                                 "Cannot save room data!");
+        }
+    }
+
     // Load doctor data
     if (QFile::exists("doctors.txt"))
     {
@@ -52,7 +63,12 @@ MainWindow::MainWindow(QWidget *parent)
     else
     {
         doctorManager.seedDefaultDoctors();
-        doctorManager.saveToFile("doctors.txt");
+
+        if (!doctorManager.saveToFile("doctors.txt"))
+        {
+            QMessageBox::warning(this, "Error",
+                                 "Cannot save doctor data!");
+        }
     }
 
     setupUI();
@@ -60,30 +76,36 @@ MainWindow::MainWindow(QWidget *parent)
 
 void MainWindow::initSampleData()
 {
+    // Load room data
+    bool hasRoomFile = QFile::exists("rooms.txt");
+
+    if (hasRoomFile)
+    {
+        if (!roomManager.loadFromFile())
+        {
+            QMessageBox::critical(this, "Error",
+                                  "Cannot load room data!");
+
+            std::exit(EXIT_FAILURE);
+        }
+    }
+    else
+    {
+        for (int i = 0; i < 10; ++i)
+        {
+            roomManager.addRoom();
+        }
+    }
+
+    // Load patient data
     if (QFile::exists("patients.txt"))
     {
         if (!patientManager.loadFromFile())
         {
-            QMessageBox::critical(
-                this,
-                "Error",
-                "Cannot load patient data!");
+            QMessageBox::critical(this, "Error",
+                                  "Cannot load patient data!");
 
-            exit(EXIT_FAILURE);
-        }
-
-        // for (int i = 0; i < 10; ++i)
-        // {
-        //     roomManager.addRoom();
-        // }
-
-        // // doctorManager.seedDefaultDoctors();
-
-        // return;
-
-        for (int i = 0; i < 10; ++i)
-        {
-            roomManager.addRoom();
+            std::exit(EXIT_FAILURE);
         }
 
         return;
@@ -140,21 +162,12 @@ void MainWindow::initSampleData()
         id5, "Minor ankle sprain and superficial abrasion",
         36.9, 72, 120, 80, 16, 99, NON_URGENT});
 
-    // Initialize Emergency Rooms
-    for (int i = 0; i < 10; ++i)
-    {
-        roomManager.addRoom();
-    }
-
     // Assign existing sample emergency patients to rooms
-    roomManager.assignRoom(1, id1, patientManager);
-    roomManager.assignRoom(3, id3, patientManager);
-
-    // Seed initial hospital doctors
-    doctorManager.seedDefaultDoctors();
-
-    roomManager.assignRoom(1, id1, patientManager);
-    roomManager.assignRoom(3, id3, patientManager);
+    if (!hasRoomFile)
+    {
+        roomManager.assignRoom(1, id1, patientManager);
+        roomManager.assignRoom(3, id3, patientManager);
+    }
 }
 
 void MainWindow::setupUI()
@@ -481,6 +494,13 @@ void MainWindow::refreshAllPages(QWidget *source)
     {
         QMessageBox::warning(this, "Error",
                              "Cannot save doctor data!");
+    }
+
+    // Save room data
+    if (!roomManager.saveToFile())
+    {
+        QMessageBox::warning(this, "Error",
+                             "Cannot save room data!");
     }
 
     if (dashboardPage && source != dashboardPage)

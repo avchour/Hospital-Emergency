@@ -1,5 +1,7 @@
 #include "../include/RoomManager.h"
 #include "../include/PatientManager.h"
+#include <fstream>
+#include <sstream>
 
 RoomManager::RoomManager(int limit)
 {
@@ -214,4 +216,98 @@ int RoomManager::getOccupiedCount() const
         current = current->next;
     }
     return occ;
+}
+
+bool RoomManager::saveToFile(const std::string &filename) const
+{
+    std::ofstream out(filename);
+
+    if (!out.is_open())
+        return false;
+
+    out << nextRoomID << "\n";
+
+    RoomNode *current = head;
+
+    while (current != nullptr)
+    {
+        const Room &r = current->data;
+
+        out << r.roomID << "|"
+            << r.roomNumber << "|"
+            << r.patientID << "|"
+            << r.status << "\n";
+
+        current = current->next;
+    }
+
+    out.close();
+
+    return !out.fail();
+}
+
+bool RoomManager::loadFromFile(const std::string &filename)
+{
+    std::ifstream in(filename);
+
+    if (!in.is_open() || head != nullptr)
+        return false;
+
+    if (!(in >> nextRoomID) || nextRoomID <= 0)
+        return false;
+
+    std::string line;
+    std::getline(in, line);
+
+    while (std::getline(in, line))
+    {
+        if (line.empty())
+            continue;
+
+        std::stringstream ss(line);
+
+        Room r;
+        int status;
+        char separator1, separator2;
+
+        if (!(ss >> r.roomID >> separator1) ||
+            separator1 != '|' ||
+            !std::getline(ss, r.roomNumber, '|') ||
+            !(ss >> r.patientID >> separator2 >> status) ||
+            separator2 != '|')
+        {
+            return false;
+        }
+
+        if (status != AVAILABLE && status != OCCUPIED)
+            return false;
+
+        if (count >= maxRooms || r.roomID <= 0 ||
+            findRoom(r.roomID) != nullptr)
+        {
+            return false;
+        }
+
+        r.status = static_cast<RoomStatus>(status);
+
+        RoomNode *newNode = new RoomNode(r);
+
+        if (head == nullptr)
+        {
+            head = newNode;
+            tail = newNode;
+        }
+        else
+        {
+            tail->next = newNode;
+            tail = newNode;
+        }
+
+        count++;
+
+        if (r.roomID >= nextRoomID)
+            nextRoomID = r.roomID + 1;
+    }
+
+    return in.eof() && !in.bad();
 }

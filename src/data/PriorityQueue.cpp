@@ -1,6 +1,9 @@
 #include "../include/PriorityQueue.h"
 #include "../model/Patient.h"
 #include <iostream>
+#include <fstream>
+#include <iomanip>
+using namespace std;
 
 PriorityQueue::PriorityQueue() = default;
 
@@ -24,43 +27,42 @@ int PriorityQueue::getQueueCount() const
     return count;
 }
 
-bool PriorityQueue::enqueuePatient(TriageRecord *triage) 
-{ 
-    if (triage == nullptr) 
-        return false; 
- 
-    QueueNode *queueNode = new QueueNode(triage); 
-    QueueNode *cur = head; 
+bool PriorityQueue::enqueuePatient(TriageRecord *triage)
+{
+    if (triage == nullptr)
+        return false;
+
+    QueueNode *queueNode = new QueueNode(triage);
+    QueueNode *cur = head;
     QueueNode *prev = nullptr;
 
     if (head == nullptr)
-    { 
-        head = queueNode; 
-        tail = queueNode; 
-    } 
-    else 
+    {
+        head = queueNode;
+        tail = queueNode;
+    }
+    else
     {
         while (cur != nullptr && cur->triage->priority <= triage->priority)
         {
             prev = cur;
             cur = cur->next;
         }
-        if (prev == nullptr) 
-        { 
-            queueNode->next = head; 
-            head = queueNode; 
-        } 
-        else 
-        { 
-            prev->next = queueNode; 
-            queueNode->next = cur; 
- 
-            if (cur == nullptr) 
-            { 
-                tail = queueNode; 
-            } 
-        }  
- 
+        if (prev == nullptr)
+        {
+            queueNode->next = head;
+            head = queueNode;
+        }
+        else
+        {
+            prev->next = queueNode;
+            queueNode->next = cur;
+
+            if (cur == nullptr)
+            {
+                tail = queueNode;
+            }
+        }
     }
     count++;
     return true;
@@ -129,7 +131,7 @@ TriageRecord *PriorityQueue::findPatientRecord(int patientID) const
     return nullptr;
 }
 
-bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
+bool PriorityQueue::updatePriority(int patientID, TriagePriority newPriority)
 {
     if (newPriority < RESUSCITATION ||
         newPriority > NON_URGENT)
@@ -191,7 +193,7 @@ bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
 
     return true;
 }
- TriageRecord *PriorityQueue::getQueueRecordAt(int index) const
+TriageRecord *PriorityQueue::getQueueRecordAt(int index) const
 
 {
 
@@ -206,16 +208,14 @@ bool PriorityQueue::updatePriority(int patientID,TriagePriority newPriority)
     {
 
         cur = cur->next;
-
     }
 
     return cur->triage;
-
 }
 
-std::array<int, 5> PriorityQueue::getPriorityCounts() const
+array<int, 5> PriorityQueue::getPriorityCounts() const
 {
-    std::array<int, 5> priorityCounts = {0, 0, 0, 0, 0};
+    array<int, 5> priorityCounts = {0, 0, 0, 0, 0};
 
     QueueNode *current = head;
 
@@ -235,4 +235,74 @@ std::array<int, 5> PriorityQueue::getPriorityCounts() const
     }
 
     return priorityCounts;
+}
+
+bool PriorityQueue::saveToFile(const std::string &filename) const
+{
+    ofstream out(filename);
+
+    if (!out.is_open())
+        return false;
+
+    QueueNode *cur = head;
+
+    while (cur != nullptr)
+    {
+        TriageRecord *t = cur->triage;
+
+        out << t->patientID << " "
+            << quoted(t->symptoms) << " "
+            << t->temperature << " "
+            << t->heartRate << " "
+            << t->bloodPressureSystolic << " "
+            << t->bloodPressureDiastolic << " "
+            << t->respiratoryRate << " "
+            << t->oxygenSaturation << " "
+            << t->priority << "\n";
+
+        cur = cur->next;
+    }
+
+    out.close();
+
+    return !out.fail();
+}
+
+bool PriorityQueue::loadFromFile(
+    const PatientManager &patientManager,
+    const std::string &filename)
+{
+    std::ifstream in(filename);
+
+    if (!in.is_open() || head != nullptr)
+        return false;
+
+    TriageRecord t;
+    int priority;
+
+    while (in >> std::ws && !in.eof())
+    {
+        if (!(in >> t.patientID >> std::quoted(t.symptoms) >> t.temperature >> t.heartRate >> t.bloodPressureSystolic >> t.bloodPressureDiastolic >> t.respiratoryRate >> t.oxygenSaturation >> priority))
+        {
+            return false;
+        }
+
+        if (priority < RESUSCITATION ||
+            priority > NON_URGENT)
+        {
+            return false;
+        }
+
+        if (patientManager.findPatientInfo(t.patientID) == nullptr ||
+            findPatientRecord(t.patientID) != nullptr)
+        {
+            return false;
+        }
+
+        t.priority = static_cast<TriagePriority>(priority);
+
+        enqueuePatient(new TriageRecord(t));
+    }
+
+    return in.eof() && !in.bad();
 }
