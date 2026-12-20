@@ -288,7 +288,7 @@ bool DoctorManager::loadFromFile(const std::string &filePath)
 
 bool DoctorManager::saveToFile(const std::string &filePath) const
 {
-    std::ofstream out(filePath, std::ios::trunc);
+    ofstream out(filePath, ios::trunc);
     if (!out.is_open())
         return false;
 
@@ -305,7 +305,9 @@ bool DoctorManager::saveToFile(const std::string &filePath) const
             << d.currentPatientId << "\n";
     }
 
-    return static_cast<bool>(out);
+    out.close();
+
+    return !out.fail();
 }
 
 bool DoctorManager::isWithinShift(const std::string &shift)

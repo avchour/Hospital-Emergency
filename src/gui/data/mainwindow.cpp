@@ -37,6 +37,24 @@ MainWindow::MainWindow(QWidget *parent)
     resize(1400, 850);
 
     initSampleData();
+
+    // Load doctor data
+    if (QFile::exists("doctors.txt"))
+    {
+        if (!doctorManager.loadFromFile("doctors.txt"))
+        {
+            QMessageBox::critical(this, "Error",
+                                  "Cannot load doctor data!");
+
+            std::exit(EXIT_FAILURE);
+        }
+    }
+    else
+    {
+        doctorManager.seedDefaultDoctors();
+        doctorManager.saveToFile("doctors.txt");
+    }
+
     setupUI();
 }
 
@@ -54,12 +72,19 @@ void MainWindow::initSampleData()
             exit(EXIT_FAILURE);
         }
 
+        // for (int i = 0; i < 10; ++i)
+        // {
+        //     roomManager.addRoom();
+        // }
+
+        // // doctorManager.seedDefaultDoctors();
+
+        // return;
+
         for (int i = 0; i < 10; ++i)
         {
             roomManager.addRoom();
         }
-
-        doctorManager.seedDefaultDoctors();
 
         return;
     }
@@ -127,6 +152,9 @@ void MainWindow::initSampleData()
 
     // Seed initial hospital doctors
     doctorManager.seedDefaultDoctors();
+
+    roomManager.assignRoom(1, id1, patientManager);
+    roomManager.assignRoom(3, id3, patientManager);
 }
 
 void MainWindow::setupUI()
@@ -448,6 +476,13 @@ void MainWindow::setupUI()
 
 void MainWindow::refreshAllPages(QWidget *source)
 {
+    // Save doctor data
+    if (!doctorManager.saveToFile("doctors.txt"))
+    {
+        QMessageBox::warning(this, "Error",
+                             "Cannot save doctor data!");
+    }
+
     if (dashboardPage && source != dashboardPage)
         dashboardPage->refreshStats();
 
