@@ -36,110 +36,6 @@
 
 #include <algorithm>
 
-namespace
-{
-
-class PulseSparklineWidget : public QWidget
-{
-public:
-    explicit PulseSparklineWidget(const QColor &lineColor, QWidget *parent = nullptr)
-        : QWidget(parent), color(lineColor)
-    {
-        setFixedSize(92, 42);
-        setAttribute(Qt::WA_TransparentForMouseEvents);
-    }
-
-protected:
-    void paintEvent(QPaintEvent *) override
-    {
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-
-        QColor stroke = color;
-        stroke.setAlpha(95);
-        painter.setPen(QPen(stroke, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-
-        const qreal midY = height() * 0.58;
-        QPainterPath path;
-        path.moveTo(2, midY);
-        path.lineTo(width() * 0.24, midY);
-        path.lineTo(width() * 0.34, midY - 7);
-        path.lineTo(width() * 0.44, midY + 4);
-        path.lineTo(width() * 0.56, 6);
-        path.lineTo(width() * 0.68, height() - 5);
-        path.lineTo(width() * 0.78, midY);
-        path.lineTo(width() - 2, midY);
-        painter.drawPath(path);
-    }
-
-private:
-    QColor color;
-};
-
-class DoctorIllustrationWidget : public QWidget
-{
-public:
-    explicit DoctorIllustrationWidget(QWidget *parent = nullptr)
-        : QWidget(parent)
-    {
-        setMinimumHeight(130);
-    }
-
-protected:
-    void paintEvent(QPaintEvent *) override
-    {
-        QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing);
-
-        QRectF bgRect(0, 0, width(), height());
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor("#F1F5FD"));
-        p.drawRoundedRect(bgRect, 10, 10);
-
-        const qreal cx = width() / 2.0;
-        const qreal cy = height() / 2.0 + 10.0;
-
-        // Coat / shoulders
-        p.setPen(QPen(QColor("#1E293B"), 2));
-        p.setBrush(QColor("#FFFFFF"));
-        p.drawRoundedRect(QRectF(cx - 28, cy + 8, 56, 36), 14, 14);
-
-        // Teal medical shirt V-neck
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor("#93C5FD"));
-        QPolygonF shirt;
-        shirt << QPointF(cx - 10, cy + 9)
-              << QPointF(cx + 10, cy + 9)
-              << QPointF(cx, cy + 28);
-        p.drawPolygon(shirt);
-
-        // Stethoscope loop
-        p.setPen(QPen(QColor("#334155"), 2));
-        p.setBrush(Qt::NoBrush);
-        p.drawArc(QRectF(cx - 15, cy + 5, 30, 26), 190 * 16, 160 * 16);
-
-        // Head
-        p.setPen(QPen(QColor("#1E293B"), 2));
-        p.setBrush(QColor("#FDE68A"));
-        p.drawEllipse(QPointF(cx, cy - 12), 16, 16);
-
-        // Hair cap
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor("#1E293B"));
-        p.drawChord(QRectF(cx - 16, cy - 28, 32, 22), 0, 180 * 16);
-
-        // Floating plus badge
-        const QPointF badgeCenter(cx + 30, cy - 24);
-        p.setBrush(QColor("#2563EB"));
-        p.drawEllipse(badgeCenter, 13, 13);
-        p.setPen(QPen(Qt::white, 2.4, Qt::SolidLine, Qt::RoundCap));
-        p.drawLine(QPointF(badgeCenter.x() - 5, badgeCenter.y()),
-                   QPointF(badgeCenter.x() + 5, badgeCenter.y()));
-        p.drawLine(QPointF(badgeCenter.x(), badgeCenter.y() - 5),
-                   QPointF(badgeCenter.x(), badgeCenter.y() + 5));
-    }
-};
-
 QString statusBadgeBg(const QString &status)
 {
     if (status == "Available")
@@ -162,7 +58,7 @@ QString statusBadgeFg(const QString &status)
     return "#334155";
 }
 
-} // namespace
+// namespace
 
 DoctorPage::DoctorPage(DoctorManager *dMgr, PatientManager *pMgr, QWidget *parent)
     : QWidget(parent),
@@ -197,7 +93,8 @@ QString DoctorPage::formatDoctorId(int id)
 void DoctorPage::setupUI()
 {
     setObjectName("doctorPage");
-
+    setAttribute(Qt::WA_StyledBackground, true);
+    setStyleSheet("background-color: #F7F8FA;");
     QVBoxLayout *rootLayout = new QVBoxLayout(this);
     rootLayout->setContentsMargins(20, 18, 20, 18);
     rootLayout->setSpacing(14);
@@ -224,65 +121,54 @@ void DoctorPage::setupUI()
 void DoctorPage::setupHeader(QVBoxLayout *rootLayout)
 {
     QFrame *headerCard = new QFrame();
-    headerCard->setStyleSheet(
-        "QFrame {"
-        "background-color: #151D2B;"
-        "border-radius: 12px;"
-        "border: 1px solid #243247;"
-        "}"
-    );
+    headerCard->setObjectName("headerCard");
 
     QHBoxLayout *headerLayout = new QHBoxLayout(headerCard);
     headerLayout->setContentsMargins(22, 16, 22, 16);
     headerLayout->setSpacing(14);
 
-    QLabel *iconBadge = new QLabel("🩺");
-    iconBadge->setFixedSize(44, 44);
-    iconBadge->setAlignment(Qt::AlignCenter);
-    iconBadge->setStyleSheet(
-        "background-color: #1D4ED8;"
-        "color: #FFFFFF;"
-        "font-size: 20px;"
-        "font-weight: bold;"
-        "border-radius: 10px;"
-        "border: none;"
-    );
-
     QVBoxLayout *titleBlock = new QVBoxLayout();
-    titleBlock->setSpacing(2);
+    titleBlock->setSpacing(3);
 
     QLabel *title = new QLabel("Doctor Management");
-    title->setStyleSheet("font-size: 22px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;");
+    title->setStyleSheet(
+        "font-size: 22px;"
+        "font-weight: bold;"
+        "color: #172554;"
+        "background: transparent;"
+        "border: none;");
 
-    QLabel *subtitle = new QLabel("Manage Hospital Doctors and Their Information");
-    subtitle->setStyleSheet("font-size: 13px; color: #CBD5E1; background: transparent; border: none;");
+    QLabel *subtitle = new QLabel(
+        "Manage Hospital Doctors and Their Information");
+    subtitle->setStyleSheet(
+        "font-size: 13px;"
+        "color: #64748B;"
+        "background: transparent;"
+        "border: none;");
 
     titleBlock->addWidget(title);
     titleBlock->addWidget(subtitle);
 
     dateTimeLabel = new QLabel();
     dateTimeLabel->setStyleSheet(
-        "background-color: #202C3D;"
-        "color: #E2E8F0;"
+        "background-color: #F8FAFC;"
+        "color: #475569;"
         "font-size: 12px;"
         "font-weight: 600;"
         "padding: 8px 14px;"
         "border-radius: 8px;"
-        "border: 1px solid #334155;"
-    );
+        "border: 1px solid #E2E8F0;");
 
-    QLabel *onlineBadge = new QLabel("● Online");
+    QLabel *onlineBadge = new QLabel("Online");
     onlineBadge->setStyleSheet(
-        "background-color: #064E3B;"
-        "color: #4ADE80;"
+        "background-color: #DCFCE7;"
+        "color: #166534;"
         "font-size: 12px;"
         "font-weight: bold;"
         "padding: 8px 14px;"
         "border-radius: 8px;"
-        "border: 1px solid #15803D;"
-    );
+        "border: 1px solid #BBF7D0;");
 
-    headerLayout->addWidget(iconBadge);
     headerLayout->addLayout(titleBlock);
     headerLayout->addStretch();
     headerLayout->addWidget(dateTimeLabel);
@@ -290,77 +176,70 @@ void DoctorPage::setupHeader(QVBoxLayout *rootLayout)
 
     rootLayout->addWidget(headerCard);
 }
-
+// dont change
 void DoctorPage::setupSummaryCards(QVBoxLayout *rootLayout)
 {
     QHBoxLayout *cardLayout = new QHBoxLayout();
     cardLayout->setSpacing(12);
 
-    auto makeStatCard = [](const QString &titleStr,
-                           const QString &iconStr,
-                           const QString &cardBg,
-                           const QString &borderCol,
-                           const QString &iconBg,
-                           const QString &accentCol,
-                           QLabel *&valueRef) -> QFrame *
+    auto makeStatCard = [](
+                            const QString &titleStr,
+                            QLabel *&valueRef) -> QFrame *
     {
         QFrame *card = new QFrame();
+        card->setObjectName("dashboardCard");
         card->setMinimumHeight(88);
+
         card->setStyleSheet(
-            QString(
-                "QFrame {"
-                "background-color: %1;"
-                "border: 1px solid %2;"
-                "border-radius: 10px;"
-                "}"
-            ).arg(cardBg, borderCol)
-        );
+            "QFrame {"
+            "background-color: #FFFFFF;"
+            "border: 1px solid #E2E8F0;"
+            "border-radius: 12px;"
+            "}");
 
         QHBoxLayout *layout = new QHBoxLayout(card);
         layout->setContentsMargins(14, 12, 14, 12);
         layout->setSpacing(12);
 
-        QLabel *iconLabel = new QLabel(iconStr);
-        iconLabel->setFixedSize(40, 40);
-        iconLabel->setAlignment(Qt::AlignCenter);
-        iconLabel->setStyleSheet(
-            QString(
-                "background-color: %1;"
-                "color: %2;"
-                "font-size: 17px;"
-                "font-weight: bold;"
-                "border-radius: 10px;"
-                "border: none;"
-            ).arg(iconBg, accentCol)
-        );
-
         QVBoxLayout *textCol = new QVBoxLayout();
         textCol->setSpacing(2);
 
         QLabel *titleLbl = new QLabel(titleStr);
-        titleLbl->setStyleSheet("font-size: 12px; font-weight: 600; color: #334155; background: transparent; border: none;");
+        titleLbl->setStyleSheet(
+            "font-size: 12px;"
+            "font-weight: 600;"
+            "color: #64748B;"
+            "background: transparent;"
+            "border: none;");
 
         valueRef = new QLabel("0");
         valueRef->setStyleSheet(
-            QString("font-size: 24px; font-weight: bold; color: %1; background: transparent; border: none;")
-                .arg(accentCol)
-        );
+            QString(
+                "font-size: 24px;"
+                "font-weight: bold;"
+                "color: #172554;"
+                "background: transparent;"
+                "border: none;"));
 
         textCol->addWidget(titleLbl);
         textCol->addWidget(valueRef);
 
-        layout->addWidget(iconLabel);
         layout->addLayout(textCol);
         layout->addStretch();
-        layout->addWidget(new PulseSparklineWidget(QColor(accentCol)));
-
         return card;
     };
 
-    cardLayout->addWidget(makeStatCard("Total Doctors", "👤", "#EFF6FF", "#BFDBFE", "#FFFFFF", "#1D4ED8", totalDoctorsValue));
-    cardLayout->addWidget(makeStatCard("Available", "✔", "#ECFDF5", "#A7F3D0", "#FFFFFF", "#166534", availableValue));
-    cardLayout->addWidget(makeStatCard("On Duty", "⏱", "#FEFCE8", "#FDE68A", "#FFFFFF", "#92400E", onDutyValue));
-    cardLayout->addWidget(makeStatCard("Specializations", "💼", "#F5F3FF", "#DDD6FE", "#FFFFFF", "#7C3AED", specializationsValue));
+    cardLayout->addWidget(
+        makeStatCard("Total Doctor",totalDoctorsValue));
+
+    cardLayout->addWidget(
+        makeStatCard("Available", availableValue));
+
+    cardLayout->addWidget(
+        makeStatCard("On Duty",onDutyValue));
+
+    cardLayout->addWidget(
+        makeStatCard("Specializations", specializationsValue));
 
     rootLayout->addLayout(cardLayout);
 }
@@ -381,8 +260,13 @@ void DoctorPage::setupFilterPanel(QHBoxLayout *contentLayout)
     panelLayout->setContentsMargins(16, 16, 16, 16);
     panelLayout->setSpacing(10);
 
-    QLabel *filterTitle = new QLabel("▾  Filter Doctors");
-    filterTitle->setStyleSheet("font-size: 15px; font-weight: bold; color: #151D2B; background: transparent; border: none;");
+    QLabel *filterTitle = new QLabel("▾  Filter ");
+    filterTitle->setStyleSheet(
+        "font-size: 15px;"
+        "font-weight: bold;"
+        "color: #172554;"
+        "background: transparent;"
+        "border: none;");
     panelLayout->addWidget(filterTitle);
 
     const QString comboStyle =
@@ -395,14 +279,22 @@ void DoctorPage::setupFilterPanel(QHBoxLayout *contentLayout)
         "QComboBox QAbstractItemView { background-color: #FFFFFF; color: #0F172A; selection-background-color: #DBEAFE; selection-color: #1E3A8A; }";
 
     QLabel *specLbl = new QLabel("Specialization");
-    specLbl->setStyleSheet("font-size: 12px; font-weight: 600; color: #475569; background: transparent; border: none;");
+    specLbl->setStyleSheet("font-size: 12px;"
+                           "font-weight: 600;"
+                           "color: #64748B;"
+                           "background: transparent;"
+                           "border: none;");
     specializationFilter = new QComboBox();
     specializationFilter->setMinimumHeight(38);
     specializationFilter->setStyleSheet(comboStyle);
     specializationFilter->addItem("All Specializations", "");
 
     QLabel *statusLbl = new QLabel("Status");
-    statusLbl->setStyleSheet("font-size: 12px; font-weight: 600; color: #475569; background: transparent; border: none; margin-top: 4px;");
+    statusLbl->setStyleSheet("font-size: 12px;"
+                             "font-weight: 600;"
+                             "color: #64748B;"
+                             "background: transparent;"
+                             "border: none;");
     statusFilter = new QComboBox();
     statusFilter->setMinimumHeight(38);
     statusFilter->setStyleSheet(comboStyle);
@@ -449,7 +341,6 @@ void DoctorPage::setupFilterPanel(QHBoxLayout *contentLayout)
     panelLayout->addSpacing(4);
     panelLayout->addLayout(filterBtns);
     panelLayout->addStretch();
-    panelLayout->addWidget(new DoctorIllustrationWidget());
 
     contentLayout->addWidget(filterPanel);
 }
@@ -472,7 +363,7 @@ void DoctorPage::setupTablePanel(QHBoxLayout *contentLayout)
     QHBoxLayout *topBar = new QHBoxLayout();
     topBar->setSpacing(12);
 
-    QLabel *tableTitle = new QLabel("👥  Doctors List");
+    QLabel *tableTitle = new QLabel("List");
     tableTitle->setStyleSheet("font-size: 16px; font-weight: bold; color: #151D2B; background: transparent; border: none;");
 
     searchInput = new QLineEdit();
@@ -495,8 +386,8 @@ void DoctorPage::setupTablePanel(QHBoxLayout *contentLayout)
 
     doctorTable = new QTableWidget();
     doctorTable->setColumnCount(7);
-    doctorTable->setHorizontalHeaderLabels({
-        "☐", "Doctor ID", "Full Name", "Specialization", "Phone", "Status", "Action"
+    doctorTable->setHorizontalHeaderLabels({"",
+        "Doctor ID", "Full Name", "Specialization", "Phone", "Status", "Action"
     });
     doctorTable->horizontalHeader()->setMinimumSectionSize(50);
     UiHelpers::configureSmoothTable(doctorTable, false);
@@ -509,15 +400,23 @@ void DoctorPage::setupTablePanel(QHBoxLayout *contentLayout)
         "border-radius: 8px;"
         "gridline-color: #F1F5F9;"
         "color: #1E293B;"
+        "selection-background-color: #DBEAFE;"
+        "selection-color: #172554;"
         "}"
+
+        "QTableWidget::item {"
+        "padding: 7px;"
+        "color: #1E293B;"
+        "}"
+
         "QHeaderView::section {"
-        "background-color: #151D2B;"
-        "color: #FFFFFF;"
+        "background-color: #F8FAFC;"
+        "color: #172554;"
         "font-weight: bold;"
         "padding: 10px 8px;"
         "border: none;"
-        "}"
-    );
+        "border-bottom: 1px solid #E2E8F0;"
+        "}");
 
     cardLayout->addWidget(doctorTable, 1);
     contentLayout->addWidget(tableCard, 1);
@@ -551,7 +450,7 @@ void DoctorPage::setupQuickActions(QVBoxLayout *rootLayout)
     scheduleButton->setMinimumHeight(38);
     scheduleButton->setEnabled(false);
     scheduleButton->setCursor(Qt::PointingHandCursor);
-    scheduleButton->setStyleSheet(UiHelpers::buttonStyle("#7C3AED", "#6D28D9", "#5B21B6", 8, "0 16px"));
+    scheduleButton->setStyleSheet(UiHelpers::buttonStyle("#38be1d", "#165c10", "#0a6e34", 8, "0 16px"));
     connect(scheduleButton, &QPushButton::clicked, this, &DoctorPage::manageSchedule);
 
     removeButton = new QPushButton("Remove Selected");
@@ -823,32 +722,30 @@ void DoctorPage::displayDoctors()
         actionLayout->setSpacing(6);
         actionLayout->setAlignment(Qt::AlignCenter);
 
-        QPushButton *viewBtn = new QPushButton("👁 View");
+        QPushButton *viewBtn = new QPushButton("View");
         viewBtn->setCursor(Qt::PointingHandCursor);
         viewBtn->setMinimumHeight(28);
         viewBtn->setStyleSheet(
             "QPushButton {"
-            "background-color: #EFF6FF; color: #1D4ED8;"
+            "background-color: #2563EB; color: #FFFFFF;"
             "border: 1px solid #BFDBFE; border-radius: 6px;"
             "font-size: 12px; font-weight: bold; padding: 3px 10px;"
             "}"
-            "QPushButton:hover { background-color: #DBEAFE; }"
-        );
+            "QPushButton:hover { background-color: #DBEAFE; }");
         connect(viewBtn, &QPushButton::clicked, this, [this, docId = d->Doc_id]() {
             viewDoctorDetails(docId);
         });
 
-        QPushButton *editBtn = new QPushButton("✏ Edit");
+        QPushButton *editBtn = new QPushButton("Edit");
         editBtn->setCursor(Qt::PointingHandCursor);
         editBtn->setMinimumHeight(28);
         editBtn->setStyleSheet(
             "QPushButton {"
-            "background-color: #FEF3C7; color: #92400E;"
+            "background-color: #ffa600; color: #FFFFFF;"
             "border: 1px solid #FDE68A; border-radius: 6px;"
             "font-size: 12px; font-weight: bold; padding: 3px 10px;"
             "}"
-            "QPushButton:hover { background-color: #FDE68A; }"
-        );
+            "QPushButton:hover { background-color: #FDE68A; }");
         connect(editBtn, &QPushButton::clicked, this, [this, docId = d->Doc_id]() {
             editDoctor(docId);
         });
@@ -1112,15 +1009,20 @@ void DoctorPage::viewDoctorDetails(int doctorId)
     dlgLayout->setSpacing(12);
 
     QFrame *topBanner = new QFrame();
-    topBanner->setStyleSheet("QFrame { background-color: #151D2B; border-radius: 10px; border: 1px solid #243247; }");
+    topBanner->setStyleSheet(
+        "QFrame {"
+        "background-color: #FFFFFF;"
+        "border-radius: 10px;"
+        "border: 1px solid #E2E8F0;"
+        "}");
     QHBoxLayout *topLayout = new QHBoxLayout(topBanner);
     topLayout->setContentsMargins(18, 14, 18, 14);
 
     QVBoxLayout *nameCol = new QVBoxLayout();
     QLabel *nameLbl = new QLabel(QString::fromStdString(d->Doc_name));
-    nameLbl->setStyleSheet("font-size: 18px; font-weight: bold; color: #FFFFFF; background: transparent; border: none;");
+    nameLbl->setStyleSheet("font-size: 18px; font-weight: bold; color: #172554; background: transparent; border: none;");
     QLabel *idLbl = new QLabel(QString("%1  ·  %2").arg(formatDoctorId(d->Doc_id), QString::fromStdString(d->speciality)));
-    idLbl->setStyleSheet("font-size: 12px; color: #CBD5E1; background: transparent; border: none;");
+    idLbl->setStyleSheet("font-size: 12px; color: #64748B; background: transparent; border: none;");
     nameCol->addWidget(nameLbl);
     nameCol->addWidget(idLbl);
 
