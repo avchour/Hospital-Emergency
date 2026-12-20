@@ -38,6 +38,25 @@ MainWindow::MainWindow(QWidget *parent)
     resize(1400, 850);
 
     initSampleData();
+    // Load emergency data
+    if (QFile::exists("emergency.txt"))
+    {
+        if (!priorityQueue.loadFromFile(patientManager))
+        {
+            QMessageBox::critical(this, "Error",
+                                  "Cannot load emergency data!");
+
+            std::exit(EXIT_FAILURE);
+        }
+    }
+    else
+    {
+        if (!priorityQueue.saveToFile())
+        {
+            QMessageBox::warning(this, "Error",
+                                 "Cannot save emergency data!");
+        }
+    }
 
     // Save initial room data
     if (!QFile::exists("rooms.txt"))
@@ -503,6 +522,13 @@ void MainWindow::refreshAllPages(QWidget *source)
                              "Cannot save room data!");
     }
 
+    // Save emergency data
+    if (!priorityQueue.saveToFile())
+    {
+        QMessageBox::warning(this, "Error",
+                             "Cannot save emergency data!");
+    }
+
     if (dashboardPage && source != dashboardPage)
         dashboardPage->refreshStats();
 
@@ -579,4 +605,18 @@ void MainWindow::setActiveButton(int activeIndex)
     {
         navButtons[i]->setChecked(i == activeIndex);
     }
+}
+
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    if (treatmentPage && !treatmentPage->saveTreatmentData())
+    {
+        QMessageBox::warning(this, "Error",
+                             "Cannot save treatment data!");
+
+        event->ignore();
+        return;
+    }
+
+    event->accept();
 }

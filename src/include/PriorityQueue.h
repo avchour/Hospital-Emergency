@@ -4,6 +4,7 @@
 #include "./PatientManager.h"
 #include "../model/triage.h"
 #include <array>
+#include <string>
 using namespace std;
 
 class PriorityQueue

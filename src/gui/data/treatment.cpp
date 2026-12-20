@@ -25,6 +25,9 @@
 #include <QDate>
 #include <QDateTime>
 #include <QColor>
+#include <fstream>
+#include <iomanip>
+#include <QFile>
 #include <QTimer>
 
 TreatmentPage::TreatmentPage(
@@ -60,6 +63,7 @@ void TreatmentPage::setupUI()
 
     // Title
     QLabel *title = new QLabel("Clinical Treatment Management");
+
     // Main page title
     title->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
@@ -67,9 +71,11 @@ void TreatmentPage::setupUI()
         "font-weight: bold;"
         "color: #172554;"
         "background: transparent;");
+
     // Section 1: Emergency Waiting List
     QHBoxLayout *queueHeader = new QHBoxLayout();
     QLabel *qTitle = new QLabel("Waiting List for Surgery Room");
+
     // Waiting list title
     qTitle->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
@@ -85,6 +91,7 @@ void TreatmentPage::setupUI()
     callNextButton->setMinimumHeight(38);
     callNextButton->setCursor(Qt::PointingHandCursor);
     callNextButton->setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", QString(), 6, "8px 16px"));
+
     connect(callNextButton, &QPushButton::clicked, this, &TreatmentPage::callNextPatient);
 
     queueHeader->addWidget(qTitle);
@@ -96,7 +103,15 @@ void TreatmentPage::setupUI()
     // Queue Table
     queueTable = new QTableWidget();
     queueTable->setColumnCount(7);
-    queueTable->setHorizontalHeaderLabels({"Queue Order", "Queue Type", "Patient ID", "Full Name", "Age", "Priority", "Status"});
+
+    queueTable->setHorizontalHeaderLabels({"Queue Order",
+                                           "Queue Type",
+                                           "Patient ID",
+                                           "Full Name",
+                                           "Age",
+                                           "Priority",
+                                           "Status"});
+
     queueTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     UiHelpers::configureSmoothTable(queueTable, true);
     queueTable->setMaximumHeight(220);
@@ -105,48 +120,71 @@ void TreatmentPage::setupUI()
 
     // Section 2: ON OPERATION
     QLabel *onOpTitle = new QLabel("ON OPERATION");
+
     onOpTitle->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
         "font-size: 18px;"
         "font-weight: bold;"
         "color: #172554;"
         "background: transparent;");
+
     mainLayout->addWidget(onOpTitle);
 
     onOperationTable = new QTableWidget();
     onOperationTable->setColumnCount(6);
-    onOperationTable->setHorizontalHeaderLabels({"Time", "Patient ID", "Patient Name", "Department / Type", "Clinical Outcome", "Action"});
+
+    onOperationTable->setHorizontalHeaderLabels({"Time",
+                                                 "Patient ID",
+                                                 "Patient Name",
+                                                 "Department / Type",
+                                                 "Clinical Outcome",
+                                                 "Action"});
+
     onOperationTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     onOperationTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     onOperationTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     onOperationTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
     onOperationTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Stretch);
     onOperationTable->horizontalHeader()->setSectionResizeMode(5, QHeaderView::Fixed);
+
     onOperationTable->setColumnWidth(5, 250);
     UiHelpers::configureSmoothTable(onOperationTable, true);
     onOperationTable->setMinimumHeight(140);
     onOperationTable->setMaximumHeight(220);
     onOperationTable->setStyleSheet(UiHelpers::tableStyle(8, true));
+
     mainLayout->addWidget(onOperationTable);
 
     // Section 3: TREATMENT HISTORY
     QLabel *historyTitle = new QLabel("TREATMENT HISTORY");
+
     historyTitle->setStyleSheet(
         "font-family: 'Gotham', 'Montserrat', sans-serif;"
         "font-size: 18px;"
         "font-weight: bold;"
         "color: #172554;"
         "background: transparent;");
+
     mainLayout->addWidget(historyTitle);
 
     historyTable = new QTableWidget();
     historyTable->setColumnCount(7);
-    historyTable->setHorizontalHeaderLabels({"Time", "Patient ID", "Patient Name", "Department / Type", "Time Spent", "Clinical Outcome", "Status"});
+
+    historyTable->setHorizontalHeaderLabels({"Time",
+                                             "Patient ID",
+                                             "Patient Name",
+                                             "Department / Type",
+                                             "Time Spent",
+                                             "Clinical Outcome",
+                                             "Status"});
+
     historyTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     historyTable->horizontalHeader()->setSectionResizeMode(6, QHeaderView::Fixed);
     historyTable->setColumnWidth(6, 110);
+
     UiHelpers::configureSmoothTable(historyTable, true);
     historyTable->setStyleSheet(UiHelpers::tableStyle(8, true));
+
     mainLayout->addWidget(historyTable);
 }
 
@@ -163,7 +201,10 @@ void TreatmentPage::refreshQueue()
     queueTable->setRowCount(0);
 
     int position = 1;
-    const int emergencyWaiting = emergencyQueue ? emergencyQueue->getQueueCount() : 0;
+
+    const int emergencyWaiting = emergencyQueue
+                                     ? emergencyQueue->getQueueCount()
+                                     : 0;
 
     // Populate the waiting list strictly from the emergency priority queue.
     if (emergencyQueue && patientManager)
@@ -171,10 +212,12 @@ void TreatmentPage::refreshQueue()
         for (int i = 0; i < emergencyQueue->getQueueCount(); ++i)
         {
             TriageRecord *record = emergencyQueue->getQueueRecordAt(i);
+
             if (!record)
                 continue;
 
             Patient *patient = patientManager->findPatientInfo(record->patientID);
+
             const int row = queueTable->rowCount();
             queueTable->insertRow(row);
 
@@ -187,6 +230,7 @@ void TreatmentPage::refreshQueue()
             queueTable->setItem(row, 6, new QTableWidgetItem("Waiting for emergency treatment"));
 
             QTableWidgetItem *priorityItem = queueTable->item(row, 5);
+
             if (priorityItem)
                 priorityItem->setForeground(QColor(UiHelpers::triagePriorityColor(record->priority)));
         }
@@ -206,6 +250,7 @@ void TreatmentPage::refreshHistoryTable()
     for (int i = treatmentHistory.size() - 1; i >= 0; i--)
     {
         const auto &log = treatmentHistory[i];
+
         int row = historyTable->rowCount();
         historyTable->insertRow(row);
 
@@ -217,8 +262,10 @@ void TreatmentPage::refreshHistoryTable()
         historyTable->setItem(row, 5, new QTableWidgetItem(log.outcome));
 
         QPushButton *doneBtn = new QPushButton("Done");
+
         doneBtn->setEnabled(false);
         doneBtn->setMinimumSize(80, 28);
+
         doneBtn->setStyleSheet(
             "QPushButton {"
             "  background-color: #8ed1e6;"
@@ -230,6 +277,7 @@ void TreatmentPage::refreshHistoryTable()
             "}");
 
         QWidget *statusWidget = new QWidget();
+
         QHBoxLayout *statusLayout = new QHBoxLayout(statusWidget);
         statusLayout->setContentsMargins(0, 0, 0, 0);
         statusLayout->setAlignment(Qt::AlignCenter);
@@ -240,9 +288,15 @@ void TreatmentPage::refreshHistoryTable()
     }
 }
 
-void TreatmentPage::addTreatmentLog(int patientId, const QString &name, const QString &type, const QString &outcome, const QString &timeSpent)
+void TreatmentPage::addTreatmentLog(
+    int patientId,
+    const QString &name,
+    const QString &type,
+    const QString &outcome,
+    const QString &timeSpent)
 {
     TreatmentLog log;
+
     log.timestamp = QDateTime::currentDateTime().toString("hh:mm:ss");
     log.patientId = patientId;
     log.patientName = name;
@@ -251,7 +305,9 @@ void TreatmentPage::addTreatmentLog(int patientId, const QString &name, const QS
     log.outcome = outcome;
 
     treatmentHistory.append(log);
+
     refreshHistoryTable();
+
     emit historyChanged();
 }
 
@@ -265,7 +321,8 @@ void TreatmentPage::addEmergencyOperation(
     if (patientId <= 0)
         return;
 
-    // Prevent duplicate active rows if the admission signal is delivered more than once.
+    // Prevent duplicate active rows if the admission signal
+    // is delivered more than once.
     for (const ActiveOperation &operation : activeOperations)
     {
         if (operation.patientId == patientId)
@@ -292,6 +349,7 @@ QString TreatmentPage::formatElapsedTime(int totalSeconds) const
             .arg(minutes, 2, 10, QChar('0'))
             .arg(seconds, 2, 10, QChar('0'));
     }
+
     return QString("%1:%2")
         .arg(minutes, 2, 10, QChar('0'))
         .arg(seconds, 2, 10, QChar('0'));
@@ -301,29 +359,40 @@ void TreatmentPage::addOperationRow(
     int patientId,
     const QString &patientName,
     const QString &serviceType,
-    const QString &outcome)
+    const QString &outcome,
+    const QString &savedStart,
+    int elapsed,
+    bool running)
 {
     if (!onOperationTable)
         return;
 
     const int opId = nextOperationId++;
-    const QString startTime = QDateTime::currentDateTime().toString("hh:mm:ss");
+
+    const QString startTime = savedStart.isEmpty()
+                                  ? QDateTime::currentDateTime().toString("hh:mm:ss")
+                                  : savedStart;
 
     QTimer *rowTimer = new QTimer(this);
+
     rowTimer->setInterval(1000);
 
     QWidget *actionWidget = new QWidget();
+
     QHBoxLayout *actionLayout = new QHBoxLayout(actionWidget);
+
     actionLayout->setContentsMargins(0, 0, 0, 0);
     actionLayout->setSpacing(8);
     actionLayout->setAlignment(Qt::AlignCenter);
 
     QPushButton *opBtn = new QPushButton("Operation");
+
     opBtn->setMinimumHeight(28);
     opBtn->setCursor(Qt::PointingHandCursor);
     opBtn->setStyleSheet(UiHelpers::buttonStyle("#2563EB", "#1D4ED8", QString(), 5, "4px 10px"));
 
     QPushButton *confirmBtn = new QPushButton("Confirm");
+
     confirmBtn->setMinimumHeight(28);
     confirmBtn->setCursor(Qt::PointingHandCursor);
     confirmBtn->setStyleSheet(UiHelpers::buttonStyle("#15803D", "#166534", QString(), 5, "4px 10px"));
@@ -332,6 +401,7 @@ void TreatmentPage::addOperationRow(
     actionLayout->addWidget(confirmBtn);
 
     ActiveOperation op;
+
     op.opId = opId;
     op.startTime = startTime;
     op.patientId = patientId;
@@ -339,11 +409,13 @@ void TreatmentPage::addOperationRow(
     op.serviceType = serviceType;
     op.outcome = outcome;
     op.timer = rowTimer;
-    op.elapsedSeconds = 0;
+    op.elapsedSeconds = elapsed;
     op.operationBtn = opBtn;
+
     activeOperations.append(op);
 
     const int row = onOperationTable->rowCount();
+
     onOperationTable->insertRow(row);
 
     QTableWidgetItem *timeItem = new QTableWidgetItem(startTime);
@@ -364,11 +436,13 @@ void TreatmentPage::addOperationRow(
             if (activeOperations[i].opId == opId)
             {
                 ++activeOperations[i].elapsedSeconds;
+
                 if (activeOperations[i].operationBtn)
                 {
                     activeOperations[i].operationBtn->setText(
                         QString("Operation (%1)").arg(formatElapsedTime(activeOperations[i].elapsedSeconds)));
                 }
+
                 break;
             }
         } });
@@ -378,6 +452,19 @@ void TreatmentPage::addOperationRow(
 
     connect(confirmBtn, &QPushButton::clicked, this, [this, opId]()
             { confirmOperation(opId); });
+
+    // Restore saved elapsed time
+    if (elapsed > 0 || running)
+    {
+        opBtn->setText(
+            QString("Operation (%1)").arg(formatElapsedTime(elapsed)));
+    }
+
+    // Resume saved active timer
+    if (running)
+    {
+        rowTimer->start(1000);
+    }
 }
 
 void TreatmentPage::startOperationTimer(int opId)
@@ -385,16 +472,23 @@ void TreatmentPage::startOperationTimer(int opId)
     for (int i = 0; i < activeOperations.size(); ++i)
     {
         ActiveOperation &op = activeOperations[i];
+
         if (op.opId != opId)
             continue;
 
         if (op.timer && !op.timer->isActive())
         {
-            op.elapsedSeconds = 0;
             if (op.operationBtn)
-                op.operationBtn->setText("Operation (00:00)");
+            {
+                op.operationBtn->setText(
+                    QString("Operation (%1)").arg(formatElapsedTime(op.elapsedSeconds)));
+            }
+
             op.timer->start(1000);
+
+            emit dataChanged();
         }
+
         break;
     }
 }
@@ -402,6 +496,7 @@ void TreatmentPage::startOperationTimer(int opId)
 void TreatmentPage::confirmOperation(int opId)
 {
     int foundIdx = -1;
+
     for (int i = 0; i < activeOperations.size(); ++i)
     {
         if (activeOperations[i].opId == opId)
@@ -410,10 +505,12 @@ void TreatmentPage::confirmOperation(int opId)
             break;
         }
     }
+
     if (foundIdx < 0)
         return;
 
     ActiveOperation op = activeOperations[foundIdx];
+
     activeOperations.removeAt(foundIdx);
 
     if (op.timer)
@@ -427,6 +524,7 @@ void TreatmentPage::confirmOperation(int opId)
         for (int r = 0; r < onOperationTable->rowCount(); ++r)
         {
             QTableWidgetItem *item = onOperationTable->item(r, 0);
+
             if (item && item->data(Qt::UserRole).toInt() == opId)
             {
                 onOperationTable->removeRow(r);
@@ -441,8 +539,10 @@ void TreatmentPage::confirmOperation(int opId)
         Doctor *assignedDoctor = doctorManager
                                      ? doctorManager->findByPatientId(op.patientId)
                                      : nullptr;
+
         const int doctorId = assignedDoctor ? assignedDoctor->Doc_id : 0;
         const int nextPayId = paymentManager->getNextPaymentId();
+
         Payment completedPayment(
             nextPayId,
             op.patientId,
@@ -453,18 +553,26 @@ void TreatmentPage::confirmOperation(int opId)
             QDate::currentDate().toString("yyyy-MM-dd").toStdString(),
             true,
             op.patientName.toStdString());
+
         paymentManager->addPayment(completedPayment);
     }
 
     // Treatment is complete: free the patient's room and doctor assignment.
     if (roomManager)
         roomManager->releasePatient(op.patientId);
+
     if (doctorManager)
         doctorManager->releasePatient(op.patientId);
 
     const QString timeSpent = formatElapsedTime(op.elapsedSeconds);
-    addTreatmentLog(op.patientId, op.patientName, op.serviceType,
-                    QString("Completed: %1").arg(op.outcome), timeSpent);
+
+    addTreatmentLog(
+        op.patientId,
+        op.patientName,
+        op.serviceType,
+        QString("Completed: %1").arg(op.outcome),
+        timeSpent);
+
     emit dataChanged();
 }
 
@@ -477,23 +585,30 @@ void TreatmentPage::callNextPatient()
         {
             QMessageBox::warning(this, "Treatment Unavailable",
                                  "Patient or room management is not connected.");
+
             return;
         }
 
         TriageRecord *nextRecord = emergencyQueue->getQueueRecordAt(0);
+
         if (!nextRecord)
         {
-            QMessageBox::warning(this, "Queue Error", "The next emergency record could not be read.");
+            QMessageBox::warning(this, "Queue Error",
+                                 "The next emergency record could not be read.");
+
             return;
         }
 
         const int patientId = nextRecord->patientID;
+
         Patient *patient = patientManager->findPatientInfo(patientId);
+
         if (!patient)
         {
             QMessageBox::warning(this, "Patient Not Found",
                                  "The next emergency patient has no registered patient record. "
                                  "The queue was not changed.");
+
             return;
         }
 
@@ -504,6 +619,7 @@ void TreatmentPage::callNextPatient()
         for (int i = 0; i < roomManager->getRoomCount(); ++i)
         {
             Room *room = roomManager->getRoomAt(i);
+
             if (room && room->status == OCCUPIED && room->patientID == patientId)
             {
                 assignedRoom = room;
@@ -516,6 +632,7 @@ void TreatmentPage::callNextPatient()
             for (int i = 0; i < roomManager->getRoomCount(); ++i)
             {
                 Room *room = roomManager->getRoomAt(i);
+
                 if (room && room->status == AVAILABLE &&
                     roomManager->assignRoom(room->roomID, patientId, *patientManager))
                 {
@@ -531,19 +648,20 @@ void TreatmentPage::callNextPatient()
             QMessageBox::warning(this, "No Available Room",
                                  "No available emergency room was found. "
                                  "The patient remains in the emergency queue.");
+
             return;
         }
 
-        // Assign an available doctor when possible. Admission can remain pending
-        // if every doctor is currently unavailable.
         Doctor *assignedDoctor = doctorManager
                                      ? doctorManager->findByPatientId(patientId)
                                      : nullptr;
+
         bool doctorAssignedNow = false;
 
         if (!assignedDoctor && doctorManager)
         {
             Doctor *candidate = doctorManager->getAvailableBySpeciality("Emergency Medicine");
+
             if (!candidate)
                 candidate = doctorManager->getFirstAvailable();
 
@@ -555,22 +673,30 @@ void TreatmentPage::callNextPatient()
         }
 
         TriageRecord *completedRecord = emergencyQueue->removePatient(patientId);
+
         if (!completedRecord)
         {
             if (roomAssignedNow)
                 roomManager->releasePatient(patientId);
+
             if (doctorAssignedNow && assignedDoctor)
                 doctorManager->releaseDoctor(assignedDoctor->Doc_id);
 
             QMessageBox::warning(this, "Treatment Failed",
                                  "The emergency queue could not be updated. "
                                  "The patient remains waiting.");
+
             return;
         }
 
         const QString patientName = QString::fromStdString(patient->name);
-        const QString priorityName = UiHelpers::triagePriorityName(completedRecord->priority);
-        const QString roomNumber = QString::fromStdString(assignedRoom->roomNumber);
+
+        const QString priorityName =
+            UiHelpers::triagePriorityName(completedRecord->priority);
+
+        const QString roomNumber =
+            QString::fromStdString(assignedRoom->roomNumber);
+
         const QString doctorName = assignedDoctor
                                        ? QString::fromStdString(assignedDoctor->Doc_name)
                                        : QString("Pending assignment");
@@ -584,10 +710,148 @@ void TreatmentPage::callNextPatient()
             QString("Admitted to %1 | Doctor: %2").arg(roomNumber, doctorName));
 
         refreshQueue();
+
         emit dataChanged();
+
         return;
     }
 
     QMessageBox::information(this, "Emergency Queue Empty",
                              "There are no emergency patients waiting for treatment.");
+}
+
+// =====================================================
+// FILE HANDLING
+// =====================================================
+
+bool TreatmentPage::saveTreatmentData() const
+{
+    // Save treatment history
+    std::ofstream historyFile("treatment_history.txt");
+
+    if (!historyFile.is_open())
+        return false;
+
+    for (const TreatmentLog &log : treatmentHistory)
+    {
+        historyFile << log.patientId << " "
+                    << std::quoted(log.timestamp.toStdString()) << " "
+                    << std::quoted(log.patientName.toStdString()) << " "
+                    << std::quoted(log.serviceType.toStdString()) << " "
+                    << std::quoted(log.timeSpent.toStdString()) << " "
+                    << std::quoted(log.outcome.toStdString()) << "\n";
+    }
+
+    historyFile.close();
+
+    if (historyFile.fail())
+        return false;
+
+    // Save active operations
+    std::ofstream activeFile("active_operations.txt");
+
+    if (!activeFile.is_open())
+        return false;
+
+    for (const ActiveOperation &op : activeOperations)
+    {
+        activeFile << op.patientId << " "
+                   << std::quoted(op.startTime.toStdString()) << " "
+                   << std::quoted(op.patientName.toStdString()) << " "
+                   << std::quoted(op.serviceType.toStdString()) << " "
+                   << std::quoted(op.outcome.toStdString()) << " "
+                   << op.elapsedSeconds << " "
+                   << (op.timer && op.timer->isActive()) << "\n";
+    }
+
+    activeFile.close();
+
+    return !activeFile.fail();
+}
+
+bool TreatmentPage::loadTreatmentData()
+{
+    // Load treatment history
+    if (QFile::exists("treatment_history.txt"))
+    {
+        std::ifstream historyFile("treatment_history.txt");
+
+        if (!historyFile.is_open())
+            return false;
+
+        int patientId;
+
+        std::string timestamp, patientName;
+        std::string serviceType, timeSpent, outcome;
+
+        while (historyFile >> std::ws && !historyFile.eof())
+        {
+            if (!(historyFile >> patientId >> std::quoted(timestamp) >> std::quoted(patientName) >> std::quoted(serviceType) >> std::quoted(timeSpent) >> std::quoted(outcome)))
+            {
+                return false;
+            }
+
+            TreatmentLog log;
+
+            log.patientId = patientId;
+            log.timestamp = QString::fromStdString(timestamp);
+            log.patientName = QString::fromStdString(patientName);
+            log.serviceType = QString::fromStdString(serviceType);
+            log.timeSpent = QString::fromStdString(timeSpent);
+            log.outcome = QString::fromStdString(outcome);
+
+            treatmentHistory.append(log);
+        }
+
+        if (!historyFile.eof() || historyFile.bad())
+            return false;
+
+        historyFile.close();
+    }
+
+    // Load active operations
+    if (QFile::exists("active_operations.txt"))
+    {
+        std::ifstream activeFile("active_operations.txt");
+
+        if (!activeFile.is_open())
+            return false;
+
+        int patientId;
+        int elapsed;
+        bool running;
+
+        std::string startTime, patientName;
+        std::string serviceType, outcome;
+
+        while (activeFile >> std::ws && !activeFile.eof())
+        {
+            if (!(activeFile >> patientId >> std::quoted(startTime) >> std::quoted(patientName) >> std::quoted(serviceType) >> std::quoted(outcome) >> elapsed >> running))
+            {
+                return false;
+            }
+
+            if (elapsed < 0)
+                return false;
+
+            addOperationRow(
+                patientId,
+                QString::fromStdString(patientName),
+                QString::fromStdString(serviceType),
+                QString::fromStdString(outcome),
+                QString::fromStdString(startTime),
+                elapsed,
+                running);
+        }
+
+        if (!activeFile.eof() || activeFile.bad())
+            return false;
+
+        activeFile.close();
+    }
+
+    refreshHistoryTable();
+    refreshQueue();
+
+    return true;
 }

@@ -391,6 +391,7 @@ release/moc_mainwindow.cpp: src/gui/include/mainwindow.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtCore/qlocale.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtGui/qguiapplication_platform.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtWidgets/qtabwidget.h \
+		../../../../Qt/6.12.0/mingw_64/include/QtGui/QCloseEvent \
 		src/include/DoctorManager.h \
 		src/model/Doctor.h \
 		src/include/PatientManager.h \
@@ -1895,6 +1896,7 @@ release/main.o: src/main.cpp ../../../../Qt/6.12.0/mingw_64/include/QtWidgets/QA
 		../../../../Qt/6.12.0/mingw_64/include/QtGui/QTransform \
 		../../../../Qt/6.12.0/mingw_64/include/QtGui/qscreen_platform.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtWidgets/qtabwidget.h \
+		../../../../Qt/6.12.0/mingw_64/include/QtGui/QCloseEvent \
 		src/include/DoctorManager.h \
 		src/model/Doctor.h \
 		src/include/PatientManager.h \
@@ -2292,6 +2294,7 @@ release/mainwindow.o: src/gui/data/mainwindow.cpp src/gui/include/mainwindow.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtCore/qlocale.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtGui/qguiapplication_platform.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtWidgets/qtabwidget.h \
+		../../../../Qt/6.12.0/mingw_64/include/QtGui/QCloseEvent \
 		src/include/DoctorManager.h \
 		src/model/Doctor.h \
 		src/include/PatientManager.h \
@@ -3751,6 +3754,9 @@ release/treatment.o: src/gui/data/treatment.cpp src/gui/include/treatment.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtCore/qdatetime.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtCore/qcalendar.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtCore/QDateTime \
+		../../../../Qt/6.12.0/mingw_64/include/QtCore/QFile \
+		../../../../Qt/6.12.0/mingw_64/include/QtCore/qfile.h \
+		../../../../Qt/6.12.0/mingw_64/include/QtCore/qfiledevice.h \
 		../../../../Qt/6.12.0/mingw_64/include/QtCore/QTimer \
 		../../../../Qt/6.12.0/mingw_64/include/QtCore/qtimer.h
 	$(CXX) -c $(CXXFLAGS) $(INCPATH) -o release\treatment.o src\gui\data\treatment.cpp

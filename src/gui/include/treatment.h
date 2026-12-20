@@ -49,8 +49,7 @@ public:
         PriorityQueue *emergencyQueue,
         RoomManager *rooms,
         DoctorManager *doctors,
-        QWidget *parent = nullptr
-    );
+        QWidget *parent = nullptr);
 
     void addTreatmentLog(int patientId, const QString &name, const QString &type, const QString &outcome, const QString &timeSpent = "-");
     void addEmergencyOperation(int patientId, const QString &patientName, const QString &priorityName,
@@ -65,7 +64,7 @@ signals:
 public slots:
     void refreshQueue();
 
-private:
+public:
     PatientManager *patientManager;
     PriorityQueue *emergencyQueue;
     RoomManager *roomManager;
@@ -84,11 +83,17 @@ private:
 
     void setupUI();
     void callNextPatient();
-    void addOperationRow(int patientId, const QString &patientName, const QString &serviceType, const QString &outcome);
+    void addOperationRow(int patientId, const QString &patientName,
+                         const QString &serviceType, const QString &outcome,
+                         const QString &savedStart = QString(),
+                         int elapsed = 0, bool running = false);
     void startOperationTimer(int opId);
     void confirmOperation(int opId);
     QString formatElapsedTime(int totalSeconds) const;
     void refreshHistoryTable();
+
+    bool saveTreatmentData() const;
+    bool loadTreatmentData();
 };
 
 #endif
